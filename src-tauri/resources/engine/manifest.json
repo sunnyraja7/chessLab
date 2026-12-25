@@ -1,0 +1,37 @@
+{
+  "engine": "Stockfish",
+  "version": "sf_19",
+  "id_name": "Stockfish 19",
+  "release_date": "2026-09-05T08:33:17Z",
+  "license": "GPL-3.0-or-later",
+  "source_archive": {
+    "url": "https://github.com/official-stockfish/Stockfish/archive/refs/tags/sf_19.zip",
+    "bytes": 373314,
+    "sha256": "024a509d7af387218bd59c559473a71a1d6b411885010543891495119a671119",
+    "includes_nnue": false
+  },
+  "embedded_nnue": {
+    "filename": "nn-1a298aa575a0.nnue",
+    "standalone_url": "UNVERIFIED",
+    "sha256": "UNVERIFIED"
+  },
+  "binaries": {
+    "windows_x86_64_universal": {
+      "archive_url": "https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-windows-x86-64-universal.zip",
+      "archive_sha256": "3c8bf1f9ea66a09350a40df4f632288285ac206d99f33ab5842c408fc30b48a7",
+      "binary_filename": "stockfish-windows-x86-64-universal.exe",
+      "binary_bytes": null,
+      "binary_sha256": "UNVERIFIED",
+      "note": "Downloaded and verified during Windows CI / Phase 1.6 build"
+    },
+    "linux_x86_64_universal": {
+      "archive_url": "https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-linux-x86-64-universal.tar.gz",
+      "archive_bytes": 81388977,
+      "archive_sha256": "9defc0d4e55d49c65a6d042f3e571a39fcea499ade6dbe741b53b8c65e03611f",
+      "binary_filename": "stockfish-linux-x86-64-universal",
+      "binary_bytes": 103153472,
+      "binary_sha256": "0f83d24cc46d2c66c60f16001af5444873bc112b7d028594513426894c12da19",
+      "note": "Dev/CI testing only; not shipped in Windows NSIS installer"
+    }
+  }
+}

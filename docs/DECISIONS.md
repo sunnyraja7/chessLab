@@ -25,9 +25,9 @@ All decisions below apply to `docs/SPEC.md` without modifying `docs/SPEC.md` its
 ## ADR-003: Stockfish 19 Release Policy & Strict Input Guard
 - **Status:** Accepted (2026-12-25)
 - **Decision:** Pin official **Stockfish 19 (`sf_19`)**, released `2026-09-05T08:33:17Z` (`GPL-3.0-or-later`; README notes Lc0 ODbL training data separately from weights). Embed single NNUE network `nn-1a298aa575a0.nnue` (small secondary net retired in SF 19).
-  - Windows release archive: `stockfish-windows-x86-64-universal.zip` (77.7 MB; GitHub SHA-256 `3c8bf1f9ea66a09350a40df4f632288285ac206d99f33ab5842c408fc30b48a7`).
-  - Linux dev/test archive: `stockfish-linux-x86-64-universal.tar.gz` (77.6 MB; GitHub SHA-256 `9defc0d4e55d49c65a6d042f3e571a39fcea499ade6dbe741b53b8c65e03611f`).
-  - Source archive: `sf_19.zip` (`373,314` bytes; SHA-256 updated once staged).
+  - Windows release archive: `stockfish-windows-x86-64-universal.zip` (77.7 MB; GitHub SHA-256 `3c8bf1f9ea66a09350a40df4f632288285ac206d99f33ab5842c408fc30b48a7`; extracted exe `UNVERIFIED` until Windows CI).
+  - Linux dev/test archive: `stockfish-linux-x86-64-universal.tar.gz` (`81,388,977` B; SHA-256 `9defc0d4e55d49c65a6d042f3e571a39fcea499ade6dbe741b53b8c65e03611f`); extracted binary `stockfish-linux-x86-64-universal` (`103,153,472` B; SHA-256 `0f83d24cc46d2c66c60f16001af5444873bc112b7d028594513426894c12da19`; UCI smoke test passed: `id name Stockfish 19`, `EvalFile nn-1a298aa575a0.nnue`, `uciok`, `readyok`).
+  - Source archive: `sf_19.zip` (`373,314` B; SHA-256 `024a509d7af387218bd59c559473a71a1d6b411885010543891495119a671119`; excludes NNUE weights).
 - **Binary storage policy:** Do **not** commit ~77 MB archives or uncompressed executables to git. Ignore them in `.gitignore` and track URL, version, archive SHA-256, and extracted binary SHA-256 in `src-tauri/resources/engine/manifest.json`, verified at build time.
 - **Discrepancy resolved vs `docs/SPEC.md`:** Part 4.1 estimates "~100 MB" (compressed zip is 77.7 MB); Part 15.3 lists `GPL-3.0` (`src/main.cpp` header is `GPL-3.0-or-later`).
 - **Critical runtime rule:** Stockfish 19 enforces strict position/FEN/UCI validation and **immediately exits** after printing `info string CRITICAL ERROR ...`. The Rust engine actor MUST validate FENs and UCI moves with `shakmaty` before sending, and treat fast-exit/protocol faults gracefully without infinite restart loops.
@@ -139,4 +139,4 @@ All decisions below apply to `docs/SPEC.md` without modifying `docs/SPEC.md` its
 
 ## ADR-014: `lichess-org/chess-openings` & Asset Pinning Policy
 - **Status:** Accepted (2026-12-25)
-- **Decision:** Pin `lichess-org/chess-openings` (`CC0-1.0`) by exact commit SHA (recorded when staged in Phase 0.3 / imported in Phase 1.3) and convert TSVs (`a.tsv`–`e.tsv`) via a deterministic script in `tools/` into a read-only resource under `src-tauri/resources/openings/`. Pin `tessdata_fast` `eng.traineddata` (`Apache-2.0`) by commit SHA + file SHA-256 for Phase 7.4. Never fetch any of these at runtime.
+- **Decision:** Pin **`lichess-org/chess-openings`** (`CC0-1.0`, `COPYING.txt` SHA-256 `a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499`) at commit **`48a8c0e733facfdc9a3723fe882e51ec28014074`** (`2026-11-20`, TSVs `a.tsv`–`e.tsv`, `3,870` lines total) and convert via a deterministic script in `tools/` into a read-only resource under `src-tauri/resources/openings/` (Phase 1.3). Pin **`tesseract-ocr/tessdata_fast`** (`Apache-2.0`, `LICENSE` SHA-256 `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`) at commit **`87416418657359cb625c412a48b6e1d6d41c29bd`** (`eng.traineddata`, `4,113,088` B, SHA-256 `7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2`) for Phase 7.4. Never fetch any of these at runtime.

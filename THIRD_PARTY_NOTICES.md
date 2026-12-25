@@ -9,16 +9,16 @@ CHESSLAB is licensed under the **GNU General Public License v3.0 or later (`GPL-
   - Website: https://stockfishchess.org/blog/2026/stockfish-19/
   - Release: https://github.com/official-stockfish/Stockfish/releases/tag/sf_19
   - Embedded NNUE: `nn-1a298aa575a0.nnue` (standalone URL/SHA-256: `UNVERIFIED` — see `src-tauri/resources/engine/manifest.json` when staged).
-  - Source archive: `sf_19.zip` (excludes NNUE; distribute alongside exact NNUE and build instructions).
+  - Source archive: `sf_19.zip` (`373,314` B, SHA-256 `024a509d7af387218bd59c559473a71a1d6b411885010543891495119a671119`; excludes NNUE; distribute alongside exact NNUE and build instructions).
 - **`cburnett` Chess Piece SVGs (12/12)** — Author: Colin M.L. Burnett (`Cburnett`).
   - Sourced directly from Wikimedia Commons (`File:Chess_{k,q,r,b,n,p}{l,d}t45.svg`, NOT `lichess-org/lila`).
   - Wikitext multi-licence: `{{self|GFDL|migration=relicense|BSD|GPL}}` (API `CC BY-SA 3.0`). CHESSLAB elects GPL/BSD with attribution. Full per-file SHA-256s archived in staging `cburnett/ATTRIBUTION.md` (copy into `src-tauri/resources/licenses/` when pieces bundle in Phase 1.3).
-- **`lichess-org/chess-openings`** — `CC0-1.0` (Public Domain Dedication).
+- **`lichess-org/chess-openings`** — `CC0-1.0` (Public Domain Dedication; `COPYING.txt` SHA-256 `a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499`).
   - Source: https://github.com/lichess-org/chess-openings
-  - Pinned commit SHA: `PENDING` (awaiting `env-audit` asset staging).
-- **Tesseract English Training Data (`tessdata_fast` `eng.traineddata`)** — `Apache-2.0`.
+  - Pinned commit: `48a8c0e733facfdc9a3723fe882e51ec28014074` (`2026-11-20`, TSVs `a.tsv`–`e.tsv`, `3,870` lines).
+- **Tesseract English Training Data (`tessdata_fast` `eng.traineddata`)** — `Apache-2.0` (`LICENSE` SHA-256 `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`).
   - Source: https://github.com/tesseract-ocr/tessdata_fast
-  - Pinned commit & SHA-256: `PENDING` (awaiting `env-audit` asset staging; Phase 7.4 bundling).
+  - Pinned commit: `87416418657359cb625c412a48b6e1d6d41c29bd` (`eng.traineddata`, `4,113,088` B, SHA-256 `7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2`; Phase 7.4 bundling).
 - **Bundled Offline Fonts (`OFL-1.1`)**:
   - **Inter** (`@fontsource/inter@6.0.0`, `OFL-1.1`, licence SHA-256 `5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57`).
   - **JetBrains Mono** (`@fontsource/jetbrains-mono@6.0.0`, `OFL-1.1`, licence SHA-256 `b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d`).
