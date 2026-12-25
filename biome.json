@@ -3,6 +3,7 @@
   "files": {
     "includes": [
       "src/**",
+      "!src/lib/generated",
       "vite.config.ts",
       "index.html",
       "package.json",

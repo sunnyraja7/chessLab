@@ -1,10 +1,206 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-export function App() {
+import { Suspense, useEffect, useState } from "react";
+import { ErrorBoundary } from "../components/ErrorBoundary";
+import { ScreenStateView } from "../components/ScreenStateView";
+import { StatusBar } from "../components/StatusBar";
+import {
+  type AppHealth,
+  type AppInfo,
+  fetchAppHealth,
+  fetchAppInfo,
+  listenSingleInstance,
+} from "../lib/ipc";
+import { ShortcutProvider, useShortcut } from "../lib/shortcuts";
+import { ThemeProvider } from "../lib/theme";
+import { APP_ROUTES, type AppRoute, type ScreenId } from "./routes";
+
+function ChessLabMark() {
   return (
-    <main>
-      <h1>CHESSLAB</h1>
-      <p>Phase 0 scaffold ready. No analysis features are implemented yet.</p>
-    </main>
+    <svg
+      className="brand-mark"
+      viewBox="0 0 32 32"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect
+        x="2"
+        y="2"
+        width="28"
+        height="28"
+        rx="7"
+        fill="var(--accent-soft)"
+        stroke="var(--accent)"
+        strokeWidth="1.75"
+      />
+      <rect x="8" y="8" width="6" height="6" rx="1" fill="var(--accent)" />
+      <rect
+        x="18"
+        y="8"
+        width="6"
+        height="6"
+        rx="1"
+        fill="var(--text-primary)"
+        opacity="0.7"
+      />
+      <rect
+        x="8"
+        y="18"
+        width="6"
+        height="6"
+        rx="1"
+        fill="var(--text-primary)"
+        opacity="0.7"
+      />
+      <rect x="18" y="18" width="6" height="6" rx="1" fill="var(--accent)" />
+    </svg>
+  );
+}
+
+interface AppShellProps {
+  initialScreen?: ScreenId;
+}
+
+function AppShell({ initialScreen = "dashboard" }: AppShellProps) {
+  const [activeId, setActiveId] = useState<ScreenId>(initialScreen);
+  const [appInfo, setAppInfo] = useState<AppInfo | null>(null);
+  const [health, setHealth] = useState<AppHealth | null>(null);
+  const [instanceNotice, setInstanceNotice] = useState<string | null>(null);
+
+  useShortcut(
+    "escape",
+    () => {
+      setInstanceNotice(null);
+    },
+    instanceNotice !== null,
+  );
+
+  useEffect(() => {
+    let active = true;
+
+    void Promise.all([fetchAppInfo(), fetchAppHealth()]).then(
+      ([infoRes, healthRes]) => {
+        if (!active) {
+          return;
+        }
+        if (infoRes.ok) {
+          setAppInfo(infoRes.data);
+        }
+        if (healthRes.ok) {
+          setHealth(healthRes.data);
+        }
+      },
+    );
+
+    let unlisten: (() => void) | null = null;
+    void listenSingleInstance(() => {
+      if (active) {
+        setInstanceNotice(
+          "Another CHESSLAB launch request was received and focused on this window.",
+        );
+      }
+    })
+      .then((fn) => {
+        if (!active) {
+          fn?.();
+        } else {
+          unlisten = fn;
+        }
+      })
+      .catch(() => {
+        // Listener registration failure leaves window usable without throwing.
+      });
+
+    return () => {
+      active = false;
+      unlisten?.();
+    };
+  }, []);
+
+  const activeRoute: AppRoute =
+    APP_ROUTES.find((route) => route.id === activeId) ??
+    (APP_ROUTES[0] as AppRoute);
+  const ActiveComponent = activeRoute.Component;
+
+  return (
+    <div className="app-shell">
+      <div className="app-body">
+        <aside className="sidebar">
+          <div className="brand">
+            <ChessLabMark />
+            <div className="brand-text">
+              <span className="brand-name">CHESSLAB</span>
+              <span className="brand-sub">Offline Chess Coach</span>
+            </div>
+          </div>
+
+          <nav aria-label="Main navigation" className="nav-list">
+            {APP_ROUTES.map((route) => {
+              const isCurrent = route.id === activeRoute.id;
+              return (
+                <button
+                  key={route.id}
+                  type="button"
+                  className="nav-item"
+                  aria-current={isCurrent ? "page" : undefined}
+                  onClick={() => setActiveId(route.id)}
+                >
+                  <span className="nav-glyph" aria-hidden="true">
+                    {route.glyph}
+                  </span>
+                  <span>{route.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="sidebar-footer">
+            <span>Local-only</span>
+            <span className="shortcut-pill">Offline</span>
+          </div>
+        </aside>
+
+        <main className="main-content">
+          {instanceNotice && (
+            <div className="inline-banner" role="status">
+              <span>{instanceNotice}</span>
+              <button
+                type="button"
+                className="btn btn-compact"
+                onClick={() => setInstanceNotice(null)}
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
+          <ErrorBoundary key={activeRoute.id} screenName={activeRoute.label}>
+            <Suspense
+              fallback={
+                <ScreenStateView
+                  kind="loading"
+                  title={`Loading ${activeRoute.label}`}
+                  message="Preparing screen module locally."
+                />
+              }
+            >
+              <ActiveComponent />
+            </Suspense>
+          </ErrorBoundary>
+        </main>
+      </div>
+
+      <StatusBar appInfo={appInfo} health={health} />
+    </div>
+  );
+}
+
+export function App({ initialScreen }: AppShellProps = {}) {
+  return (
+    <ThemeProvider defaultTheme="dark">
+      <ShortcutProvider>
+        <AppShell initialScreen={initialScreen} />
+      </ShortcutProvider>
+    </ThemeProvider>
   );
 }

@@ -32,7 +32,7 @@ Rust (`src-tauri/`):
 - `cargo fmt --manifest-path src-tauri/Cargo.toml --check`
 - `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings`
 - `cargo test --manifest-path src-tauri/Cargo.toml`
-- `cargo audit` (run from `src-tauri/` once `Cargo.lock` exists)
+- `cargo audit --file src-tauri/Cargo.lock` — Rust crate advisory check
 
 Docs:
 - `wc -c AGENTS.md` (must remain `< 10000`)

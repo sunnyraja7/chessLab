@@ -1,0 +1,90 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Original CHESSLAB design tokens — dark default, light theme supported. */
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono:
+    "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --bg-app: #0f1419;
+  --bg-sidebar: #141b22;
+  --bg-surface: #18212b;
+  --bg-surface-elevated: #1f2a36;
+  --bg-hover: #23303e;
+  --bg-active: #1c332d;
+  --bg-code: #0d1217;
+
+  --border-subtle: #25313e;
+  --border-strong: #344456;
+
+  --text-primary: #e8eef4;
+  --text-secondary: #a4b3c4;
+  --text-muted: #8a9ab0;
+  --text-inverse: #0e1419;
+
+  --accent: #38bd8e;
+  --accent-hover: #49d1a1;
+  --accent-soft: rgba(56, 189, 142, 0.14);
+  --accent-border: rgba(56, 189, 142, 0.42);
+
+  --status-ok: #38bd8e;
+  --status-warn: #e6a93c;
+  --status-warn-soft: rgba(230, 169, 60, 0.13);
+  --status-warn-border: rgba(230, 169, 60, 0.4);
+  --status-error: #e86868;
+  --status-error-soft: rgba(232, 104, 104, 0.13);
+  --status-error-border: rgba(232, 104, 104, 0.42);
+  --status-info: #5aa9e6;
+  --status-info-soft: rgba(90, 169, 230, 0.13);
+  --status-info-border: rgba(90, 169, 230, 0.4);
+
+  --focus-ring: #66d9b0;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --sidebar-width: 236px;
+  --statusbar-height: 44px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-app: #f3f5f8;
+  --bg-sidebar: #e9edf3;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #f8fafc;
+  --bg-hover: #dfe6ef;
+  --bg-active: #dcefe8;
+  --bg-code: #f1f4f8;
+
+  --border-subtle: #d2dae4;
+  --border-strong: #b6c2d1;
+
+  --text-primary: #17202a;
+  --text-secondary: #435263;
+  --text-muted: #546477;
+  --text-inverse: #ffffff;
+
+  --accent: #187a58;
+  --accent-hover: #136347;
+  --accent-soft: rgba(24, 122, 88, 0.11);
+  --accent-border: rgba(24, 122, 88, 0.36);
+
+  --status-ok: #187a58;
+  --status-warn: #8f5c06;
+  --status-warn-soft: rgba(143, 92, 6, 0.1);
+  --status-warn-border: rgba(143, 92, 6, 0.35);
+  --status-error: #b83232;
+  --status-error-soft: rgba(184, 50, 50, 0.09);
+  --status-error-border: rgba(184, 50, 50, 0.35);
+  --status-info: #1b659e;
+  --status-info-soft: rgba(27, 101, 158, 0.09);
+  --status-info-border: rgba(27, 101, 158, 0.34);
+
+  --focus-ring: #187a58;
+}

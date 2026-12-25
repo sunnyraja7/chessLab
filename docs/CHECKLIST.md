@@ -14,7 +14,7 @@ Tracks Part 17.3 roadmap tasks, Part 18 acceptance criteria, and Part 19 require
 - [x] `0.3` Scaffold, lint, format, test commands, project documents *(`AGENTS.md` < 10,000 B, `docs/CHECKLIST.md`, `docs/METRICS.md`, `docs/ARCHITECTURE.md`, `docs/USER_GUIDE.md`, minimal Tauri 2.13 / React 19 scaffold, `.github/workflows/windows-build.yml`, all Linux lint/format/typecheck/test/build/audit checks passing)*
 
 ### Phase 1 – Foundation
-- [ ] `1.1` Desktop shell, navigation, error model
+- [x] `1.1` Desktop shell, navigation, error model *(Typed `ErrorCode`/`AppError`, `platform/` OS abstraction, rotating redacted `AppLogger`, `tauri-plugin-single-instance` registered first, `app_info`/`app_health`/`app_platform_info`/`app_get_licences`, `ts-rs 12.0.1` bindings + drift check, bundled Inter/JetBrains Mono OFL-1.1 fonts, 12 lazy-loaded SPEC Part 9 screens with honest empty states, dark/light theme, `ShortcutProvider`, `ErrorBoundary`, `StatusBar`, `Settings` diagnostics & About → Licences. Windows 11 runtime items remain `UNVERIFIED`.)*
 - [ ] `1.2` Database, migrations, basic backup
 - [ ] `1.3` Chess core and board, position explorer, FEN and manual setup
 - [ ] `1.4` PGN import with duplicates and identity setup
@@ -99,7 +99,7 @@ Tracks Part 17.3 roadmap tasks, Part 18 acceptance criteria, and Part 19 require
 | Requirement | Section | Test Name(s) | Status |
 |---|---|---|---|
 | Vision and 14 principles | 1, 12, 14 | *(Phase 9 offline & clean-machine checks)* | Pending |
-| Architecture evaluation and justification | 2 | `docs/DECISIONS.md` (`ADR-001`–`ADR-014`) | Done (Phase 0.2) |
+| Architecture evaluation and justification | 2 | `docs/DECISIONS.md` (`ADR-001`–`ADR-015`) | Done (Phase 0.2 / 1.1) |
 | Dashboard / PGN / screenshots / manual input | 3.2 / 3.3 / 8 / 3.4 | *(Phases 1.3, 1.4, 3.3, 7)* | Pending |
 | Stockfish and analysis settings | 4 | *(Phase 1.5 engine actor + SF19 tests)* | Pending |
 | Review, classification, detection | 5 | *(Phase 2.3–2.5, 6.4 tests)* | Pending |
@@ -113,10 +113,10 @@ Tracks Part 17.3 roadmap tasks, Part 18 acceptance criteria, and Part 19 require
 | Offline | 12 | *(Phase 9.4 offline + no-connection test)* | Pending |
 | Installation and updates | 14 | *(Phase 1.6, 9.4 Windows 11 tests)* | Pending (`UNVERIFIED` on Linux) |
 | Backup and recovery | 15.2 | *(Phase 1.2, 3.2 backup/restore/corrupt tests)* | Pending |
-| Security and licensing | 15 | `cargo audit`, `npm audit`, Phase 9.2–9.3 | Phase 0 clean (0 vulns) |
+| Security and licensing | 15 | `cargo audit`, `npm audit`, `app_get_licences_embeds_non_empty_texts`, `SettingsScreen.test.tsx`, Phase 9.2–9.3 | Phase 1.1: 0 vulns (3 allowed unmaintained Linux transitive `zbus` warnings) |
 | Performance | 13 | *(Phase 9.1 10k-game benchmark)* | Pending |
-| Error handling | 16 | *(Phase 1.1 typed error tests + error boundaries)* | Pending |
-| Testing | 17.1–17.2 | `App.test.tsx`, `bundle_identifier_is_fixed` | Phase 0 smoke pass |
-| Roadmap | 17.3 | Section 1 above | Phase 0 Complete |
+| Error handling | 16 | `error::tests::*`, `ErrorBoundary.test.tsx`, `SettingsScreen.test.tsx` | Done (Phase 1.1) |
+| Testing | 17.1–17.2 | 27 Rust tests + 19 Vitest tests (`App.test.tsx`, `ErrorBoundary.test.tsx`, `ipc.test.ts`, `shortcuts.test.tsx`, `SettingsScreen.test.tsx`) | Phase 1.1 pass |
+| Roadmap | 17.3 | Section 1 above | Phase 1.1 Complete |
 | Antigravity workflow and documents | 0 | `wc -c AGENTS.md`, `sha256sum docs/SPEC.md` | Done (Phase 0.3) |
 | Acceptance criteria | 18 | Section 2 above | Pending |

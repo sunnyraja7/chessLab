@@ -33,6 +33,11 @@
       "icons/128x128@2x.png",
       "icons/icon.ico"
     ],
+    "resources": {
+      "../LICENSE": "licenses/LICENSE.txt",
+      "../THIRD_PARTY_NOTICES.md": "licenses/THIRD_PARTY_NOTICES.md",
+      "resources/licenses/": "licenses/"
+    },
     "windows": {
       "webviewInstallMode": {
         "type": "offlineInstaller"
