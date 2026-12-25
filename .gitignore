@@ -1,0 +1,53 @@
+# Dependencies and build outputs
+node_modules/
+dist/
+dist-ssr/
+*.local
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local user data & test databases (never commit live data)
+ChessLabData/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.clbackup
+
+# Logs & temp files
+logs/
+*.log
+tmp/
+.env
+.env.*
+
+# Large downloaded binary assets (verified via manifest.json, not committed to git)
+src-tauri/resources/engine/stockfish*
+src-tauri/resources/engine/*.zip
+src-tauri/resources/engine/*.tar.gz
+src-tauri/resources/engine/*.nnue
+src-tauri/resources/engine/*.exe
+src-tauri/resources/ocr/*.traineddata
+src-tauri/resources/ocr/*.wasm
+src-tauri/resources/models/*.onnx
+!src-tauri/resources/engine/manifest.json
+!src-tauri/resources/**/.gitkeep
+
+# Python dev-only tools
+tools/**/__pycache__/
+tools/**/.venv/
+tools/**/*.pyc
+
+# Coverage / test reports
+coverage/
+playwright-report/
+test-results/
