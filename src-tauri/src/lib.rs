@@ -1,11 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+pub mod analysis;
 pub mod backup;
+pub mod chess;
+pub mod classify;
 pub mod commands;
 pub mod db;
+pub mod engine;
 pub mod error;
+pub mod explain;
 pub mod logging;
+pub mod motifs;
+pub mod patterns;
+pub mod pgn;
+pub mod phase;
 pub mod platform;
+pub mod puzzles;
+pub mod repertoire;
+pub mod stats;
+pub mod tablebase;
 
 use std::sync::Arc;
 
@@ -155,6 +168,7 @@ pub fn run() {
                 );
             }
         }))
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             app.manage(initialize_app_state());
             Ok(())

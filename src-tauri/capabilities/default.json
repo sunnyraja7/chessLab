@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Minimal Phase 0 capability — no shell, http, updater, or fs wildcard access",
+  "description": "Minimal Phase 1-2 capability — core defaults plus native open/save dialogs only; no shell, http, updater, or fs plugin access",
   "windows": ["main"],
-  "permissions": ["core:default"]
+  "permissions": ["core:default", "dialog:allow-open", "dialog:allow-save"]
 }
