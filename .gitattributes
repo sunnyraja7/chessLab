@@ -26,3 +26,8 @@
 *.gz binary
 *.nnue binary
 *.db binary
+
+# Preserve exact SHA-256 hashes of CRLF Wikimedia SVGs and raw encoding PGN fixtures
+src/assets/cburnett/*.svg binary
+tests/fixtures/pgn/windows_1252.pgn -text
+tests/fixtures/pgn/utf8_bom.pgn -text

@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "description": "ChessLab perft correctness fixtures (Part 17.2) verified with Stockfish 19 go perft and cross-checked with pure-Python legal movegen at smaller depths.",
+  "verified_with": {
+    "engine": "Stockfish 19",
+    "command": "go perft <depth>",
+    "python_cross_check": "Exact match for smaller sanity depths"
+  },
+  "cases": [
+    {
+      "id": "startpos",
+      "name": "Initial starting position",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "required_spec_ref": "Part 17.2",
+      "required_depth": 5,
+      "expected_nodes": {
+        "1": 20,
+        "2": 400,
+        "3": 8902,
+        "4": 197281,
+        "5": 4865609
+      }
+    },
+    {
+      "id": "kiwipete",
+      "name": "Kiwipete (castling, en passant, promotions, pins)",
+      "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+      "required_spec_ref": "Part 17.2",
+      "required_depth": 4,
+      "expected_nodes": {
+        "1": 48,
+        "2": 2039,
+        "3": 97862,
+        "4": 4085603
+      }
+    },
+    {
+      "id": "position_3",
+      "name": "CPW Position 3 (endgame, en passant pin edges, promotions)",
+      "fen": "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+      "required_spec_ref": "Part 17.2",
+      "required_depth": 5,
+      "expected_nodes": {
+        "1": 14,
+        "2": 191,
+        "3": 2812,
+        "4": 43238,
+        "5": 674624
+      }
+    },
+    {
+      "id": "position_4",
+      "name": "CPW Position 4 (promotions, checks, castling)",
+      "fen": "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1",
+      "required_spec_ref": "Bonus sanity",
+      "required_depth": 4,
+      "expected_nodes": {
+        "1": 6,
+        "2": 264,
+        "3": 9467,
+        "4": 422333
+      }
+    },
+    {
+      "id": "position_5",
+      "name": "CPW Position 5 (promotion checks, discovered attacks)",
+      "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8",
+      "required_spec_ref": "Bonus sanity",
+      "required_depth": 3,
+      "expected_nodes": {
+        "1": 44,
+        "2": 1486,
+        "3": 62379,
+        "4": 2103487
+      }
+    }
+  ]
+}

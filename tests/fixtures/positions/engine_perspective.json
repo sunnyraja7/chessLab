@@ -1,0 +1,280 @@
+{
+  "schema_version": 1,
+  "description": "ChessLab Part 17.2 engine perspective, mate-in-1, bestmove (none) terminal, and Part 5.2/5.5 formula reference fixtures verified with real Stockfish 19 (Threads=1, Hash=64).",
+  "engine": "Stockfish 19",
+  "mate_in_one": [
+    {
+      "id": "mate_in_1_white_spec",
+      "note": "Part 17.2",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
+      "side_to_move": "white",
+      "threads": 1,
+      "nodes": 100000,
+      "expected_bestmove_uci": "a1a8",
+      "expected_bestmove_san": "Ra8#",
+      "uci_mate": 1,
+      "white_mate": 1,
+      "mover_expected_score": 1.0
+    },
+    {
+      "id": "mate_in_1_black_mirror",
+      "note": "Mirrored Black mate-in-1",
+      "fen": "r5k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1",
+      "side_to_move": "black",
+      "threads": 1,
+      "nodes": 100000,
+      "expected_bestmove_uci": "a8a1",
+      "expected_bestmove_san": "Ra1#",
+      "uci_mate": 1,
+      "white_mate": -1,
+      "mover_expected_score": 1.0
+    },
+    {
+      "id": "getting_mated_in_1_white",
+      "note": "White to move getting mated in 1 (Qg2#)",
+      "fen": "6k1/8/8/8/8/5q2/P3r3/6K1 w - - 0 1",
+      "side_to_move": "white",
+      "threads": 1,
+      "nodes": 100000,
+      "expected_bestmove_uci": "a2a4",
+      "expected_bestmove_san": "a4",
+      "uci_mate": -1,
+      "white_mate": -1,
+      "mover_expected_score": 0.0
+    },
+    {
+      "id": "getting_mated_in_1_black_mirror",
+      "note": "Black to move getting mated in 1 (Qg7#)",
+      "fen": "6k1/p3R3/5Q2/8/8/8/8/6K1 b - - 0 1",
+      "side_to_move": "black",
+      "threads": 1,
+      "nodes": 100000,
+      "expected_bestmove_uci": "a7a5",
+      "expected_bestmove_san": "a5",
+      "uci_mate": -1,
+      "white_mate": 1,
+      "mover_expected_score": 0.0
+    }
+  ],
+  "perspective_pairs": [
+    {
+      "pair_id": "queen_up_to_move_pair",
+      "description": "Mirrored positions where the side up a queen is to move. UCI cp must be positive for both; White-perspective cp must be negative when Black is up a queen and positive when White is up a queen.",
+      "threads": 1,
+      "nodes": 100000,
+      "expected_white_cp_sign_black_up": -1,
+      "expected_white_cp_sign_white_up": 1,
+      "black_up": {
+        "id": "black_up_queen_btm",
+        "fen": "4k3/5ppp/8/3q4/8/8/5PPP/4K3 b - - 0 1",
+        "side_to_move": "black",
+        "bestmove_uci": "d5e6",
+        "bestmove_san": "Qe6+",
+        "depth": 14,
+        "uci_cp": 918,
+        "white_cp": -918,
+        "mover_cp": 918,
+        "white_expected_score": 0.032922,
+        "mover_expected_score": 0.967078
+      },
+      "white_up": {
+        "id": "white_up_queen_wtm",
+        "fen": "4k3/5ppp/8/8/3Q4/8/5PPP/4K3 w - - 0 1",
+        "side_to_move": "white",
+        "bestmove_uci": "d4g7",
+        "bestmove_san": "Qxg7",
+        "depth": 16,
+        "uci_cp": 911,
+        "white_cp": 911,
+        "mover_cp": 911,
+        "white_expected_score": 0.966248,
+        "mover_expected_score": 0.966248
+      },
+      "magnitude_diff_cp": 7
+    },
+    {
+      "pair_id": "queen_up_opponent_to_move_pair",
+      "description": "Mirrored positions where the side DOWN a queen is to move. UCI cp must be negative for both; White-perspective cp must be negative when Black is up a queen and positive when White is up a queen.",
+      "threads": 1,
+      "nodes": 100000,
+      "expected_white_cp_sign_black_up": -1,
+      "expected_white_cp_sign_white_up": 1,
+      "black_up": {
+        "id": "black_up_queen_wtm",
+        "fen": "4k3/5ppp/8/3q4/8/8/5PPP/4K3 w - - 0 1",
+        "side_to_move": "white",
+        "bestmove_uci": "f2f3",
+        "bestmove_san": "f3",
+        "depth": 15,
+        "uci_cp": -900,
+        "white_cp": -900,
+        "mover_cp": -900,
+        "white_expected_score": 0.035098,
+        "mover_expected_score": 0.035098
+      },
+      "white_up": {
+        "id": "white_up_queen_btm",
+        "fen": "4k3/5ppp/8/8/3Q4/8/5PPP/4K3 b - - 0 1",
+        "side_to_move": "black",
+        "bestmove_uci": "g7g6",
+        "bestmove_san": "g6",
+        "depth": 15,
+        "uci_cp": -908,
+        "white_cp": 908,
+        "mover_cp": -908,
+        "white_expected_score": 0.965886,
+        "mover_expected_score": 0.034114
+      },
+      "magnitude_diff_cp": 8
+    },
+    {
+      "pair_id": "middlegame_piece_up_pair",
+      "description": "Realistic middlegame mirror where one side is up a knight with castled kings.",
+      "threads": 1,
+      "nodes": 100000,
+      "expected_white_cp_sign_black_up": -1,
+      "expected_white_cp_sign_white_up": 1,
+      "black_up": {
+        "id": "black_up_knight_btm",
+        "fen": "r4rk1/ppp2ppp/2n2n2/3p4/3P4/5N2/PPP2PPP/R4RK1 b - - 0 12",
+        "side_to_move": "black",
+        "bestmove_uci": "f8e8",
+        "bestmove_san": "Rfe8",
+        "depth": 15,
+        "uci_cp": 653,
+        "white_cp": -653,
+        "mover_cp": 653,
+        "white_expected_score": 0.082838,
+        "mover_expected_score": 0.917162
+      },
+      "white_up": {
+        "id": "white_up_knight_wtm",
+        "fen": "r4rk1/ppp2ppp/5n2/3p4/3P4/2N2N2/PPP2PPP/R4RK1 w - - 0 12",
+        "side_to_move": "white",
+        "bestmove_uci": "a2a4",
+        "bestmove_san": "a4",
+        "depth": 15,
+        "uci_cp": 646,
+        "white_cp": 646,
+        "mover_cp": 646,
+        "white_expected_score": 0.915183,
+        "mover_expected_score": 0.915183
+      },
+      "magnitude_diff_cp": 7
+    }
+  ],
+  "terminal_none": [
+    {
+      "id": "terminal_stalemate_black",
+      "fen": "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1",
+      "side_to_move": "black",
+      "terminal_kind": "stalemate",
+      "expected_bestmove": "(none)",
+      "expected_mover_score_terminal": 0.5
+    },
+    {
+      "id": "terminal_stalemate_white",
+      "fen": "8/8/8/8/8/6k1/5q2/7K w - - 0 1",
+      "side_to_move": "white",
+      "terminal_kind": "stalemate",
+      "expected_bestmove": "(none)",
+      "expected_mover_score_terminal": 0.5
+    },
+    {
+      "id": "terminal_checkmate_black",
+      "fen": "R5k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1",
+      "side_to_move": "black",
+      "terminal_kind": "checkmate",
+      "expected_bestmove": "(none)",
+      "expected_mover_score_terminal": 0.0
+    },
+    {
+      "id": "terminal_checkmate_white",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/r5K1 w - - 0 1",
+      "side_to_move": "white",
+      "terminal_kind": "checkmate",
+      "expected_bestmove": "(none)",
+      "expected_mover_score_terminal": 0.0
+    }
+  ],
+  "expected_score_vectors": [
+    {
+      "cp": -1500,
+      "expected_e": 0.02455256
+    },
+    {
+      "cp": -1000,
+      "expected_e": 0.02455256
+    },
+    {
+      "cp": -500,
+      "expected_e": 0.13692834
+    },
+    {
+      "cp": -300,
+      "expected_e": 0.2488745
+    },
+    {
+      "cp": -100,
+      "expected_e": 0.4089741
+    },
+    {
+      "cp": 0,
+      "expected_e": 0.5
+    },
+    {
+      "cp": 100,
+      "expected_e": 0.5910259
+    },
+    {
+      "cp": 300,
+      "expected_e": 0.7511255
+    },
+    {
+      "cp": 500,
+      "expected_e": 0.86307166
+    },
+    {
+      "cp": 1000,
+      "expected_e": 0.97544744
+    },
+    {
+      "cp": 1500,
+      "expected_e": 0.97544744
+    }
+  ],
+  "accuracy_vectors": [
+    {
+      "loss": 0.0,
+      "expected_move_accuracy": 99.9999
+    },
+    {
+      "loss": 0.002,
+      "expected_move_accuracy": 99.105424
+    },
+    {
+      "loss": 0.02,
+      "expected_move_accuracy": 91.396177
+    },
+    {
+      "loss": 0.05,
+      "expected_move_accuracy": 79.81704
+    },
+    {
+      "loss": 0.1,
+      "expected_move_accuracy": 63.582619
+    },
+    {
+      "loss": 0.2,
+      "expected_move_accuracy": 40.020427
+    },
+    {
+      "loss": 0.5,
+      "expected_move_accuracy": 8.530272
+    },
+    {
+      "loss": 1.0,
+      "expected_move_accuracy": 0.0
+    }
+  ]
+}

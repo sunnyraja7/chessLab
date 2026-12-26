@@ -1,0 +1,116 @@
+[Event "Live Chess"]
+[Site "https://www.chess.com/game/live/7770001"]
+[Date "2026.12.12"]
+[Round "-"]
+[White "ChessLabOwner"]
+[Black "DupOpponent"]
+[Result "1-0"]
+[ECO "C41"]
+[Opening "Philidor Defense: Legal's Trap"]
+[UTCDate "2026.12.12"]
+[UTCTime "10:00:00"]
+[WhiteElo "1500"]
+[BlackElo "1480"]
+[TimeControl "600+0"]
+
+1. e4 {[%clk 0:09:58]} 1... e5 {[%clk 0:09:57]}
+2. Nf3 {[%clk 0:09:55]} 2... d6 {[%clk 0:09:53]}
+3. Bc4 {[%clk 0:09:50]} 3... Bg4 {[%clk 0:09:48]}
+4. Nc3 {[%clk 0:09:46]} 4... g6 {[%clk 0:09:40]}
+5. Nxe5 {[%clk 0:09:30]} 5... Bxd1 {[%clk 0:09:20]}
+(5... dxe5 6. Qxg4 {White wins a pawn})
+6. Bxf7+ {[%clk 0:09:15]} 6... Ke7 {[%clk 0:09:12]}
+7. Nd5# {[%clk 0:09:10]} 1-0
+
+[Event "Live Chess"]
+[Site "https://www.chess.com/game/live/7770001"]
+[Date "2026.12.12"]
+[Round "-"]
+[White "ChessLabOwner"]
+[Black "DupOpponent"]
+[Result "1-0"]
+[ECO "C41"]
+[Opening "Philidor Defense: Legal's Trap"]
+[UTCDate "2026.12.12"]
+[UTCTime "10:00:00"]
+[WhiteElo "1500"]
+[BlackElo "1480"]
+[TimeControl "600+0"]
+
+1. e4 {[%clk 0:09:58]} 1... e5 {[%clk 0:09:57]}
+2. Nf3 {[%clk 0:09:55]} 2... d6 {[%clk 0:09:53]}
+3. Bc4 {[%clk 0:09:50]} 3... Bg4 {[%clk 0:09:48]}
+4. Nc3 {[%clk 0:09:46]} 4... g6 {[%clk 0:09:40]}
+5. Nxe5 {[%clk 0:09:30]} 5... Bxd1 {[%clk 0:09:20]}
+(5... dxe5 6. Qxg4 {White wins a pawn})
+6. Bxf7+ {[%clk 0:09:15]} 6... Ke7 {[%clk 0:09:12]}
+7. Nd5# {[%clk 0:09:10]} 1-0
+
+[Event "Live Chess"]
+[Site "https://www.chess.com/game/live/7770001"]
+[Date "2026.12.12"]
+[Round "-"]
+[White "ChessLabOwner"]
+[Black "DupOpponent"]
+[Result "1-0"]
+[ECO "C41"]
+[Opening "Philidor Defense: Legal's Trap"]
+[UTCDate "2026.12.12"]
+[UTCTime "10:00:00"]
+[WhiteElo "1500"]
+[BlackElo "1480"]
+[TimeControl "600+0"]
+
+1. e4 {[%clk 0:09:59] Annotated copy with updated clocks} 1... e5 {[%clk 0:09:59]}
+2. Nf3 {[%clk 0:09:56]} 2... d6 {[%clk 0:09:54]}
+3. Bc4 {[%clk 0:09:51]} 3... Bg4 {[%clk 0:09:49]}
+4. Nc3 {[%clk 0:09:47]} 4... g6 {[%clk 0:09:41]}
+5. Nxe5 $1 {[%clk 0:09:32] Legal's Trap!} 5... Bxd1 {[%clk 0:09:22]}
+(5... dxe5 6. Qxg4 Nf6 7. Qe6+ Qe7)
+6. Bxf7+ {[%clk 0:09:18]} 6... Ke7 {[%clk 0:09:14]}
+7. Nd5# {[%clk 0:09:11] Pretty mate!} 1-0
+
+[Event "Rated Blitz"]
+[Site "https://lichess.org/OtherGame99"]
+[Date "2026.12.15"]
+[Round "-"]
+[White "DifferentWhite"]
+[Black "DifferentBlack"]
+[Result "1-0"]
+[ECO "C41"]
+[Opening "Philidor Defense: Legal's Trap"]
+[UTCDate "2026.12.15"]
+[UTCTime "21:45:00"]
+[WhiteElo "1320"]
+[BlackElo "1290"]
+[TimeControl "180+0"]
+
+1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0
+
+[Event "Crazyhouse Arena"]
+[Site "https://lichess.org/CrazyVar1"]
+[Date "2026.12.16"]
+[White "ChessLabOwner"]
+[Black "CrazyBot"]
+[Result "1-0"]
+[Variant "Crazyhouse"]
+[UTCDate "2026.12.16"]
+[UTCTime "19:00:00"]
+[TimeControl "180+0"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. Bxf7+ Kxf7 5. N@d4 1-0
+
+[Event "Chess960 Championship"]
+[Site "https://lichess.org/Fisch960"]
+[Date "2026.12.17"]
+[White "ChessLabOwner"]
+[Black "FischerFan"]
+[Result "1/2-1/2"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR w KQkq - 0 1"]
+[UTCDate "2026.12.17"]
+[UTCTime "20:00:00"]
+[TimeControl "300+3"]
+
+1. d4 d5 2. Nd3 Nd6 3. c3 c6 1/2-1/2

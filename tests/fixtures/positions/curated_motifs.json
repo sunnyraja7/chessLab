@@ -1,0 +1,5412 @@
+{
+  "schema_version": 1,
+  "description": "ChessLab Part 17.2 curated motif & classification fixture set verified against pure-Python rules/SEE and real Stockfish 19 (Threads=1, Hash=64, 200k nodes; 800k nodes for brilliant verification).",
+  "engine": "Stockfish 19",
+  "default_nodes": 200000,
+  "brilliant_verify_nodes": 800000,
+  "count": 59,
+  "category_counts": {
+    "knight_fork": 3,
+    "queen_fork": 2,
+    "bishop_fork": 2,
+    "rook_fork": 2,
+    "pawn_fork": 2,
+    "absolute_pin": 3,
+    "relative_pin": 2,
+    "skewer": 3,
+    "discovered_attack": 3,
+    "double_attack": 2,
+    "hanging_piece": 3,
+    "missed_capture": 2,
+    "back_rank": 3,
+    "missed_defence": 2,
+    "king_safety": 2,
+    "pawn_structure": 4,
+    "bad_exchange": 2,
+    "endgame_error": 2,
+    "missed_mate": 2,
+    "allowed_mate": 2,
+    "quiet_positional_loss": 2,
+    "brilliant_sacrifice": 3,
+    "non_brilliant": 4,
+    "missed_win": 2
+  },
+  "positions": [
+    {
+      "id": "knight_fork_spec",
+      "category": "knight_fork",
+      "expected_tags": [
+        "fork",
+        "knight_fork"
+      ],
+      "fen": "r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "d5c7",
+        "san": "Nc7+"
+      },
+      "best_move": {
+        "uci": "d5c7",
+        "san": "Nc7+"
+      },
+      "is_brilliant_expected": false,
+      "description": "Exact Part 17.2 knight fork: Nc7+ checks Ke8 and attacks undefended Ra8.",
+      "evidence": "Knight moves d5->c7, forking Ke8 and Ra8.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": true,
+        "best_depth": 13,
+        "best_score_uci": {
+          "cp": 0,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 0,
+          "mate": null
+        },
+        "best_e_mover": 0.5,
+        "best_pv_uci": [
+          "d5c3",
+          "a8a3",
+          "c3b5",
+          "e8d7",
+          "e1d2",
+          "d7e6",
+          "d2e2"
+        ],
+        "best_pv_san": [
+          "Nc3",
+          "Ra3",
+          "Nb5",
+          "Kd7",
+          "Kd2",
+          "Ke6",
+          "Ke2"
+        ],
+        "second_move_uci": "d5f4",
+        "second_e_mover": 0.491716,
+        "played_score_uci": {
+          "cp": 0,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 0,
+          "mate": null
+        },
+        "played_e_mover": 0.5,
+        "played_pv_uci": [
+          "d5c7",
+          "e8e7",
+          "c7a8",
+          "e7f6",
+          "e1f2",
+          "f6e5",
+          "f2e3",
+          "e5d5"
+        ],
+        "played_pv_san": [
+          "Nc7+",
+          "Ke7",
+          "Nxa8",
+          "Kf6",
+          "Kf2",
+          "Ke5",
+          "Ke3",
+          "Kd5"
+        ],
+        "see_played": 0,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "best",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      },
+      "spec_ref": "Part 17.2"
+    },
+    {
+      "id": "knight_fork_royal_family",
+      "category": "knight_fork",
+      "expected_tags": [
+        "fork",
+        "knight_fork"
+      ],
+      "fen": "2r1k3/8/8/5q2/4N3/8/8/4K3 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "e4d6",
+        "san": "Nd6+"
+      },
+      "best_move": {
+        "uci": "e4d6",
+        "san": "Nd6+"
+      },
+      "is_brilliant_expected": false,
+      "description": "Knight family fork: Nd6+ checks Ke8 and simultaneously attacks Rc8 and Qf5.",
+      "evidence": "Knight moves e4->d6, forking Ke8, Rc8, and Qf5.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 14,
+        "best_score_uci": {
+          "cp": -29,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": -29,
+          "mate": null
+        },
+        "best_e_mover": 0.47333,
+        "best_pv_uci": [
+          "e4d6",
+          "e8d7",
+          "d6f5",
+          "d7e6",
+          "f5g3",
+          "c8f8",
+          "e1d2",
+          "f8f3"
+        ],
+        "best_pv_san": [
+          "Nd6+",
+          "Kd7",
+          "Nxf5",
+          "Ke6",
+          "Ng3",
+          "Rf8",
+          "Kd2",
+          "Rf3"
+        ],
+        "second_move_uci": "e4d2",
+        "second_e_mover": 0.024553,
+        "played_score_uci": {
+          "cp": -29,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": -29,
+          "mate": null
+        },
+        "played_e_mover": 0.47333,
+        "played_pv_uci": [
+          "e4d6",
+          "e8d7",
+          "d6f5",
+          "d7e6",
+          "f5g3",
+          "c8f8",
+          "e1d2",
+          "f8f3"
+        ],
+        "played_pv_san": [
+          "Nd6+",
+          "Kd7",
+          "Nxf5",
+          "Ke6",
+          "Ng3",
+          "Rf8",
+          "Kd2",
+          "Rf3"
+        ],
+        "see_played": 0,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "great",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "knight_fork_black_triple",
+      "category": "knight_fork",
+      "expected_tags": [
+        "fork",
+        "knight_fork"
+      ],
+      "fen": "4k3/8/8/4n3/8/8/1Q6/2R1K3 b - - 0 1",
+      "side_to_move": "black",
+      "played_move": {
+        "uci": "e5d3",
+        "san": "Nd3+"
+      },
+      "best_move": {
+        "uci": "e5d3",
+        "san": "Nd3+"
+      },
+      "is_brilliant_expected": false,
+      "description": "Black knight triple fork: Nd3+ checks Ke1 and attacks Rc1 and Qb2.",
+      "evidence": "Black knight moves e5->d3, forking Ke1, Rc1, and Qb2.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 12,
+        "best_score_uci": {
+          "cp": -447,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 447,
+          "mate": null
+        },
+        "best_e_mover": 0.161665,
+        "best_pv_uci": [
+          "e5d3",
+          "e1d2",
+          "d3b2",
+          "c1e1",
+          "e8d7",
+          "e1e4",
+          "d7c6",
+          "e4b4"
+        ],
+        "best_pv_san": [
+          "Nd3+",
+          "Kd2",
+          "Nxb2",
+          "Re1+",
+          "Kd7",
+          "Re4",
+          "Kc6",
+          "Rb4"
+        ],
+        "second_move_uci": "e5f7",
+        "second_e_mover": 0.044796,
+        "played_score_uci": {
+          "cp": -447,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 447,
+          "mate": null
+        },
+        "played_e_mover": 0.161665,
+        "played_pv_uci": [
+          "e5d3",
+          "e1d2",
+          "d3b2",
+          "c1e1",
+          "e8d7",
+          "e1e4",
+          "d7c6",
+          "e4b4"
+        ],
+        "played_pv_san": [
+          "Nd3+",
+          "Kd2",
+          "Nxb2",
+          "Re1+",
+          "Kd7",
+          "Re4",
+          "Kc6",
+          "Rb4"
+        ],
+        "see_played": 0,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "best",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "queen_fork_king_rook",
+      "category": "queen_fork",
+      "expected_tags": [
+        "fork",
+        "queen_fork"
+      ],
+      "fen": "6k1/5pp1/7p/r7/8/8/5PPP/3Q2K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "d1d8",
+        "san": "Qd8+"
+      },
+      "best_move": {
+        "uci": "d1d8",
+        "san": "Qd8+"
+      },
+      "is_brilliant_expected": false,
+      "description": "Queen fork with check: Qd8+ checks Kg8 and attacks Ra5 along the d8-a5 diagonal.",
+      "evidence": "White queen moves d1->d8, forking Kg8 and Ra5.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 15,
+        "best_score_uci": {
+          "cp": 833,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 833,
+          "mate": null
+        },
+        "best_e_mover": 0.955518,
+        "best_pv_uci": [
+          "d1d8",
+          "g8h7",
+          "d8a5",
+          "g7g6",
+          "f2f4",
+          "g6g5",
+          "a5f5",
+          "h7g8"
+        ],
+        "best_pv_san": [
+          "Qd8+",
+          "Kh7",
+          "Qxa5",
+          "g6",
+          "f4",
+          "g5",
+          "Qf5+",
+          "Kg8"
+        ],
+        "second_move_uci": "g2g3",
+        "second_e_mover": 0.915753,
+        "played_score_uci": {
+          "cp": 833,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 833,
+          "mate": null
+        },
+        "played_e_mover": 0.955518,
+        "played_pv_uci": [
+          "d1d8",
+          "g8h7",
+          "d8a5",
+          "g7g6",
+          "f2f4",
+          "g6g5",
+          "a5f5",
+          "h7g8"
+        ],
+        "played_pv_san": [
+          "Qd8+",
+          "Kh7",
+          "Qxa5",
+          "g6",
+          "f4",
+          "g5",
+          "Qf5+",
+          "Kg8"
+        ],
+        "see_played": 0,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "best",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "queen_fork_king_knight",
+      "category": "queen_fork",
+      "expected_tags": [
+        "fork",
+        "queen_fork"
+      ],
+      "fen": "8/5ppk/7p/1n6/8/8/5PPP/3Q2K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "d1d3",
+        "san": "Qd3+"
+      },
+      "best_move": {
+        "uci": "d1d7",
+        "san": "Qd7"
+      },
+      "is_brilliant_expected": false,
+      "description": "Queen fork with check: Qd3+ checks Kh7 and attacks Nb5 along the d3-b5 diagonal.",
+      "evidence": "White queen moves d1->d3, forking Kh7 and Nb5.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 14,
+        "best_score_uci": {
+          "cp": 893,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 893,
+          "mate": null
+        },
+        "best_e_mover": 0.964018,
+        "best_pv_uci": [
+          "d1d7",
+          "b5c3",
+          "d7f7",
+          "c3e2",
+          "g1f1",
+          "e2g3",
+          "h2g3",
+          "h7h8"
+        ],
+        "best_pv_san": [
+          "Qd7",
+          "Nc3",
+          "Qxf7",
+          "Ne2+",
+          "Kf1",
+          "Ng3+",
+          "hxg3",
+          "Kh8"
+        ],
+        "second_move_uci": "d1d3",
+        "second_e_mover": 0.963504,
+        "played_score_uci": {
+          "cp": 889,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 889,
+          "mate": null
+        },
+        "played_e_mover": 0.963504,
+        "played_pv_uci": [
+          "d1d3",
+          "g7g6",
+          "d3b5",
+          "g6g5",
+          "b5e8",
+          "h7g6",
+          "e8g8",
+          "g6f6"
+        ],
+        "played_pv_san": [
+          "Qd3+",
+          "g6",
+          "Qxb5",
+          "g5",
+          "Qe8",
+          "Kg6",
+          "Qg8+",
+          "Kf6"
+        ],
+        "see_played": 0,
+        "loss": 0.000514,
+        "cpl": 4,
+        "move_accuracy": 99.7691,
+        "part54_class": "best",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "bishop_fork_king_rook",
+      "category": "bishop_fork",
+      "expected_tags": [
+        "fork",
+        "bishop_fork"
+      ],
+      "fen": "8/8/8/r3k3/8/8/5PPP/4B1K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "e1c3",
+        "san": "Bc3+"
+      },
+      "best_move": {
+        "uci": "e1c3",
+        "san": "Bc3+"
+      },
+      "is_brilliant_expected": false,
+      "description": "Bishop fork with check: Bc3+ checks Ke5 and attacks undefended Ra5.",
+      "evidence": "White bishop moves e1->c3, forking Ke5 and Ra5.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 17,
+        "best_score_uci": {
+          "cp": 638,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 638,
+          "mate": null
+        },
+        "best_e_mover": 0.912868,
+        "best_pv_uci": [
+          "e1c3",
+          "e5e6",
+          "c3a5",
+          "e6f6",
+          "g1f1",
+          "f6g6",
+          "a5b4",
+          "g6f7"
+        ],
+        "best_pv_san": [
+          "Bc3+",
+          "Ke6",
+          "Bxa5",
+          "Kf6",
+          "Kf1",
+          "Kg6",
+          "Bb4",
+          "Kf7"
+        ],
+        "second_move_uci": "e1a5",
+        "second_e_mover": 0.912868,
+        "played_score_uci": {
+          "cp": 638,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 638,
+          "mate": null
+        },
+        "played_e_mover": 0.912868,
+        "played_pv_uci": [
+          "e1c3",
+          "e5e6",
+          "c3a5",
+          "e6f6",
+          "g1f1",
+          "f6g6",
+          "a5b4",
+          "g6f7"
+        ],
+        "played_pv_san": [
+          "Bc3+",
+          "Ke6",
+          "Bxa5",
+          "Kf6",
+          "Kf1",
+          "Kg6",
+          "Bb4",
+          "Kf7"
+        ],
+        "see_played": 0,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "best",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "bishop_fork_two_rooks",
+      "category": "bishop_fork",
+      "expected_tags": [
+        "fork",
+        "bishop_fork"
+      ],
+      "fen": "5k2/r5r1/8/8/3p4/4B3/5PPP/6K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "e3d4",
+        "san": "Bxd4"
+      },
+      "best_move": {
+        "uci": "e3d4",
+        "san": "Bxd4"
+      },
+      "is_brilliant_expected": false,
+      "description": "Bishop captures on d4 (Bxd4) forking two Black rooks on a7 and g7 (the pawn previously blocked the diagonal).",
+      "evidence": "White bishop captures e3xd4, simultaneously attacking Ra7 and Rg7.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 15,
+        "best_score_uci": {
+          "cp": -508,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": -508,
+          "mate": null
+        },
+        "best_e_mover": 0.133484,
+        "best_pv_uci": [
+          "e3d4",
+          "g7c7",
+          "h2h3",
+          "a7b7",
+          "d4e3",
+          "b7b2",
+          "e3h6",
+          "f8e8"
+        ],
+        "best_pv_san": [
+          "Bxd4",
+          "Rgc7",
+          "h3",
+          "Rab7",
+          "Be3",
+          "Rb2",
+          "Bh6+",
+          "Ke8"
+        ],
+        "second_move_uci": "g2g3",
+        "second_e_mover": 0.065469,
+        "played_score_uci": {
+          "cp": -508,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": -508,
+          "mate": null
+        },
+        "played_e_mover": 0.133484,
+        "played_pv_uci": [
+          "e3d4",
+          "g7c7",
+          "h2h3",
+          "a7b7",
+          "d4e3",
+          "b7b2",
+          "e3h6",
+          "f8e8"
+        ],
+        "played_pv_san": [
+          "Bxd4",
+          "Rgc7",
+          "h3",
+          "Rab7",
+          "Be3",
+          "Rb2",
+          "Bh6+",
+          "Ke8"
+        ],
+        "see_played": 1,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "best",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "rook_fork_king_knight",
+      "category": "rook_fork",
+      "expected_tags": [
+        "fork",
+        "rook_fork"
+      ],
+      "fen": "8/8/8/k6n/8/8/8/4R1K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "e1e5",
+        "san": "Re5+"
+      },
+      "best_move": {
+        "uci": "e1e5",
+        "san": "Re5+"
+      },
+      "is_brilliant_expected": false,
+      "description": "Rook fork along rank 5: Re5+ checks Ka5 and attacks undefended Nh5.",
+      "evidence": "Rook moves e1->e5, forking Ka5 and Nh5.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 15,
+        "best_score_uci": {
+          "cp": 406,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 406,
+          "mate": null
+        },
+        "best_e_mover": 0.816816,
+        "best_pv_uci": [
+          "e1e5",
+          "a5b4",
+          "e5h5",
+          "b4c3",
+          "g1f2",
+          "c3d3",
+          "h5h3",
+          "d3e4"
+        ],
+        "best_pv_san": [
+          "Re5+",
+          "Kb4",
+          "Rxh5",
+          "Kc3",
+          "Kf2",
+          "Kd3",
+          "Rh3+",
+          "Ke4"
+        ],
+        "second_move_uci": "e1f1",
+        "second_e_mover": 0.521159,
+        "played_score_uci": {
+          "cp": 406,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 406,
+          "mate": null
+        },
+        "played_e_mover": 0.816816,
+        "played_pv_uci": [
+          "e1e5",
+          "a5b4",
+          "e5h5",
+          "b4c3",
+          "g1f2",
+          "c3d3",
+          "h5h3",
+          "d3e4"
+        ],
+        "played_pv_san": [
+          "Re5+",
+          "Kb4",
+          "Rxh5",
+          "Kc3",
+          "Kf2",
+          "Kd3",
+          "Rh3+",
+          "Ke4"
+        ],
+        "see_played": 0,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "great",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "rook_fork_two_pieces",
+      "category": "rook_fork",
+      "expected_tags": [
+        "fork",
+        "rook_fork"
+      ],
+      "fen": "6k1/5pp1/7p/8/1n4b1/8/R4PPP/6K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "a2a4",
+        "san": "Ra4"
+      },
+      "best_move": {
+        "uci": "a2a8",
+        "san": "Ra8+"
+      },
+      "is_brilliant_expected": false,
+      "description": "Rook fork along rank 4: Ra4 attacks Nb4 and Bg4 simultaneously.",
+      "evidence": "White rook moves a2->a4, hitting Nb4 and Bg4.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 15,
+        "best_score_uci": {
+          "cp": 345,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 345,
+          "mate": null
+        },
+        "best_e_mover": 0.780797,
+        "best_pv_uci": [
+          "a2a8",
+          "g8h7",
+          "a8a4",
+          "g4d7",
+          "a4b4",
+          "d7e6",
+          "f2f3",
+          "g7g6"
+        ],
+        "best_pv_san": [
+          "Ra8+",
+          "Kh7",
+          "Ra4",
+          "Bd7",
+          "Rxb4",
+          "Be6",
+          "f3",
+          "g6"
+        ],
+        "second_move_uci": "a2a4",
+        "second_e_mover": 0.780166,
+        "played_score_uci": {
+          "cp": 344,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 344,
+          "mate": null
+        },
+        "played_e_mover": 0.780166,
+        "played_pv_uci": [
+          "a2a4",
+          "g4e2",
+          "a4b4",
+          "g7g6",
+          "b4d4",
+          "e2a6"
+        ],
+        "played_pv_san": [
+          "Ra4",
+          "Be2",
+          "Rxb4",
+          "g6",
+          "Rd4",
+          "Ba6"
+        ],
+        "see_played": 0,
+        "loss": 0.000631,
+        "cpl": 1,
+        "move_accuracy": 99.7169,
+        "part54_class": "best",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "pawn_fork_white",
+      "category": "pawn_fork",
+      "expected_tags": [
+        "fork",
+        "pawn_fork"
+      ],
+      "fen": "6k1/5ppp/8/2n1b3/8/2PP4/5PPP/6K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "d3d4",
+        "san": "d4"
+      },
+      "best_move": {
+        "uci": "d3d4",
+        "san": "d4"
+      },
+      "is_brilliant_expected": false,
+      "description": "Supported pawn push d4 (defended by c3) forks Nc5 and Be5.",
+      "evidence": "White pawn advances d3->d4, attacking Nc5 and Be5.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 15,
+        "best_score_uci": {
+          "cp": -555,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": -555,
+          "mate": null
+        },
+        "best_e_mover": 0.114705,
+        "best_pv_uci": [
+          "d3d4",
+          "e5d4",
+          "c3d4",
+          "c5e6",
+          "g1f1",
+          "e6d4",
+          "f1e1",
+          "g8f8"
+        ],
+        "best_pv_san": [
+          "d4",
+          "Bxd4",
+          "cxd4",
+          "Ne6",
+          "Kf1",
+          "Nxd4",
+          "Ke1",
+          "Kf8"
+        ],
+        "second_move_uci": "g1f1",
+        "second_e_mover": 0.070362,
+        "played_score_uci": {
+          "cp": -555,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": -555,
+          "mate": null
+        },
+        "played_e_mover": 0.114705,
+        "played_pv_uci": [
+          "d3d4",
+          "e5d4",
+          "c3d4",
+          "c5e6",
+          "g1f1",
+          "e6d4",
+          "f1e1",
+          "g8f8"
+        ],
+        "played_pv_san": [
+          "d4",
+          "Bxd4",
+          "cxd4",
+          "Ne6",
+          "Kf1",
+          "Nxd4",
+          "Ke1",
+          "Kf8"
+        ],
+        "see_played": 0,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "best",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "pawn_fork_black",
+      "category": "pawn_fork",
+      "expected_tags": [
+        "fork",
+        "pawn_fork"
+      ],
+      "fen": "6k1/5ppp/1pp5/8/1N1B4/8/5PPP/6K1 b - - 0 1",
+      "side_to_move": "black",
+      "played_move": {
+        "uci": "c6c5",
+        "san": "c5"
+      },
+      "best_move": {
+        "uci": "c6c5",
+        "san": "c5"
+      },
+      "is_brilliant_expected": false,
+      "description": "Black pawn push c5 (supported by b6) forks Nb4 and Bd4.",
+      "evidence": "Black pawn advances c6->c5, attacking Nb4 and Bd4.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 14,
+        "best_score_uci": {
+          "cp": -514,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 514,
+          "mate": null
+        },
+        "best_e_mover": 0.13095,
+        "best_pv_uci": [
+          "c6c5",
+          "d4c3",
+          "c5b4",
+          "c3b4",
+          "f7f6",
+          "g1f1",
+          "g8f7",
+          "g2g3"
+        ],
+        "best_pv_san": [
+          "c5",
+          "Bc3",
+          "cxb4",
+          "Bxb4",
+          "f6",
+          "Kf1",
+          "Kf7",
+          "g3"
+        ],
+        "second_move_uci": "h7h6",
+        "second_e_mover": 0.062601,
+        "played_score_uci": {
+          "cp": -514,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 514,
+          "mate": null
+        },
+        "played_e_mover": 0.13095,
+        "played_pv_uci": [
+          "c6c5",
+          "d4c3",
+          "c5b4",
+          "c3b4",
+          "f7f6",
+          "g1f1",
+          "g8f7",
+          "g2g3"
+        ],
+        "played_pv_san": [
+          "c5",
+          "Bc3",
+          "cxb4",
+          "Bxb4",
+          "f6",
+          "Kf1",
+          "Kf7",
+          "g3"
+        ],
+        "see_played": 0,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "best",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "abs_pin_bishop_knight",
+      "category": "absolute_pin",
+      "expected_tags": [
+        "pin",
+        "absolute_pin"
+      ],
+      "fen": "4k3/5ppp/2n5/8/8/3B4/5PPP/6K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "d3b5",
+        "san": "Bb5"
+      },
+      "best_move": {
+        "uci": "d3b5",
+        "san": "Bb5"
+      },
+      "is_brilliant_expected": false,
+      "description": "Bishop Bb5 absolutely pins Black knight on c6 to Ke8 along the b5-e8 diagonal.",
+      "evidence": "White bishop d3->b5 pins Nc6 to Ke8.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 15,
+        "best_score_uci": {
+          "cp": 3,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 3,
+          "mate": null
+        },
+        "best_e_mover": 0.502762,
+        "best_pv_uci": [
+          "d3b5",
+          "e8d7",
+          "f2f3",
+          "d7d6",
+          "b5c4",
+          "f7f5",
+          "c4b3",
+          "c6d4"
+        ],
+        "best_pv_san": [
+          "Bb5",
+          "Kd7",
+          "f3",
+          "Kd6",
+          "Bc4",
+          "f5",
+          "Bb3",
+          "Nd4"
+        ],
+        "second_move_uci": "f2f4",
+        "second_e_mover": 0.500921,
+        "played_score_uci": {
+          "cp": 3,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 3,
+          "mate": null
+        },
+        "played_e_mover": 0.502762,
+        "played_pv_uci": [
+          "d3b5",
+          "e8d7",
+          "f2f3",
+          "d7d6",
+          "b5c4",
+          "f7f5",
+          "c4b3",
+          "c6d4"
+        ],
+        "played_pv_san": [
+          "Bb5",
+          "Kd7",
+          "f3",
+          "Kd6",
+          "Bc4",
+          "f5",
+          "Bb3",
+          "Nd4"
+        ],
+        "see_played": 0,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "best",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "abs_pin_rook_queen",
+      "category": "absolute_pin",
+      "expected_tags": [
+        "pin",
+        "absolute_pin"
+      ],
+      "fen": "4k3/4q3/8/8/8/8/5PPP/R4RK1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "a1e1",
+        "san": "Rae1"
+      },
+      "best_move": {
+        "uci": "a1e1",
+        "san": "Rae1"
+      },
+      "is_brilliant_expected": false,
+      "description": "Rook Rae1 (defended by Rf1) absolutely pins Black queen on e7 to Ke8 and wins it.",
+      "evidence": "White rook e1 pins Qe7 to Ke8 along the e-file.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 15,
+        "best_score_uci": {
+          "cp": 746,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 746,
+          "mate": null
+        },
+        "best_e_mover": 0.939734,
+        "best_pv_uci": [
+          "a1e1",
+          "e7e1",
+          "f1e1",
+          "e8d7",
+          "e1e3",
+          "d7d8",
+          "h2h3",
+          "d8c7"
+        ],
+        "best_pv_san": [
+          "Rae1",
+          "Qxe1",
+          "Rxe1+",
+          "Kd7",
+          "Re3",
+          "Kd8",
+          "h3",
+          "Kc7"
+        ],
+        "second_move_uci": "f1e1",
+        "second_e_mover": 0.938044,
+        "played_score_uci": {
+          "cp": 746,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 746,
+          "mate": null
+        },
+        "played_e_mover": 0.939734,
+        "played_pv_uci": [
+          "a1e1",
+          "e7e1",
+          "f1e1",
+          "e8d7",
+          "e1e3",
+          "d7d8",
+          "h2h3",
+          "d8c7"
+        ],
+        "played_pv_san": [
+          "Rae1",
+          "Qxe1",
+          "Rxe1+",
+          "Kd7",
+          "Re3",
+          "Kd8",
+          "h3",
+          "Kc7"
+        ],
+        "see_played": 0,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "best",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "abs_pin_black_bishop_rook",
+      "category": "absolute_pin",
+      "expected_tags": [
+        "pin",
+        "absolute_pin"
+      ],
+      "fen": "2b1k3/5ppp/8/8/8/3R4/5PPP/1K6 b - - 0 1",
+      "side_to_move": "black",
+      "played_move": {
+        "uci": "c8f5",
+        "san": "Bf5"
+      },
+      "best_move": {
+        "uci": "c8f5",
+        "san": "Bf5"
+      },
+      "is_brilliant_expected": false,
+      "description": "Black bishop Bf5 absolutely pins White rook on d3 to Kb1 and wins the exchange.",
+      "evidence": "Black bishop f5 pins Rd3 to Kb1 along the f5-b1 diagonal.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 15,
+        "best_score_uci": {
+          "cp": 1,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": -1,
+          "mate": null
+        },
+        "best_e_mover": 0.500921,
+        "best_pv_uci": [
+          "c8f5",
+          "b1c2",
+          "e8e7",
+          "c2d2",
+          "f5d3",
+          "d2d3",
+          "h7h6"
+        ],
+        "best_pv_san": [
+          "Bf5",
+          "Kc2",
+          "Ke7",
+          "Kd2",
+          "Bxd3",
+          "Kxd3",
+          "h6"
+        ],
+        "second_move_uci": "c8b7",
+        "second_e_mover": 0.202069,
+        "played_score_uci": {
+          "cp": 1,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": -1,
+          "mate": null
+        },
+        "played_e_mover": 0.500921,
+        "played_pv_uci": [
+          "c8f5",
+          "b1c2",
+          "e8e7",
+          "c2d2",
+          "f5d3",
+          "d2d3",
+          "h7h6"
+        ],
+        "played_pv_san": [
+          "Bf5",
+          "Kc2",
+          "Ke7",
+          "Kd2",
+          "Bxd3",
+          "Kxd3",
+          "h6"
+        ],
+        "see_played": 0,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "great",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "rel_pin_bishop_knight_queen",
+      "category": "relative_pin",
+      "expected_tags": [
+        "pin",
+        "relative_pin"
+      ],
+      "fen": "3qk3/5ppp/5n2/8/8/7P/5PP1/2B3K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "c1g5",
+        "san": "Bg5"
+      },
+      "best_move": {
+        "uci": "c1b2",
+        "san": "Bb2"
+      },
+      "is_brilliant_expected": false,
+      "description": "Bishop Bg5 relatively pins Nf6 to Qd8 along the g5-d8 diagonal.",
+      "evidence": "White bishop c1->g5 pins Nf6 against Qd8.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 13,
+        "best_score_uci": {
+          "cp": -881,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": -881,
+          "mate": null
+        },
+        "best_e_mover": 0.037546,
+        "best_pv_uci": [
+          "c1b2",
+          "d8d1",
+          "g1h2",
+          "f6g8",
+          "b2g7"
+        ],
+        "best_pv_san": [
+          "Bb2",
+          "Qd1+",
+          "Kh2",
+          "Ng8",
+          "Bxg7"
+        ],
+        "second_move_uci": "c1g5",
+        "second_e_mover": 0.035474,
+        "played_score_uci": {
+          "cp": -897,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": -897,
+          "mate": null
+        },
+        "played_e_mover": 0.035474,
+        "played_pv_uci": [
+          "c1g5",
+          "d8d1",
+          "g1h2",
+          "f6d7",
+          "g2g3",
+          "d1d6",
+          "h2g1",
+          "f7f5"
+        ],
+        "played_pv_san": [
+          "Bg5",
+          "Qd1+",
+          "Kh2",
+          "Nd7",
+          "g3",
+          "Qd6",
+          "Kg1",
+          "f5"
+        ],
+        "see_played": 0,
+        "loss": 0.002072,
+        "cpl": 16,
+        "move_accuracy": 99.0734,
+        "part54_class": "excellent",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "rel_pin_rook_bishop_queen",
+      "category": "relative_pin",
+      "expected_tags": [
+        "pin",
+        "relative_pin"
+      ],
+      "fen": "3q2k1/5ppp/8/8/8/3b4/5PPP/R5K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "a1d1",
+        "san": "Rd1"
+      },
+      "best_move": {
+        "uci": "a1d1",
+        "san": "Rd1"
+      },
+      "is_brilliant_expected": false,
+      "description": "Rook Rd1 relatively pins Black bishop on d3 to Qd8 along the d-file.",
+      "evidence": "White rook a1->d1 pins Bd3 against Qd8.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 14,
+        "best_score_uci": {
+          "cp": -852,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": -852,
+          "mate": null
+        },
+        "best_e_mover": 0.041601,
+        "best_pv_uci": [
+          "a1d1",
+          "d8c8",
+          "h2h4",
+          "d3a6",
+          "g2g3",
+          "f7f6",
+          "g1h2",
+          "g8f7"
+        ],
+        "best_pv_san": [
+          "Rd1",
+          "Qc8",
+          "h4",
+          "Ba6",
+          "g3",
+          "f6",
+          "Kh2",
+          "Kf7"
+        ],
+        "second_move_uci": "h2h3",
+        "second_e_mover": 0.043552,
+        "played_score_uci": {
+          "cp": -852,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": -852,
+          "mate": null
+        },
+        "played_e_mover": 0.041601,
+        "played_pv_uci": [
+          "a1d1",
+          "d8c8",
+          "h2h4",
+          "d3a6",
+          "g2g3",
+          "f7f6",
+          "g1h2",
+          "g8f7"
+        ],
+        "played_pv_san": [
+          "Rd1",
+          "Qc8",
+          "h4",
+          "Ba6",
+          "g3",
+          "f6",
+          "Kh2",
+          "Kf7"
+        ],
+        "see_played": 0,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "best",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "skewer_rook_king_rook",
+      "category": "skewer",
+      "expected_tags": [
+        "skewer"
+      ],
+      "fen": "r7/8/8/k7/8/8/5PPP/3R2K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "d1a1",
+        "san": "Ra1+"
+      },
+      "best_move": {
+        "uci": "d1a1",
+        "san": "Ra1+"
+      },
+      "is_brilliant_expected": false,
+      "description": "Rook Ra1+ skewers Ka5 and Ra8 along the a-file.",
+      "evidence": "White rook moves d1->a1, checking Ka5 and exposing Ra8 behind it.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 15,
+        "best_score_uci": {
+          "cp": 689,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 689,
+          "mate": null
+        },
+        "best_e_mover": 0.926692,
+        "best_pv_uci": [
+          "d1a1",
+          "a5b5",
+          "a1a8",
+          "b5c6",
+          "a8a3",
+          "c6b5",
+          "g1f1",
+          "b5b6"
+        ],
+        "best_pv_san": [
+          "Ra1+",
+          "Kb5",
+          "Rxa8",
+          "Kc6",
+          "Ra3",
+          "Kb5",
+          "Kf1",
+          "Kb6"
+        ],
+        "second_move_uci": "g2g4",
+        "second_e_mover": 0.897407,
+        "played_score_uci": {
+          "cp": 689,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 689,
+          "mate": null
+        },
+        "played_e_mover": 0.926692,
+        "played_pv_uci": [
+          "d1a1",
+          "a5b5",
+          "a1a8",
+          "b5c6",
+          "a8a3",
+          "c6b5",
+          "g1f1",
+          "b5b6"
+        ],
+        "played_pv_san": [
+          "Ra1+",
+          "Kb5",
+          "Rxa8",
+          "Kc6",
+          "Ra3",
+          "Kb5",
+          "Kf1",
+          "Kb6"
+        ],
+        "see_played": 0,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "best",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "skewer_bishop_king_queen",
+      "category": "skewer",
+      "expected_tags": [
+        "skewer"
+      ],
+      "fen": "2q5/8/4k3/8/8/8/4BPPP/6K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "e2g4",
+        "san": "Bg4+"
+      },
+      "best_move": {
+        "uci": "e2g4",
+        "san": "Bg4+"
+      },
+      "is_brilliant_expected": false,
+      "description": "Bishop Bg4+ skewers Ke6 and Qc8 along the g4-c8 diagonal.",
+      "evidence": "White bishop moves e2->g4, checking Ke6 and exposing Qc8 behind it.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 16,
+        "best_score_uci": {
+          "cp": 625,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 625,
+          "mate": null
+        },
+        "best_e_mover": 0.908985,
+        "best_pv_uci": [
+          "e2g4",
+          "e6d5",
+          "g4c8",
+          "d5d6",
+          "f2f4",
+          "d6c7",
+          "c8f5",
+          "c7d8"
+        ],
+        "best_pv_san": [
+          "Bg4+",
+          "Kd5",
+          "Bxc8",
+          "Kd6",
+          "f4",
+          "Kc7",
+          "Bf5",
+          "Kd8"
+        ],
+        "second_move_uci": "g2g3",
+        "second_e_mover": 0.231412,
+        "played_score_uci": {
+          "cp": 625,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 625,
+          "mate": null
+        },
+        "played_e_mover": 0.908985,
+        "played_pv_uci": [
+          "e2g4",
+          "e6d5",
+          "g4c8",
+          "d5d6",
+          "f2f4",
+          "d6c7",
+          "c8f5",
+          "c7d8"
+        ],
+        "played_pv_san": [
+          "Bg4+",
+          "Kd5",
+          "Bxc8",
+          "Kd6",
+          "f4",
+          "Kc7",
+          "Bf5",
+          "Kd8"
+        ],
+        "see_played": 0,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "great",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "skewer_queen_king_rook",
+      "category": "skewer",
+      "expected_tags": [
+        "skewer"
+      ],
+      "fen": "r7/8/8/8/4k3/8/5PPP/3Q2K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "d1f3",
+        "san": "Qf3+"
+      },
+      "best_move": {
+        "uci": "d1f3",
+        "san": "Qf3+"
+      },
+      "is_brilliant_expected": false,
+      "description": "Queen Qf3+ (protected by g2) skewers Ke4 and Ra8 along the f3-a8 diagonal.",
+      "evidence": "White queen moves d1->f3, protected by g2, checking Ke4 and exposing Ra8.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 17,
+        "best_score_uci": {
+          "cp": 904,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 904,
+          "mate": null
+        },
+        "best_e_mover": 0.965397,
+        "best_pv_uci": [
+          "d1f3",
+          "e4e5",
+          "f3a8",
+          "e5d6",
+          "a8a6",
+          "d6d5",
+          "a6b6",
+          "d5e5"
+        ],
+        "best_pv_san": [
+          "Qf3+",
+          "Ke5",
+          "Qxa8",
+          "Kd6",
+          "Qa6+",
+          "Kd5",
+          "Qb6",
+          "Ke5"
+        ],
+        "second_move_uci": "d1e2",
+        "second_e_mover": 0.965397,
+        "played_score_uci": {
+          "cp": 904,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 904,
+          "mate": null
+        },
+        "played_e_mover": 0.965397,
+        "played_pv_uci": [
+          "d1f3",
+          "e4e5",
+          "f3a8",
+          "e5d6",
+          "a8a6",
+          "d6d5",
+          "a6b6",
+          "d5e5"
+        ],
+        "played_pv_san": [
+          "Qf3+",
+          "Ke5",
+          "Qxa8",
+          "Kd6",
+          "Qa6+",
+          "Kd5",
+          "Qb6",
+          "Ke5"
+        ],
+        "see_played": 0,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "best",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "discovered_check_capture_queen",
+      "category": "discovered_attack",
+      "expected_tags": [
+        "discovered_attack",
+        "discovered_check"
+      ],
+      "fen": "4k3/8/3q4/8/4N3/8/8/4R2K w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "e4d6",
+        "san": "Nxd6+"
+      },
+      "best_move": {
+        "uci": "e4d6",
+        "san": "Nxd6+"
+      },
+      "is_brilliant_expected": false,
+      "description": "Knight Nxd6+ captures the Black queen while uncovering a discovered check from Re1.",
+      "evidence": "Moving Ne4->d6 opens Re1 checking Ke8 while capturing Qd6.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 15,
+        "best_score_uci": {
+          "cp": 457,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 457,
+          "mate": null
+        },
+        "best_e_mover": 0.843263,
+        "best_pv_uci": [
+          "e4d6",
+          "e8d7",
+          "e1e5",
+          "d7c6",
+          "h1g2",
+          "c6b6",
+          "g2g3",
+          "b6c6"
+        ],
+        "best_pv_san": [
+          "Nxd6+",
+          "Kd7",
+          "Re5",
+          "Kc6",
+          "Kg2",
+          "Kb6",
+          "Kg3",
+          "Kc6"
+        ],
+        "second_move_uci": "h1g2",
+        "second_e_mover": 0.493557,
+        "played_score_uci": {
+          "cp": 457,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 457,
+          "mate": null
+        },
+        "played_e_mover": 0.843263,
+        "played_pv_uci": [
+          "e4d6",
+          "e8d7",
+          "e1e5",
+          "d7c6",
+          "h1g2",
+          "c6b6",
+          "g2g3",
+          "b6c6"
+        ],
+        "played_pv_san": [
+          "Nxd6+",
+          "Kd7",
+          "Re5",
+          "Kc6",
+          "Kg2",
+          "Kb6",
+          "Kg3",
+          "Kc6"
+        ],
+        "see_played": 9,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "great",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "discovered_double_check_win_queen",
+      "category": "discovered_attack",
+      "expected_tags": [
+        "discovered_attack",
+        "double_check"
+      ],
+      "fen": "4k3/3q4/8/8/4N3/8/8/4R2K w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "e4f6",
+        "san": "Nf6+"
+      },
+      "best_move": {
+        "uci": "e4f6",
+        "san": "Nf6+"
+      },
+      "is_brilliant_expected": false,
+      "description": "Double check Nf6+ (both Nf6 and Re1 check Ke8), forcing a king move and winning Qd7.",
+      "evidence": "Ne4->f6 delivers double check with Re1 and attacks Qd7.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 15,
+        "best_score_uci": {
+          "cp": 443,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 443,
+          "mate": null
+        },
+        "best_e_mover": 0.836329,
+        "best_pv_uci": [
+          "e4f6",
+          "e8f7",
+          "f6d7",
+          "f7g8",
+          "h1g2",
+          "g8f7",
+          "g2h3",
+          "f7g7"
+        ],
+        "best_pv_san": [
+          "Nf6+",
+          "Kf7",
+          "Nxd7",
+          "Kg8",
+          "Kg2",
+          "Kf7",
+          "Kh3",
+          "Kg7"
+        ],
+        "second_move_uci": "e4c5",
+        "second_e_mover": 0.500921,
+        "played_score_uci": {
+          "cp": 443,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 443,
+          "mate": null
+        },
+        "played_e_mover": 0.836329,
+        "played_pv_uci": [
+          "e4f6",
+          "e8f7",
+          "f6d7",
+          "f7g8",
+          "h1g2",
+          "g8f7",
+          "g2h3",
+          "f7g7"
+        ],
+        "played_pv_san": [
+          "Nf6+",
+          "Kf7",
+          "Nxd7",
+          "Kg8",
+          "Kg2",
+          "Kf7",
+          "Kh3",
+          "Kg7"
+        ],
+        "see_played": 0,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "great",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "discovered_check_bishop_queen",
+      "category": "discovered_attack",
+      "expected_tags": [
+        "discovered_attack",
+        "discovered_check"
+      ],
+      "fen": "r5k1/5ppp/3q4/8/8/3B1P1P/6P1/3R2K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "d3h7",
+        "san": "Bxh7+"
+      },
+      "best_move": {
+        "uci": "d3h7",
+        "san": "Bxh7+"
+      },
+      "is_brilliant_expected": false,
+      "description": "Discovered check Bxh7+ checks Kg8 while uncovering Rd1 attacking Qd6.",
+      "evidence": "Bishop moves d3->h7+, opening Rd1 onto Qd6.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 14,
+        "best_score_uci": {
+          "cp": 7,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 7,
+          "mate": null
+        },
+        "best_e_mover": 0.506443,
+        "best_pv_uci": [
+          "d3h7",
+          "g8h7",
+          "d1d6",
+          "a8b8",
+          "g1h2",
+          "b8b5",
+          "h3h4",
+          "b5b4"
+        ],
+        "best_pv_san": [
+          "Bxh7+",
+          "Kxh7",
+          "Rxd6",
+          "Rb8",
+          "Kh2",
+          "Rb5",
+          "h4",
+          "Rb4"
+        ],
+        "second_move_uci": "g1h1",
+        "second_e_mover": 0.046235,
+        "played_score_uci": {
+          "cp": 7,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 7,
+          "mate": null
+        },
+        "played_e_mover": 0.506443,
+        "played_pv_uci": [
+          "d3h7",
+          "g8h7",
+          "d1d6",
+          "a8b8",
+          "g1h2",
+          "b8b5",
+          "h3h4",
+          "b5b4"
+        ],
+        "played_pv_san": [
+          "Bxh7+",
+          "Kxh7",
+          "Rxd6",
+          "Rb8",
+          "Kh2",
+          "Rb5",
+          "h4",
+          "Rb4"
+        ],
+        "see_played": -2,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "great",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "double_attack_mate_and_rook",
+      "category": "double_attack",
+      "expected_tags": [
+        "double_attack"
+      ],
+      "fen": "4r1k1/r4ppp/8/8/8/7P/1B3PP1/3Q2K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "d1d4",
+        "san": "Qd4"
+      },
+      "best_move": {
+        "uci": "d1d4",
+        "san": "Qd4"
+      },
+      "is_brilliant_expected": false,
+      "description": "Queen Qd4 creates a double attack: threatens Qxg7# (backed by Bb2) and attacks undefended Ra7.",
+      "evidence": "Qd4 threatens Qxg7# and Qxa7 simultaneously.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 15,
+        "best_score_uci": {
+          "cp": 879,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 879,
+          "mate": null
+        },
+        "best_e_mover": 0.962187,
+        "best_pv_uci": [
+          "d1d4",
+          "f7f6",
+          "d4a7",
+          "h7h6",
+          "a7a2",
+          "g8h8",
+          "a2a5",
+          "e8b8"
+        ],
+        "best_pv_san": [
+          "Qd4",
+          "f6",
+          "Qxa7",
+          "h6",
+          "Qa2+",
+          "Kh8",
+          "Qa5",
+          "Rb8"
+        ],
+        "second_move_uci": "b2g7",
+        "second_e_mover": 0.945505,
+        "played_score_uci": {
+          "cp": 879,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 879,
+          "mate": null
+        },
+        "played_e_mover": 0.962187,
+        "played_pv_uci": [
+          "d1d4",
+          "f7f6",
+          "d4a7",
+          "h7h6",
+          "a7a2",
+          "g8h8",
+          "a2a5",
+          "e8b8"
+        ],
+        "played_pv_san": [
+          "Qd4",
+          "f6",
+          "Qxa7",
+          "h6",
+          "Qa2+",
+          "Kh8",
+          "Qa5",
+          "Rb8"
+        ],
+        "see_played": 0,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "best",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "double_attack_mate_and_knight",
+      "category": "double_attack",
+      "expected_tags": [
+        "double_attack"
+      ],
+      "fen": "5rk1/5ppp/1n6/8/8/8/1B3PPP/3Q2K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "d1d4",
+        "san": "Qd4"
+      },
+      "best_move": {
+        "uci": "d1d4",
+        "san": "Qd4"
+      },
+      "is_brilliant_expected": false,
+      "description": "Queen Qd4 threatens Qxg7# while simultaneously attacking undefended Nb6.",
+      "evidence": "Qd4 attacks g7 (checkmate threat with Bb2) and Nb6.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 13,
+        "best_score_uci": {
+          "cp": 922,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 922,
+          "mate": null
+        },
+        "best_e_mover": 0.967544,
+        "best_pv_uci": [
+          "d1d4",
+          "f7f6",
+          "d4b6",
+          "g8h8",
+          "b6a5",
+          "f8b8"
+        ],
+        "best_pv_san": [
+          "Qd4",
+          "f6",
+          "Qxb6",
+          "Kh8",
+          "Qa5",
+          "Rb8"
+        ],
+        "second_move_uci": "d1g4",
+        "second_e_mover": 0.966961,
+        "played_score_uci": {
+          "cp": 922,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 922,
+          "mate": null
+        },
+        "played_e_mover": 0.967544,
+        "played_pv_uci": [
+          "d1d4",
+          "f7f6",
+          "d4b6",
+          "g8h8",
+          "b6a5",
+          "f8b8"
+        ],
+        "played_pv_san": [
+          "Qd4",
+          "f6",
+          "Qxb6",
+          "Kh8",
+          "Qa5",
+          "Rb8"
+        ],
+        "see_played": 0,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "best",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "hanging_knight_to_pawn",
+      "category": "hanging_piece",
+      "expected_tags": [
+        "hanging_piece"
+      ],
+      "fen": "r1bqkbnr/ppp2ppp/2np4/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "f3e5",
+        "san": "Nxe5"
+      },
+      "best_move": {
+        "uci": "d2d4",
+        "san": "d4"
+      },
+      "is_brilliant_expected": false,
+      "description": "Blunder Nxe5?? leaves the knight en prise to the d6 pawn (dxe5).",
+      "evidence": "Nxe5 loses a knight for a pawn (positive SEE for Black via dxe5).",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": true,
+        "best_depth": 13,
+        "best_score_uci": {
+          "cp": 26,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 26,
+          "mate": null
+        },
+        "best_e_mover": 0.523915,
+        "best_pv_uci": [
+          "d2d4",
+          "e5d4",
+          "f3d4",
+          "g8f6",
+          "b1c3",
+          "f8e7",
+          "f1b5",
+          "c8d7"
+        ],
+        "best_pv_san": [
+          "d4",
+          "exd4",
+          "Nxd4",
+          "Nf6",
+          "Nc3",
+          "Be7",
+          "Bb5",
+          "Bd7"
+        ],
+        "second_move_uci": "f1b5",
+        "second_e_mover": 0.522078,
+        "played_score_uci": {
+          "cp": -655,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": -655,
+          "mate": null
+        },
+        "played_e_mover": 0.08228,
+        "played_pv_uci": [
+          "f3e5",
+          "d6e5",
+          "d2d3",
+          "f7f5",
+          "f1e2",
+          "g8f6",
+          "c1g5",
+          "f8e7"
+        ],
+        "played_pv_san": [
+          "Nxe5",
+          "dxe5",
+          "d3",
+          "f5",
+          "Be2",
+          "Nf6",
+          "Bg5",
+          "Be7"
+        ],
+        "see_played": -2,
+        "loss": 0.441635,
+        "cpl": 681,
+        "move_accuracy": 11.9146,
+        "part54_class": "blunder",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "hanging_rook_undefended",
+      "category": "hanging_piece",
+      "expected_tags": [
+        "hanging_piece"
+      ],
+      "fen": "r4rk1/ppp2ppp/2n5/3p4/3P4/5N2/PPP2PPP/R3R1K1 w - - 0 12",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "e1e7",
+        "san": "Re7"
+      },
+      "best_move": {
+        "uci": "e1e3",
+        "san": "Re3"
+      },
+      "is_brilliant_expected": false,
+      "description": "Blunder Re7?? hangs the rook on e7 to Nxe7.",
+      "evidence": "Re7 places the rook en prise to the Black knight on c6.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": true,
+        "best_depth": 15,
+        "best_score_uci": {
+          "cp": 5,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 5,
+          "mate": null
+        },
+        "best_e_mover": 0.504602,
+        "best_pv_uci": [
+          "e1e3",
+          "f7f6",
+          "e3b3",
+          "a8b8",
+          "b3c3",
+          "f8e8",
+          "a1d1",
+          "b8d8"
+        ],
+        "best_pv_san": [
+          "Re3",
+          "f6",
+          "Rb3",
+          "Rab8",
+          "Rc3",
+          "Rfe8",
+          "Rd1",
+          "Rbd8"
+        ],
+        "second_move_uci": "c2c3",
+        "second_e_mover": 0.503682,
+        "played_score_uci": {
+          "cp": -758,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": -758,
+          "mate": null
+        },
+        "played_e_mover": 0.057812,
+        "played_pv_uci": [
+          "e1e7",
+          "c6e7",
+          "f3h4",
+          "e7c6",
+          "a1e1",
+          "f8e8",
+          "f2f3",
+          "e8e1"
+        ],
+        "played_pv_san": [
+          "Re7",
+          "Nxe7",
+          "Nh4",
+          "Nc6",
+          "Re1",
+          "Rfe8",
+          "f3",
+          "Rxe1+"
+        ],
+        "see_played": -5,
+        "loss": 0.446791,
+        "cpl": 763,
+        "move_accuracy": 11.5798,
+        "part54_class": "blunder",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "hanging_piece_removed_defender",
+      "category": "hanging_piece",
+      "expected_tags": [
+        "hanging_piece",
+        "missed_win"
+      ],
+      "fen": "6k1/5pp1/7p/8/3r4/3N4/3R1PPP/6K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "d2c2",
+        "san": "Rc2"
+      },
+      "best_move": {
+        "uci": "g1f1",
+        "san": "Kf1"
+      },
+      "is_brilliant_expected": false,
+      "description": "Moving the only defender Rc2?? leaves Nd3 hanging to Rd4xd3, throwing away a winning position.",
+      "evidence": "White rook leaves the d-file; Nd3 becomes undefended and falls to Rd4.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": true,
+        "best_depth": 15,
+        "best_score_uci": {
+          "cp": 550,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 550,
+          "mate": null
+        },
+        "best_e_mover": 0.883412,
+        "best_pv_uci": [
+          "g1f1",
+          "d4d6",
+          "d2d1",
+          "f7f6",
+          "d1d2",
+          "d6d8",
+          "f1e2",
+          "d8e8"
+        ],
+        "best_pv_san": [
+          "Kf1",
+          "Rd6",
+          "Rd1",
+          "f6",
+          "Rd2",
+          "Rd8",
+          "Ke2",
+          "Re8+"
+        ],
+        "second_move_uci": "d2d1",
+        "second_e_mover": 0.881886,
+        "played_score_uci": {
+          "cp": 1,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 1,
+          "mate": null
+        },
+        "played_e_mover": 0.500921,
+        "played_pv_uci": [
+          "d2c2",
+          "d4d3",
+          "h2h4",
+          "g7g5",
+          "g2g3",
+          "d3d7"
+        ],
+        "played_pv_san": [
+          "Rc2",
+          "Rxd3",
+          "h4",
+          "g5",
+          "g3",
+          "Rd7"
+        ],
+        "see_played": 0,
+        "loss": 0.382491,
+        "cpl": 549,
+        "move_accuracy": 16.3441,
+        "part54_class": "missed_win",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "missed_capture_free_knight",
+      "category": "missed_capture",
+      "expected_tags": [
+        "missed_capture"
+      ],
+      "fen": "6k1/5ppp/8/4n3/8/8/5PPP/4R1K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "h2h3",
+        "san": "h3"
+      },
+      "best_move": {
+        "uci": "e1e5",
+        "san": "Rxe5"
+      },
+      "is_brilliant_expected": false,
+      "description": "White has a free capture Rxe5 winning the undefended knight, but plays passive h3 instead.",
+      "evidence": "Best move Rxe5 wins a free knight; h3 lets it escape.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": true,
+        "best_depth": 16,
+        "best_score_uci": {
+          "cp": 699,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 699,
+          "mate": null
+        },
+        "best_e_mover": 0.929155,
+        "best_pv_uci": [
+          "e1e5",
+          "f7f6",
+          "e5e1",
+          "g8f7",
+          "e1a1",
+          "f7e6",
+          "g1f1",
+          "h7h5"
+        ],
+        "best_pv_san": [
+          "Rxe5",
+          "f6",
+          "Re1",
+          "Kf7",
+          "Ra1",
+          "Ke6",
+          "Kf1",
+          "h5"
+        ],
+        "second_move_uci": "f2f4",
+        "second_e_mover": 0.843749,
+        "played_score_uci": {
+          "cp": 438,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 438,
+          "mate": null
+        },
+        "played_e_mover": 0.833793,
+        "played_pv_uci": [
+          "h2h3",
+          "f7f6",
+          "g1f1",
+          "g7g5",
+          "f1e2",
+          "h7h5",
+          "e2e3",
+          "e5g6"
+        ],
+        "played_pv_san": [
+          "h3",
+          "f6",
+          "Kf1",
+          "g5",
+          "Ke2",
+          "h5",
+          "Ke3",
+          "Ng6"
+        ],
+        "see_played": 0,
+        "loss": 0.095362,
+        "cpl": 261,
+        "move_accuracy": 64.9444,
+        "part54_class": "inaccuracy",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "missed_capture_free_rook",
+      "category": "missed_capture",
+      "expected_tags": [
+        "missed_capture"
+      ],
+      "fen": "6k1/5ppp/8/4r3/8/8/5PPP/4R1K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "g2g3",
+        "san": "g3"
+      },
+      "best_move": {
+        "uci": "e1e5",
+        "san": "Rxe5"
+      },
+      "is_brilliant_expected": false,
+      "description": "White misses Rxe5 winning a free undefended rook, allowing Rxe1#.",
+      "evidence": "Best move Rxe5 captures free rook; g3 allows Rxe1#.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": true,
+        "best_depth": 15,
+        "best_score_uci": {
+          "cp": 689,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 689,
+          "mate": null
+        },
+        "best_e_mover": 0.926692,
+        "best_pv_uci": [
+          "e1e5",
+          "g7g6",
+          "h2h3",
+          "g8f8",
+          "e5e1",
+          "f8g7",
+          "g1f1",
+          "h7h6"
+        ],
+        "best_pv_san": [
+          "Rxe5",
+          "g6",
+          "h3",
+          "Kf8",
+          "Re1",
+          "Kg7",
+          "Kf1",
+          "h6"
+        ],
+        "second_move_uci": "e1b1",
+        "second_e_mover": 0.505523,
+        "played_score_uci": {
+          "cp": -668,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": -668,
+          "mate": null
+        },
+        "played_e_mover": 0.078737,
+        "played_pv_uci": [
+          "g2g3",
+          "e5e1",
+          "g1g2",
+          "e1c1",
+          "h2h3",
+          "h7h6",
+          "g2h2",
+          "g8h7"
+        ],
+        "played_pv_san": [
+          "g3",
+          "Rxe1+",
+          "Kg2",
+          "Rc1",
+          "h3",
+          "h6",
+          "Kh2",
+          "Kh7"
+        ],
+        "see_played": 0,
+        "loss": 0.847955,
+        "cpl": 1357,
+        "move_accuracy": 0.0,
+        "part54_class": "missed_win",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "back_rank_mate_in_1",
+      "category": "back_rank",
+      "expected_tags": [
+        "back_rank"
+      ],
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "a1a8",
+        "san": "Ra8#"
+      },
+      "best_move": {
+        "uci": "a1a8",
+        "san": "Ra8#"
+      },
+      "is_brilliant_expected": false,
+      "description": "Back-rank mate in 1: Ra8# against Black king boxed in by f7, g7, h7 pawns.",
+      "evidence": "White rook lands on a8 delivering back-rank checkmate.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 14,
+        "best_score_uci": {
+          "cp": null,
+          "mate": 1
+        },
+        "best_score_white": {
+          "cp": null,
+          "mate": 1
+        },
+        "best_e_mover": 1.0,
+        "best_pv_uci": [
+          "a1a8"
+        ],
+        "best_pv_san": [
+          "Ra8#"
+        ],
+        "second_move_uci": "a1d1",
+        "second_e_mover": 0.932705,
+        "played_score_uci": {
+          "cp": null,
+          "mate": 1
+        },
+        "played_score_white": {
+          "cp": null,
+          "mate": 1
+        },
+        "played_e_mover": 1.0,
+        "played_pv_uci": [
+          "a1a8"
+        ],
+        "played_pv_san": [
+          "Ra8#"
+        ],
+        "see_played": 0,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "best",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      },
+      "spec_ref": "Part 17.2"
+    },
+    {
+      "id": "back_rank_allowed_blunder",
+      "category": "back_rank",
+      "expected_tags": [
+        "back_rank",
+        "allowed_mate"
+      ],
+      "fen": "4r1k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "d1d7",
+        "san": "Rd7"
+      },
+      "best_move": {
+        "uci": "h2h4",
+        "san": "h4"
+      },
+      "is_brilliant_expected": false,
+      "description": "White abandons the back rank with Rd7?? allowing Re1#.",
+      "evidence": "Moving the rook off the 1st rank leaves Kg1 defenseless against Re1#.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": true,
+        "best_depth": 13,
+        "best_score_uci": {
+          "cp": 6,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 6,
+          "mate": null
+        },
+        "best_e_mover": 0.505523,
+        "best_pv_uci": [
+          "h2h4",
+          "h7h5",
+          "g1h1",
+          "g7g6",
+          "h1h2",
+          "g8g7",
+          "h2g1",
+          "g7h6"
+        ],
+        "best_pv_san": [
+          "h4",
+          "h5",
+          "Kh1",
+          "g6",
+          "Kh2",
+          "Kg7",
+          "Kg1",
+          "Kh6"
+        ],
+        "second_move_uci": "f2f4",
+        "second_e_mover": 0.505523,
+        "played_score_uci": {
+          "cp": null,
+          "mate": -1
+        },
+        "played_score_white": {
+          "cp": null,
+          "mate": -1
+        },
+        "played_e_mover": 0.0,
+        "played_pv_uci": [
+          "d1d7",
+          "e8e1"
+        ],
+        "played_pv_san": [
+          "Rd7",
+          "Re1#"
+        ],
+        "see_played": 0,
+        "loss": 0.505523,
+        "cpl": 1006,
+        "move_accuracy": 8.2523,
+        "part54_class": "blunder",
+        "part54_extra_tags": [
+          "allowed_mate"
+        ],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "back_rank_deflection_mate_in_2",
+      "category": "back_rank",
+      "expected_tags": [
+        "back_rank"
+      ],
+      "fen": "3rr1k1/5ppp/8/8/Q7/8/5PPP/4R1K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "a4e8",
+        "san": "Qxe8+"
+      },
+      "best_move": {
+        "uci": "e1e8",
+        "san": "Rxe8+"
+      },
+      "is_brilliant_expected": false,
+      "description": "Back-rank mate-in-2 deflection: Qxe8+! deflects Rd8 so Rxe8# is checkmate (Rxe8+ also forces mate in 2).",
+      "evidence": "White captures on e8, deflecting the last back-rank defender for mate on e8.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 14,
+        "best_score_uci": {
+          "cp": null,
+          "mate": 2
+        },
+        "best_score_white": {
+          "cp": null,
+          "mate": 2
+        },
+        "best_e_mover": 1.0,
+        "best_pv_uci": [
+          "e1e8",
+          "d8e8",
+          "a4e8"
+        ],
+        "best_pv_san": [
+          "Rxe8+",
+          "Rxe8",
+          "Qxe8#"
+        ],
+        "second_move_uci": "a4e8",
+        "second_e_mover": 1.0,
+        "played_score_uci": {
+          "cp": null,
+          "mate": 2
+        },
+        "played_score_white": {
+          "cp": null,
+          "mate": 2
+        },
+        "played_e_mover": 1.0,
+        "played_pv_uci": [
+          "a4e8",
+          "d8e8",
+          "e1e8"
+        ],
+        "played_pv_san": [
+          "Qxe8+",
+          "Rxe8",
+          "Rxe8#"
+        ],
+        "see_played": 1,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "best",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "missed_defence_mate_threat",
+      "category": "missed_defence",
+      "expected_tags": [
+        "missed_defence",
+        "allowed_mate"
+      ],
+      "fen": "6k1/5ppp/8/8/8/5q2/4r1PP/6K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "h2h3",
+        "san": "h3"
+      },
+      "best_move": {
+        "uci": "g2f3",
+        "san": "gxf3"
+      },
+      "is_brilliant_expected": false,
+      "description": "White ignores Black's mate threat Qxg2# and plays h3?? instead of saving g2 with gxf3.",
+      "evidence": "Best move gxf3 eliminates the mating queen; h3 allows Qxg2#.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 18,
+        "best_score_uci": {
+          "cp": -692,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": -692,
+          "mate": null
+        },
+        "best_e_mover": 0.072561,
+        "best_pv_uci": [
+          "g2f3",
+          "e2d2",
+          "g1f1",
+          "f7f6",
+          "f1e1",
+          "d2h2",
+          "e1d1",
+          "h7h6"
+        ],
+        "best_pv_san": [
+          "gxf3",
+          "Rd2",
+          "Kf1",
+          "f6",
+          "Ke1",
+          "Rxh2",
+          "Kd1",
+          "h6"
+        ],
+        "second_move_uci": "g2g3",
+        "second_e_mover": 0.0,
+        "played_score_uci": {
+          "cp": null,
+          "mate": -1
+        },
+        "played_score_white": {
+          "cp": null,
+          "mate": -1
+        },
+        "played_e_mover": 0.0,
+        "played_pv_uci": [
+          "h2h3",
+          "f3g2"
+        ],
+        "played_pv_san": [
+          "h3",
+          "Qxg2#"
+        ],
+        "see_played": 0,
+        "loss": 0.072561,
+        "cpl": 308,
+        "move_accuracy": 72.053,
+        "part54_class": "inaccuracy",
+        "part54_extra_tags": [
+          "allowed_mate"
+        ],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "missed_defence_hanging_rook",
+      "category": "missed_defence",
+      "expected_tags": [
+        "missed_defence"
+      ],
+      "fen": "4r1k1/5ppp/8/8/8/2b5/5PPP/R5K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "h2h3",
+        "san": "h3"
+      },
+      "best_move": {
+        "uci": "a1f1",
+        "san": "Rf1"
+      },
+      "is_brilliant_expected": false,
+      "description": "White ignores Bc3 attacking Ra1 (and fails to play Rf1/Rc1), allowing Bxa1.",
+      "evidence": "Passive h3 ignores the active attack against the undefended rook on a1.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": true,
+        "best_depth": 15,
+        "best_score_uci": {
+          "cp": -568,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": -568,
+          "mate": null
+        },
+        "best_e_mover": 0.109933,
+        "best_pv_uci": [
+          "a1f1",
+          "e8d8",
+          "g2g3",
+          "g7g6",
+          "f1c1",
+          "c3b2",
+          "c1c4",
+          "d8d1"
+        ],
+        "best_pv_san": [
+          "Rf1",
+          "Rd8",
+          "g3",
+          "g6",
+          "Rc1",
+          "Bb2",
+          "Rc4",
+          "Rd1+"
+        ],
+        "second_move_uci": "a1d1",
+        "second_e_mover": 0.109215,
+        "played_score_uci": {
+          "cp": -813,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": -813,
+          "mate": null
+        },
+        "played_e_mover": 0.047719,
+        "played_pv_uci": [
+          "h2h3",
+          "c3a1",
+          "g2g3",
+          "a1c3",
+          "h3h4",
+          "e8e1",
+          "g1h2",
+          "c3d2"
+        ],
+        "played_pv_san": [
+          "h3",
+          "Bxa1",
+          "g3",
+          "Bc3",
+          "h4",
+          "Re1+",
+          "Kh2",
+          "Bd2"
+        ],
+        "see_played": 0,
+        "loss": 0.062214,
+        "cpl": 245,
+        "move_accuracy": 75.5191,
+        "part54_class": "inaccuracy",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "king_safety_g5_collapse",
+      "category": "king_safety",
+      "expected_tags": [
+        "king_safety"
+      ],
+      "fen": "r1bq1rk1/ppp2ppp/2n2n2/3pp3/1bPP4/2N1PN2/PP3PPP/R1BQKB1R b KQ - 0 6",
+      "side_to_move": "black",
+      "played_move": {
+        "uci": "g7g5",
+        "san": "g5"
+      },
+      "best_move": {
+        "uci": "e5d4",
+        "san": "exd4"
+      },
+      "is_brilliant_expected": false,
+      "description": "Castled Black king weakens its pawn shield with premature g5?? exposing Kg8.",
+      "evidence": "Pushing g5 strips protection around the castled Black king.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": true,
+        "best_depth": 13,
+        "best_score_uci": {
+          "cp": 203,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": -203,
+          "mate": null
+        },
+        "best_e_mover": 0.678625,
+        "best_pv_uci": [
+          "e5d4",
+          "e3d4",
+          "f6e4",
+          "c1d2",
+          "c8g4",
+          "f1e2",
+          "e4d2",
+          "d1d2"
+        ],
+        "best_pv_san": [
+          "exd4",
+          "exd4",
+          "Ne4",
+          "Bd2",
+          "Bg4",
+          "Be2",
+          "Nxd2",
+          "Qxd2"
+        ],
+        "second_move_uci": "c8g4",
+        "second_e_mover": 0.64738,
+        "played_score_uci": {
+          "cp": -115,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 115,
+          "mate": null
+        },
+        "played_e_mover": 0.395694,
+        "played_pv_uci": [
+          "g7g5",
+          "d4e5",
+          "f6e4",
+          "c4d5",
+          "g5g4",
+          "c1d2",
+          "e4d2",
+          "d1d2"
+        ],
+        "played_pv_san": [
+          "g5",
+          "dxe5",
+          "Ne4",
+          "cxd5",
+          "g4",
+          "Bd2",
+          "Nxd2",
+          "Qxd2"
+        ],
+        "see_played": -1,
+        "loss": 0.282931,
+        "cpl": 318,
+        "move_accuracy": 26.9313,
+        "part54_class": "blunder",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "king_safety_f3_g4_blunder",
+      "category": "king_safety",
+      "expected_tags": [
+        "king_safety",
+        "allowed_mate"
+      ],
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/6P1/8/PPPPPP1P/RNBQKBNR w KQkq - 0 2",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "f2f3",
+        "san": "f3"
+      },
+      "best_move": {
+        "uci": "c2c4",
+        "san": "c4"
+      },
+      "is_brilliant_expected": false,
+      "description": "White shreds the kingside e1-h4 diagonal with f3?? allowing Qh4# (Fool's mate).",
+      "evidence": "Opening the e1-h4 diagonal permits immediate checkmate.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": true,
+        "best_depth": 13,
+        "best_score_uci": {
+          "cp": -88,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": -88,
+          "mate": null
+        },
+        "best_e_mover": 0.419696,
+        "best_pv_uci": [
+          "c2c4",
+          "d7d5",
+          "c4d5",
+          "d8d5",
+          "g1f3",
+          "d5a5",
+          "b1c3",
+          "c8g4"
+        ],
+        "best_pv_san": [
+          "c4",
+          "d5",
+          "cxd5",
+          "Qxd5",
+          "Nf3",
+          "Qa5",
+          "Nc3",
+          "Bxg4"
+        ],
+        "second_move_uci": "f1g2",
+        "second_e_mover": 0.416113,
+        "played_score_uci": {
+          "cp": null,
+          "mate": -1
+        },
+        "played_score_white": {
+          "cp": null,
+          "mate": -1
+        },
+        "played_e_mover": 0.0,
+        "played_pv_uci": [
+          "f2f3",
+          "d8h4"
+        ],
+        "played_pv_san": [
+          "f3",
+          "Qh4#"
+        ],
+        "see_played": 0,
+        "loss": 0.419696,
+        "cpl": 912,
+        "move_accuracy": 13.4263,
+        "part54_class": "blunder",
+        "part54_extra_tags": [
+          "allowed_mate"
+        ],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "pawn_structure_isolated",
+      "category": "pawn_structure",
+      "expected_tags": [
+        "pawn_structure"
+      ],
+      "fen": "4k3/1p3ppp/p7/3p4/3P4/4P3/1P3PPP/4K3 w - - 0 30",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "e3e4",
+        "san": "e4"
+      },
+      "best_move": {
+        "uci": "g2g4",
+        "san": "g4"
+      },
+      "is_brilliant_expected": false,
+      "description": "White pushes e4?? allowing dxe4 and saddling White with a weak isolated d4 pawn in a lost endgame.",
+      "evidence": "After e4 dxe4, White loses the e-pawn and is left with an isolated d4 pawn.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": true,
+        "best_depth": 12,
+        "best_score_uci": {
+          "cp": -16,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": -16,
+          "mate": null
+        },
+        "best_e_mover": 0.485276,
+        "best_pv_uci": [
+          "g2g4",
+          "e8d7"
+        ],
+        "best_pv_san": [
+          "g4",
+          "Kd7"
+        ],
+        "second_move_uci": "e1d2",
+        "second_e_mover": 0.449544,
+        "played_score_uci": {
+          "cp": -457,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": -457,
+          "mate": null
+        },
+        "played_e_mover": 0.156737,
+        "played_pv_uci": [
+          "e3e4",
+          "d5e4",
+          "e1e2",
+          "f7f5",
+          "e2e3",
+          "e8d7",
+          "h2h4",
+          "a6a5"
+        ],
+        "played_pv_san": [
+          "e4",
+          "dxe4",
+          "Ke2",
+          "f5",
+          "Ke3",
+          "Kd7",
+          "h4",
+          "a5"
+        ],
+        "see_played": -1,
+        "loss": 0.328539,
+        "cpl": 441,
+        "move_accuracy": 21.5105,
+        "part54_class": "blunder",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "pawn_structure_doubled",
+      "category": "pawn_structure",
+      "expected_tags": [
+        "pawn_structure",
+        "missed_win"
+      ],
+      "fen": "8/5kpp/8/p7/P7/5b2/4KPPP/8 w - - 0 30",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "g2f3",
+        "san": "gxf3"
+      },
+      "best_move": {
+        "uci": "e2f3",
+        "san": "Kxf3"
+      },
+      "is_brilliant_expected": false,
+      "description": "White recaptures gxf3?? instead of Kxf3, creating doubled f-pawns (f2 and f3) and throwing away a winning endgame into a draw.",
+      "evidence": "Compare gxf3 (doubled f2/f3 pawns, E ~ 0.50) vs Kxf3 (intact pawns, E ~ 0.85).",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 14,
+        "best_score_uci": {
+          "cp": 460,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 460,
+          "mate": null
+        },
+        "best_e_mover": 0.844718,
+        "best_pv_uci": [
+          "e2f3",
+          "g7g5",
+          "f3e4",
+          "f7e6",
+          "e4d4",
+          "e6d6",
+          "d4c4",
+          "d6c6"
+        ],
+        "best_pv_san": [
+          "Kxf3",
+          "g5",
+          "Ke4",
+          "Ke6",
+          "Kd4",
+          "Kd6",
+          "Kc4",
+          "Kc6"
+        ],
+        "second_move_uci": "g2f3",
+        "second_e_mover": 0.500921,
+        "played_score_uci": {
+          "cp": 1,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 1,
+          "mate": null
+        },
+        "played_e_mover": 0.500921,
+        "played_pv_uci": [
+          "g2f3",
+          "f7e6",
+          "e2d3",
+          "e6d5",
+          "f3f4",
+          "d5c5",
+          "d3c3",
+          "c5d5"
+        ],
+        "played_pv_san": [
+          "gxf3",
+          "Ke6",
+          "Kd3",
+          "Kd5",
+          "f4",
+          "Kc5",
+          "Kc3",
+          "Kd5"
+        ],
+        "see_played": 3,
+        "loss": 0.343797,
+        "cpl": 459,
+        "move_accuracy": 19.9244,
+        "part54_class": "missed_win",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "pawn_structure_backward",
+      "category": "pawn_structure",
+      "expected_tags": [
+        "pawn_structure"
+      ],
+      "fen": "6k1/5ppp/8/3p4/8/2p5/1P1P2PP/6K1 w - - 0 30",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "b2c3",
+        "san": "bxc3"
+      },
+      "best_move": {
+        "uci": "d2c3",
+        "san": "dxc3"
+      },
+      "is_brilliant_expected": false,
+      "description": "White plays bxc3 instead of dxc3, leaving d2 backward on the d-file facing Black's d5 pawn.",
+      "evidence": "Recapturing bxc3 keeps d2 backward behind c3 on the semi-open d-file.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 14,
+        "best_score_uci": {
+          "cp": 212,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 212,
+          "mate": null
+        },
+        "best_e_mover": 0.68581,
+        "best_pv_uci": [
+          "d2c3",
+          "g7g5",
+          "g2g4",
+          "g8g7",
+          "b2b4",
+          "g7f6",
+          "g1f2",
+          "f6e7"
+        ],
+        "best_pv_san": [
+          "dxc3",
+          "g5",
+          "g4",
+          "Kg7",
+          "b4",
+          "Kf6",
+          "Kf2",
+          "Ke7"
+        ],
+        "second_move_uci": "b2c3",
+        "second_e_mover": 0.514724,
+        "played_score_uci": {
+          "cp": 16,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 16,
+          "mate": null
+        },
+        "played_e_mover": 0.514724,
+        "played_pv_uci": [
+          "b2c3",
+          "f7f5",
+          "g1f2",
+          "g8f7",
+          "f2e3",
+          "f7e6",
+          "e3d4",
+          "f5f4"
+        ],
+        "played_pv_san": [
+          "bxc3",
+          "f5",
+          "Kf2",
+          "Kf7",
+          "Ke3",
+          "Ke6",
+          "Kd4",
+          "f4"
+        ],
+        "see_played": 1,
+        "loss": 0.171086,
+        "cpl": 196,
+        "move_accuracy": 45.8145,
+        "part54_class": "mistake",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "pawn_structure_passed_ignored",
+      "category": "pawn_structure",
+      "expected_tags": [
+        "pawn_structure"
+      ],
+      "fen": "6k1/p4ppp/8/8/8/8/5PPP/6K1 w - - 0 30",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "h2h3",
+        "san": "h3"
+      },
+      "best_move": {
+        "uci": "g1f1",
+        "san": "Kf1"
+      },
+      "is_brilliant_expected": false,
+      "description": "White wastes a tempo with h3 instead of running the king toward Black's outside passed a-pawn.",
+      "evidence": "Best move Kf1 races to stop Black's passed a-pawn; h3 loses critical tempo.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 12,
+        "best_score_uci": {
+          "cp": -489,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": -489,
+          "mate": null
+        },
+        "best_e_mover": 0.141786,
+        "best_pv_uci": [
+          "g1f1",
+          "f7f6",
+          "f1e1",
+          "g8f7",
+          "e1e2"
+        ],
+        "best_pv_san": [
+          "Kf1",
+          "f6",
+          "Ke1",
+          "Kf7",
+          "Ke2"
+        ],
+        "second_move_uci": "f2f3",
+        "second_e_mover": 0.046725,
+        "played_score_uci": {
+          "cp": -778,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": -778,
+          "mate": null
+        },
+        "played_e_mover": 0.053929,
+        "played_pv_uci": [
+          "h2h3",
+          "a7a5",
+          "g1f1",
+          "a5a4",
+          "g2g3",
+          "a4a3",
+          "f1g2",
+          "a3a2"
+        ],
+        "played_pv_san": [
+          "h3",
+          "a5",
+          "Kf1",
+          "a4",
+          "g3",
+          "a3",
+          "Kg2",
+          "a2"
+        ],
+        "see_played": 0,
+        "loss": 0.087857,
+        "cpl": 289,
+        "move_accuracy": 67.2066,
+        "part54_class": "inaccuracy",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "bad_exchange_rook_for_knight",
+      "category": "bad_exchange",
+      "expected_tags": [
+        "bad_exchange"
+      ],
+      "fen": "4r1k1/5ppp/8/4n3/8/8/5PPP/4RNK1 w - - 0 25",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "e1e5",
+        "san": "Rxe5"
+      },
+      "best_move": {
+        "uci": "e1e3",
+        "san": "Re3"
+      },
+      "is_brilliant_expected": false,
+      "description": "White sacrifices the exchange unnecessarily with Rxe5?? Rxe5, losing a rook for a knight.",
+      "evidence": "Trading Re1 for Ne5 defended by Re8 drops two points of material (SEE = -2).",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": true,
+        "best_depth": 14,
+        "best_score_uci": {
+          "cp": 1,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 1,
+          "mate": null
+        },
+        "best_e_mover": 0.500921,
+        "best_pv_uci": [
+          "e1e3",
+          "g8f8",
+          "h2h3",
+          "f7f5",
+          "g2g3",
+          "e5f7",
+          "e3e8",
+          "f8e8"
+        ],
+        "best_pv_san": [
+          "Re3",
+          "Kf8",
+          "h3",
+          "f5",
+          "g3",
+          "Nf7",
+          "Rxe8+",
+          "Kxe8"
+        ],
+        "second_move_uci": "e1e4",
+        "second_e_mover": 0.5,
+        "played_score_uci": {
+          "cp": -467,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": -467,
+          "mate": null
+        },
+        "played_e_mover": 0.151932,
+        "played_pv_uci": [
+          "e1e5",
+          "e8e5",
+          "g2g3",
+          "f7f6",
+          "h2h4",
+          "g8f7",
+          "f1e3",
+          "e5a5"
+        ],
+        "played_pv_san": [
+          "Rxe5",
+          "Rxe5",
+          "g3",
+          "f6",
+          "h4",
+          "Kf7",
+          "Ne3",
+          "Ra5"
+        ],
+        "see_played": -2,
+        "loss": 0.348989,
+        "cpl": 468,
+        "move_accuracy": 19.4082,
+        "part54_class": "blunder",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "bad_exchange_into_lost_kp_endgame",
+      "category": "bad_exchange",
+      "expected_tags": [
+        "bad_exchange",
+        "endgame_error"
+      ],
+      "fen": "8/8/8/5k2/2p5/1rR2K2/8/8 w - - 0 40",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "c3b3",
+        "san": "Rxb3"
+      },
+      "best_move": {
+        "uci": "c3e3",
+        "san": "Re3"
+      },
+      "is_brilliant_expected": false,
+      "description": "White trades rooks with Rxb3?? cxb3, entering a completely lost king-and-pawn endgame.",
+      "evidence": "After Rxb3 cxb3, Black's passed pawn queens outside White's reach.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 13,
+        "best_score_uci": {
+          "cp": -249,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": -249,
+          "mate": null
+        },
+        "best_e_mover": 0.285603,
+        "best_pv_uci": [
+          "c3e3",
+          "c4c3",
+          "f3e2",
+          "c3c2",
+          "e3b3",
+          "c2c1q",
+          "b3b5",
+          "f5e4"
+        ],
+        "best_pv_san": [
+          "Re3",
+          "c3",
+          "Ke2",
+          "c2",
+          "Rxb3",
+          "c1=Q",
+          "Rb5+",
+          "Ke4"
+        ],
+        "second_move_uci": "c3b3",
+        "second_e_mover": 0.099581,
+        "played_score_uci": {
+          "cp": -598,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": -598,
+          "mate": null
+        },
+        "played_e_mover": 0.099581,
+        "played_pv_uci": [
+          "c3b3",
+          "c4b3",
+          "f3e3",
+          "b3b2",
+          "e3d4",
+          "b2b1q",
+          "d4c5",
+          "f5e4"
+        ],
+        "played_pv_san": [
+          "Rxb3",
+          "cxb3",
+          "Ke3",
+          "b2",
+          "Kd4",
+          "b1=Q",
+          "Kc5",
+          "Ke4"
+        ],
+        "see_played": 0,
+        "loss": 0.186021,
+        "cpl": 349,
+        "move_accuracy": 42.7306,
+        "part54_class": "mistake",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "endgame_error_opposition",
+      "category": "endgame_error",
+      "expected_tags": [
+        "endgame_error",
+        "missed_win"
+      ],
+      "fen": "8/4k3/8/8/4PK2/8/8/8 w - - 0 40",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "e4e5",
+        "san": "e5"
+      },
+      "best_move": {
+        "uci": "f4e5",
+        "san": "Ke5"
+      },
+      "is_brilliant_expected": false,
+      "description": "Classic K+P endgame error: pushing e5?? throws away the win into a draw instead of seizing key squares with Ke5.",
+      "evidence": "Ke5 holds the win (E ~ 0.88); e5 allows Black to blockade and draw (E = 0.50).",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 18,
+        "best_score_uci": {
+          "cp": 623,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 623,
+          "mate": null
+        },
+        "best_e_mover": 0.908374,
+        "best_pv_uci": [
+          "f4e5",
+          "e7d7",
+          "e5f6",
+          "d7d8",
+          "e4e5",
+          "d8c7",
+          "e5e6",
+          "c7d6"
+        ],
+        "best_pv_san": [
+          "Ke5",
+          "Kd7",
+          "Kf6",
+          "Kd8",
+          "e5",
+          "Kc7",
+          "e6",
+          "Kd6"
+        ],
+        "second_move_uci": "e4e5",
+        "second_e_mover": 0.5,
+        "played_score_uci": {
+          "cp": 0,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 0,
+          "mate": null
+        },
+        "played_e_mover": 0.5,
+        "played_pv_uci": [
+          "e4e5",
+          "e7d7",
+          "f4e4",
+          "d7e6",
+          "e4d4",
+          "e6e7",
+          "d4d3",
+          "e7e8"
+        ],
+        "played_pv_san": [
+          "e5",
+          "Kd7",
+          "Ke4",
+          "Ke6",
+          "Kd4",
+          "Ke7",
+          "Kd3",
+          "Ke8"
+        ],
+        "see_played": 0,
+        "loss": 0.408374,
+        "cpl": 623,
+        "move_accuracy": 14.2648,
+        "part54_class": "missed_win",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "endgame_error_stalemate_blunder",
+      "category": "endgame_error",
+      "expected_tags": [
+        "endgame_error",
+        "missed_win",
+        "missed_mate"
+      ],
+      "fen": "7k/8/6K1/8/8/8/5Q2/8 w - - 0 50",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "f2f7",
+        "san": "Qf7"
+      },
+      "best_move": {
+        "uci": "f2f8",
+        "san": "Qf8#"
+      },
+      "is_brilliant_expected": false,
+      "description": "Classic winning-to-stalemate blunder: Qf7?? stalemates Black instead of mate in 1 (Qf8#).",
+      "evidence": "Qf7 leaves Black with zero legal moves and not in check, turning mate into a draw.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": true,
+        "best_depth": 245,
+        "best_score_uci": {
+          "cp": null,
+          "mate": 1
+        },
+        "best_score_white": {
+          "cp": null,
+          "mate": 1
+        },
+        "best_e_mover": 1.0,
+        "best_pv_uci": [
+          "f2f8"
+        ],
+        "best_pv_san": [
+          "Qf8#"
+        ],
+        "second_move_uci": "f2e3",
+        "second_e_mover": 1.0,
+        "played_score_uci": {
+          "cp": 0,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 0,
+          "mate": null
+        },
+        "played_e_mover": 0.5,
+        "played_pv_uci": [
+          "f2f7"
+        ],
+        "played_pv_san": [
+          "Qf7"
+        ],
+        "see_played": 0,
+        "loss": 0.5,
+        "cpl": 1000,
+        "move_accuracy": 8.5303,
+        "part54_class": "missed_win",
+        "part54_extra_tags": [
+          "missed_mate"
+        ],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "missed_mate_in_1",
+      "category": "missed_mate",
+      "expected_tags": [
+        "missed_mate",
+        "back_rank"
+      ],
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "h2h3",
+        "san": "h3"
+      },
+      "best_move": {
+        "uci": "a1a8",
+        "san": "Ra8#"
+      },
+      "is_brilliant_expected": false,
+      "description": "White misses immediate Ra8# mate-in-1 and plays h3 instead.",
+      "evidence": "Best move Ra8# is mate in 1; h3 allows Black to escape.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": true,
+        "best_depth": 14,
+        "best_score_uci": {
+          "cp": null,
+          "mate": 1
+        },
+        "best_score_white": {
+          "cp": null,
+          "mate": 1
+        },
+        "best_e_mover": 1.0,
+        "best_pv_uci": [
+          "a1a8"
+        ],
+        "best_pv_san": [
+          "Ra8#"
+        ],
+        "second_move_uci": "a1d1",
+        "second_e_mover": 0.932705,
+        "played_score_uci": {
+          "cp": 679,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 679,
+          "mate": null
+        },
+        "played_e_mover": 0.924151,
+        "played_pv_uci": [
+          "h2h3",
+          "f7f6",
+          "g1h2",
+          "g8f7",
+          "a1a8",
+          "f7e7",
+          "a8a7",
+          "e7f8"
+        ],
+        "played_pv_san": [
+          "h3",
+          "f6",
+          "Kh2",
+          "Kf7",
+          "Ra8",
+          "Ke7",
+          "Ra7+",
+          "Kf8"
+        ],
+        "see_played": 0,
+        "loss": 0.075849,
+        "cpl": 321,
+        "move_accuracy": 70.9839,
+        "part54_class": "inaccuracy",
+        "part54_extra_tags": [
+          "missed_mate"
+        ],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "missed_mate_in_2",
+      "category": "missed_mate",
+      "expected_tags": [
+        "missed_mate",
+        "back_rank"
+      ],
+      "fen": "3rr1k1/5ppp/8/8/Q7/8/5PPP/4R1K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "h2h3",
+        "san": "h3"
+      },
+      "best_move": {
+        "uci": "e1e8",
+        "san": "Rxe8+"
+      },
+      "is_brilliant_expected": false,
+      "description": "White misses forced back-rank mate in 2 (Rxe8+ / Qxe8+) and plays passive h3 instead.",
+      "evidence": "Best move forces checkmate in 2; h3 throws away the forced mate.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": true,
+        "best_depth": 14,
+        "best_score_uci": {
+          "cp": null,
+          "mate": 2
+        },
+        "best_score_white": {
+          "cp": null,
+          "mate": 2
+        },
+        "best_e_mover": 1.0,
+        "best_pv_uci": [
+          "e1e8",
+          "d8e8",
+          "a4e8"
+        ],
+        "best_pv_san": [
+          "Rxe8+",
+          "Rxe8",
+          "Qxe8#"
+        ],
+        "second_move_uci": "a4e8",
+        "second_e_mover": 1.0,
+        "played_score_uci": {
+          "cp": 0,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 0,
+          "mate": null
+        },
+        "played_e_mover": 0.5,
+        "played_pv_uci": [
+          "h2h3",
+          "e8e1",
+          "g1h2",
+          "h7h6",
+          "a4b5",
+          "e1e6",
+          "b5b2",
+          "e6d6"
+        ],
+        "played_pv_san": [
+          "h3",
+          "Rxe1+",
+          "Kh2",
+          "h6",
+          "Qb5",
+          "Re6",
+          "Qb2",
+          "Red6"
+        ],
+        "see_played": 0,
+        "loss": 0.5,
+        "cpl": 1000,
+        "move_accuracy": 8.5303,
+        "part54_class": "missed_win",
+        "part54_extra_tags": [
+          "missed_mate"
+        ],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "allowed_mate_in_1",
+      "category": "allowed_mate",
+      "expected_tags": [
+        "allowed_mate",
+        "back_rank"
+      ],
+      "fen": "4r1k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "a1a7",
+        "san": "Ra7"
+      },
+      "best_move": {
+        "uci": "g1h1",
+        "san": "Kh1"
+      },
+      "is_brilliant_expected": false,
+      "description": "White leaves the first rank with Ra7?? allowing Re1#.",
+      "evidence": "Best move preserves back-rank defence; Ra7 walks into mate in 1.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": true,
+        "best_depth": 12,
+        "best_score_uci": {
+          "cp": 27,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 27,
+          "mate": null
+        },
+        "best_e_mover": 0.524834,
+        "best_pv_uci": [
+          "g1h1",
+          "e8c8",
+          "g2g4",
+          "f7f6"
+        ],
+        "best_pv_san": [
+          "Kh1",
+          "Rc8",
+          "g4",
+          "f6"
+        ],
+        "second_move_uci": "f2f3",
+        "second_e_mover": 0.523915,
+        "played_score_uci": {
+          "cp": null,
+          "mate": -1
+        },
+        "played_score_white": {
+          "cp": null,
+          "mate": -1
+        },
+        "played_e_mover": 0.0,
+        "played_pv_uci": [
+          "a1a7",
+          "e8e1"
+        ],
+        "played_pv_san": [
+          "Ra7",
+          "Re1#"
+        ],
+        "see_played": 0,
+        "loss": 0.524834,
+        "cpl": 1027,
+        "move_accuracy": 7.3315,
+        "part54_class": "blunder",
+        "part54_extra_tags": [
+          "allowed_mate"
+        ],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "allowed_mate_in_2",
+      "category": "allowed_mate",
+      "expected_tags": [
+        "allowed_mate",
+        "back_rank"
+      ],
+      "fen": "4r1k1/4rpp1/7p/8/8/8/R4PPP/2R3K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "a2a7",
+        "san": "Ra7"
+      },
+      "best_move": {
+        "uci": "g2g3",
+        "san": "g3"
+      },
+      "is_brilliant_expected": false,
+      "description": "White leaves the back rank defenseless with Ra7?? allowing Re1+ Rxe1 Rxe1# (forced mate in 2).",
+      "evidence": "Black's doubled rooks on the e-file force mate in 2 after Ra7.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": true,
+        "best_depth": 12,
+        "best_score_uci": {
+          "cp": 47,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 47,
+          "mate": null
+        },
+        "best_e_mover": 0.543157,
+        "best_pv_uci": [
+          "g2g3",
+          "g7g5",
+          "f2f4"
+        ],
+        "best_pv_san": [
+          "g3",
+          "g5",
+          "f4"
+        ],
+        "second_move_uci": "f2f4",
+        "second_e_mover": 0.534007,
+        "played_score_uci": {
+          "cp": null,
+          "mate": -2
+        },
+        "played_score_white": {
+          "cp": null,
+          "mate": -2
+        },
+        "played_e_mover": 0.0,
+        "played_pv_uci": [
+          "a2a7",
+          "e7e1",
+          "c1e1",
+          "e8e1"
+        ],
+        "played_pv_san": [
+          "Ra7",
+          "Re1+",
+          "Rxe1",
+          "Rxe1#"
+        ],
+        "see_played": -5,
+        "loss": 0.543157,
+        "cpl": 1047,
+        "move_accuracy": 6.5265,
+        "part54_class": "blunder",
+        "part54_extra_tags": [
+          "allowed_mate"
+        ],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "quiet_positional_loss_key_squares",
+      "category": "quiet_positional_loss",
+      "expected_tags": [
+        "positional_inaccuracy",
+        "endgame_error"
+      ],
+      "fen": "8/4k3/8/8/4PK2/8/8/8 w - - 0 40",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "f4f5",
+        "san": "Kf5"
+      },
+      "best_move": {
+        "uci": "f4e5",
+        "san": "Ke5"
+      },
+      "is_brilliant_expected": false,
+      "description": "Quiet positional blunder Kf5?? (no capture, no mate) gives up the winning key square e5 and draws.",
+      "evidence": "No tactical capture within 4 plies; Kf5 lets Black seize opposition with Kf7.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 18,
+        "best_score_uci": {
+          "cp": 623,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 623,
+          "mate": null
+        },
+        "best_e_mover": 0.908374,
+        "best_pv_uci": [
+          "f4e5",
+          "e7d7",
+          "e5f6",
+          "d7d8",
+          "e4e5",
+          "d8c7",
+          "e5e6",
+          "c7d6"
+        ],
+        "best_pv_san": [
+          "Ke5",
+          "Kd7",
+          "Kf6",
+          "Kd8",
+          "e5",
+          "Kc7",
+          "e6",
+          "Kd6"
+        ],
+        "second_move_uci": "e4e5",
+        "second_e_mover": 0.5,
+        "played_score_uci": {
+          "cp": 0,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 0,
+          "mate": null
+        },
+        "played_e_mover": 0.5,
+        "played_pv_uci": [
+          "f4f5",
+          "e7f7",
+          "e4e5",
+          "f7e7",
+          "f5g5",
+          "e7e6",
+          "g5f4",
+          "e6d7"
+        ],
+        "played_pv_san": [
+          "Kf5",
+          "Kf7",
+          "e5",
+          "Ke7",
+          "Kg5",
+          "Ke6",
+          "Kf4",
+          "Kd7"
+        ],
+        "see_played": 0,
+        "loss": 0.408374,
+        "cpl": 623,
+        "move_accuracy": 14.2648,
+        "part54_class": "missed_win",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "quiet_positional_loss_outpost",
+      "category": "quiet_positional_loss",
+      "expected_tags": [
+        "positional_inaccuracy"
+      ],
+      "fen": "r1bq1rk1/ppp1bppp/2n1pn2/3p4/2PP4/2N1PN2/PP3PPP/R1BQKB1R w KQ - 0 7",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "c4c5",
+        "san": "c5"
+      },
+      "best_move": {
+        "uci": "a2a3",
+        "san": "a3"
+      },
+      "is_brilliant_expected": false,
+      "description": "Quiet positional inaccuracy c5 releases central tension prematurely with no immediate material loss.",
+      "evidence": "Releasing tension on d5 lets Black organize counterplay without tactics.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": true,
+        "best_depth": 14,
+        "best_score_uci": {
+          "cp": 24,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 24,
+          "mate": null
+        },
+        "best_e_mover": 0.522078,
+        "best_pv_uci": [
+          "a2a3",
+          "b7b6",
+          "b2b4",
+          "a7a5",
+          "b4b5",
+          "c6a7",
+          "f1d3",
+          "d5c4"
+        ],
+        "best_pv_san": [
+          "a3",
+          "b6",
+          "b4",
+          "a5",
+          "b5",
+          "Na7",
+          "Bd3",
+          "dxc4"
+        ],
+        "second_move_uci": "f1e2",
+        "second_e_mover": 0.508284,
+        "played_score_uci": {
+          "cp": -43,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": -43,
+          "mate": null
+        },
+        "played_e_mover": 0.4605,
+        "played_pv_uci": [
+          "c4c5",
+          "b7b6",
+          "c5b6",
+          "a7b6",
+          "f1e2",
+          "f6e4",
+          "c1d2",
+          "e4d2"
+        ],
+        "played_pv_san": [
+          "c5",
+          "b6",
+          "cxb6",
+          "axb6",
+          "Be2",
+          "Ne4",
+          "Bd2",
+          "Nxd2"
+        ],
+        "see_played": 0,
+        "loss": 0.061578,
+        "cpl": 67,
+        "move_accuracy": 75.7375,
+        "part54_class": "inaccuracy",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "brilliant_opera_game_qb8",
+      "category": "brilliant_sacrifice",
+      "expected_tags": [
+        "brilliant",
+        "back_rank",
+        "deflection"
+      ],
+      "fen": "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "b3b8",
+        "san": "Qb8+"
+      },
+      "best_move": {
+        "uci": "b3b8",
+        "san": "Qb8+"
+      },
+      "is_brilliant_expected": true,
+      "description": "Paul Morphy's Opera Game (1858), 16. Qb8+!! deflecting Nd7 for 17. Rd8#.",
+      "evidence": "Queen sacrifice on b8 (SEE = -9), mate in 2; best non-sac alternative is < 0.95 (Qb8+ verified at 800k nodes).",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 15,
+        "best_score_uci": {
+          "cp": null,
+          "mate": 2
+        },
+        "best_score_white": {
+          "cp": null,
+          "mate": 2
+        },
+        "best_e_mover": 1.0,
+        "best_pv_uci": [
+          "b3b8",
+          "d7b8",
+          "d1d8"
+        ],
+        "best_pv_san": [
+          "Qb8+",
+          "Nxb8",
+          "Rd8#"
+        ],
+        "second_move_uci": "b3c3",
+        "second_e_mover": 0.782682,
+        "played_score_uci": {
+          "cp": null,
+          "mate": 2
+        },
+        "played_score_white": {
+          "cp": null,
+          "mate": 2
+        },
+        "played_e_mover": 1.0,
+        "played_pv_uci": [
+          "b3b8",
+          "d7b8",
+          "d1d8"
+        ],
+        "played_pv_san": [
+          "Qb8+",
+          "Nxb8",
+          "Rd8#"
+        ],
+        "see_played": -9,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "brilliant",
+        "part54_extra_tags": [],
+        "verify_4x": {
+          "nodes": 800000,
+          "best_uci": "b3b8",
+          "loss": 0.0,
+          "e_played": 1.0,
+          "see_played": -9,
+          "best_non_sac_alt": {
+            "uci": "b3c3",
+            "san": "Qc3",
+            "cp": 421,
+            "mate": null,
+            "e_mover": 0.8249
+          }
+        }
+      }
+    },
+    {
+      "id": "brilliant_smothered_mate_qg8",
+      "category": "brilliant_sacrifice",
+      "expected_tags": [
+        "brilliant",
+        "smothered_mate"
+      ],
+      "fen": "3r1r1k/6pp/7N/8/2Q5/8/1q3PPP/6K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "c4g8",
+        "san": "Qg8+"
+      },
+      "best_move": {
+        "uci": "c4g8",
+        "san": "Qg8+"
+      },
+      "is_brilliant_expected": true,
+      "description": "Philidor-style smothered mate queen sacrifice: Qg8+!! Rxg8 Nf7#.",
+      "evidence": "Queen sacrifice on g8 (SEE = -7), mate in 2; without it Black is completely winning (best non-sac E < 0.10).",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 15,
+        "best_score_uci": {
+          "cp": null,
+          "mate": 2
+        },
+        "best_score_white": {
+          "cp": null,
+          "mate": 2
+        },
+        "best_e_mover": 1.0,
+        "best_pv_uci": [
+          "c4g8",
+          "f8g8",
+          "h6f7"
+        ],
+        "best_pv_san": [
+          "Qg8+",
+          "Rxg8",
+          "Nf7#"
+        ],
+        "second_move_uci": "h2h3",
+        "second_e_mover": 0.029161,
+        "played_score_uci": {
+          "cp": null,
+          "mate": 2
+        },
+        "played_score_white": {
+          "cp": null,
+          "mate": 2
+        },
+        "played_e_mover": 1.0,
+        "played_pv_uci": [
+          "c4g8",
+          "f8g8",
+          "h6f7"
+        ],
+        "played_pv_san": [
+          "Qg8+",
+          "Rxg8",
+          "Nf7#"
+        ],
+        "see_played": -7,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "brilliant",
+        "part54_extra_tags": [],
+        "verify_4x": {
+          "nodes": 800000,
+          "best_uci": "c4g8",
+          "loss": 0.0,
+          "e_played": 1.0,
+          "see_played": -7,
+          "best_non_sac_alt": {
+            "uci": "h6g4",
+            "san": "Ng4",
+            "cp": null,
+            "mate": -10,
+            "e_mover": 0.0
+          }
+        }
+      }
+    },
+    {
+      "id": "brilliant_greek_gift_bxh7",
+      "category": "brilliant_sacrifice",
+      "expected_tags": [
+        "brilliant",
+        "greek_gift",
+        "king_safety"
+      ],
+      "fen": "r1bq1rk1/pp1n1ppp/2n1p3/3pP3/3P4/3B1N2/PP3PPP/R1BQ1RK1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "d3h7",
+        "san": "Bxh7+"
+      },
+      "best_move": {
+        "uci": "d3h7",
+        "san": "Bxh7+"
+      },
+      "is_brilliant_expected": true,
+      "description": "Classic Greek Gift bishop sacrifice Bxh7+! stripping the castled king's pawn shelter.",
+      "evidence": "Bishop sacrifice for a pawn (SEE = -2), not regained next move; best non-sac alternative < 0.95.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 15,
+        "best_score_uci": {
+          "cp": 623,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 623,
+          "mate": null
+        },
+        "best_e_mover": 0.908374,
+        "best_pv_uci": [
+          "d3h7",
+          "g8h7",
+          "f3g5",
+          "h7g6",
+          "h2h4",
+          "c6e5",
+          "d4e5",
+          "d7e5"
+        ],
+        "best_pv_san": [
+          "Bxh7+",
+          "Kxh7",
+          "Ng5+",
+          "Kg6",
+          "h4",
+          "Ncxe5",
+          "dxe5",
+          "Nxe5"
+        ],
+        "second_move_uci": "b2b4",
+        "second_e_mover": 0.744879,
+        "played_score_uci": {
+          "cp": 623,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 623,
+          "mate": null
+        },
+        "played_e_mover": 0.908374,
+        "played_pv_uci": [
+          "d3h7",
+          "g8h7",
+          "f3g5",
+          "h7g6",
+          "h2h4",
+          "c6e5",
+          "d4e5",
+          "d7e5"
+        ],
+        "played_pv_san": [
+          "Bxh7+",
+          "Kxh7",
+          "Ng5+",
+          "Kg6",
+          "h4",
+          "Ncxe5",
+          "dxe5",
+          "Nxe5"
+        ],
+        "see_played": -2,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "brilliant",
+        "part54_extra_tags": [],
+        "verify_4x": {
+          "nodes": 800000,
+          "best_uci": "d3h7",
+          "loss": 0.0,
+          "e_played": 0.918,
+          "see_played": -2,
+          "best_non_sac_alt": {
+            "uci": "f3g5",
+            "san": "Ng5",
+            "cp": 258,
+            "mate": null,
+            "e_mover": 0.7211
+          }
+        }
+      }
+    },
+    {
+      "id": "non_brilliant_obvious_recapture",
+      "category": "non_brilliant",
+      "expected_tags": [
+        "best"
+      ],
+      "fen": "r1bqkb1r/pppp1ppp/2n5/4p3/4n3/2N2N2/PPPP1PPP/R1BQKB1R w KQkq - 0 4",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "c3e4",
+        "san": "Nxe4"
+      },
+      "best_move": {
+        "uci": "c3e4",
+        "san": "Nxe4"
+      },
+      "is_brilliant_expected": false,
+      "description": "Obvious capture Nxe4 (SEE = +3); must NOT be classified Brilliant.",
+      "evidence": "Captures an undefended/equal piece; not a sacrifice.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 15,
+        "best_score_uci": {
+          "cp": 228,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 228,
+          "mate": null
+        },
+        "best_e_mover": 0.698363,
+        "best_pv_uci": [
+          "c3e4",
+          "d7d5",
+          "e4g3",
+          "e5e4",
+          "f3g1",
+          "d8f6",
+          "d2d4",
+          "f6d4"
+        ],
+        "best_pv_san": [
+          "Nxe4",
+          "d5",
+          "Ng3",
+          "e4",
+          "Ng1",
+          "Qf6",
+          "d4",
+          "Qxd4"
+        ],
+        "second_move_uci": "f3e5",
+        "second_e_mover": 0.441358,
+        "played_score_uci": {
+          "cp": 228,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 228,
+          "mate": null
+        },
+        "played_e_mover": 0.698363,
+        "played_pv_uci": [
+          "c3e4",
+          "d7d5",
+          "e4g3",
+          "e5e4",
+          "f3g1",
+          "d8f6",
+          "d2d4",
+          "f6d4"
+        ],
+        "played_pv_san": [
+          "Nxe4",
+          "d5",
+          "Ng3",
+          "e4",
+          "Ng1",
+          "Qf6",
+          "d4",
+          "Qxd4"
+        ],
+        "see_played": 3,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "great",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "non_brilliant_already_winning_sac",
+      "category": "non_brilliant",
+      "expected_tags": [
+        "already_winning"
+      ],
+      "fen": "3r2k1/5pp1/7p/8/3Q4/1B6/5PPP/4RRK1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "b3f7",
+        "san": "Bxf7+"
+      },
+      "best_move": {
+        "uci": "d4d8",
+        "san": "Qxd8+"
+      },
+      "is_brilliant_expected": false,
+      "description": "Already trivially winning (White is up a Queen and Rook): Bxf7+ is a sacrifice (SEE = -2), but best non-sac alternative already exceeds E = 0.95, so NOT Brilliant.",
+      "evidence": "Tests Part 5.4 Brilliant rejection rule: best non-sac alternative >= 0.95.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 31,
+        "best_score_uci": {
+          "cp": null,
+          "mate": 5
+        },
+        "best_score_white": {
+          "cp": null,
+          "mate": 5
+        },
+        "best_e_mover": 1.0,
+        "best_pv_uci": [
+          "d4d8",
+          "g8h7",
+          "b3f7",
+          "h6h5",
+          "d8g8",
+          "h7h6",
+          "h2h4",
+          "g7g6"
+        ],
+        "best_pv_san": [
+          "Qxd8+",
+          "Kh7",
+          "Bxf7",
+          "h5",
+          "Qg8+",
+          "Kh6",
+          "h4",
+          "g6"
+        ],
+        "second_move_uci": "b3f7",
+        "second_e_mover": 1.0,
+        "played_score_uci": {
+          "cp": null,
+          "mate": 5
+        },
+        "played_score_white": {
+          "cp": null,
+          "mate": 5
+        },
+        "played_e_mover": 1.0,
+        "played_pv_uci": [
+          "b3f7",
+          "g8f7",
+          "d4d8",
+          "g7g6",
+          "d8d6",
+          "f7g7",
+          "e1e7",
+          "g7g8"
+        ],
+        "played_pv_san": [
+          "Bxf7+",
+          "Kxf7",
+          "Qxd8",
+          "g6",
+          "Qd6",
+          "Kg7",
+          "Re7+",
+          "Kg8"
+        ],
+        "see_played": -2,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "best",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "non_brilliant_unsound_sacrifice",
+      "category": "non_brilliant",
+      "expected_tags": [
+        "blunder",
+        "bad_exchange"
+      ],
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 3",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "c4f7",
+        "san": "Bxf7+"
+      },
+      "best_move": {
+        "uci": "d2d4",
+        "san": "d4"
+      },
+      "is_brilliant_expected": false,
+      "description": "Unsound sacrifice Bxf7+? Kxf7 loses a bishop for a pawn (loss >> 0.02); must NOT be Brilliant.",
+      "evidence": "After Kxf7 White has no compensating attack.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": true,
+        "best_depth": 12,
+        "best_score_uci": {
+          "cp": 106,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 106,
+          "mate": null
+        },
+        "best_e_mover": 0.596355,
+        "best_pv_uci": [
+          "d2d4",
+          "e5d4",
+          "e1g1",
+          "g8f6",
+          "f1e1",
+          "d7d6",
+          "f3d4",
+          "f8e7"
+        ],
+        "best_pv_san": [
+          "d4",
+          "exd4",
+          "O-O",
+          "Nf6",
+          "Re1",
+          "d6",
+          "Nxd4",
+          "Be7"
+        ],
+        "second_move_uci": "c2c3",
+        "second_e_mover": 0.589245,
+        "played_score_uci": {
+          "cp": -429,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": -429,
+          "mate": null
+        },
+        "played_e_mover": 0.17085,
+        "played_pv_uci": [
+          "c4f7",
+          "e8f7",
+          "d2d4",
+          "e5d4",
+          "e1g1",
+          "f8e7",
+          "b2b4",
+          "a7a6"
+        ],
+        "played_pv_san": [
+          "Bxf7+",
+          "Kxf7",
+          "d4",
+          "exd4",
+          "O-O",
+          "Be7",
+          "b4",
+          "a6"
+        ],
+        "see_played": -2,
+        "loss": 0.425505,
+        "cpl": 535,
+        "move_accuracy": 13.0119,
+        "part54_class": "blunder",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "non_brilliant_simple_hanging_capture",
+      "category": "non_brilliant",
+      "expected_tags": [
+        "best"
+      ],
+      "fen": "6k1/5ppp/8/4n3/8/8/5PPP/4R1K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "e1e5",
+        "san": "Rxe5"
+      },
+      "best_move": {
+        "uci": "e1e5",
+        "san": "Rxe5"
+      },
+      "is_brilliant_expected": false,
+      "description": "Simple capture of an undefended knight (SEE = +3); must NOT be Brilliant.",
+      "evidence": "Captures free piece without any sacrifice.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 16,
+        "best_score_uci": {
+          "cp": 699,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 699,
+          "mate": null
+        },
+        "best_e_mover": 0.929155,
+        "best_pv_uci": [
+          "e1e5",
+          "f7f6",
+          "e5e1",
+          "g8f7",
+          "e1a1",
+          "f7e6",
+          "g1f1",
+          "h7h5"
+        ],
+        "best_pv_san": [
+          "Rxe5",
+          "f6",
+          "Re1",
+          "Kf7",
+          "Ra1",
+          "Ke6",
+          "Kf1",
+          "h5"
+        ],
+        "second_move_uci": "f2f4",
+        "second_e_mover": 0.843749,
+        "played_score_uci": {
+          "cp": 699,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 699,
+          "mate": null
+        },
+        "played_e_mover": 0.929155,
+        "played_pv_uci": [
+          "e1e5",
+          "f7f6",
+          "e5e1",
+          "g8f7",
+          "e1a1",
+          "f7e6",
+          "g1f1",
+          "h7h5"
+        ],
+        "played_pv_san": [
+          "Rxe5",
+          "f6",
+          "Re1",
+          "Kf7",
+          "Ra1",
+          "Ke6",
+          "Kf1",
+          "h5"
+        ],
+        "see_played": 3,
+        "loss": 0.0,
+        "cpl": 0,
+        "move_accuracy": 99.9999,
+        "part54_class": "best",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "missed_win_discovered_check",
+      "category": "missed_win",
+      "expected_tags": [
+        "missed_win"
+      ],
+      "fen": "4k3/8/3q4/8/4N3/8/8/4R2K w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "h1g1",
+        "san": "Kg1"
+      },
+      "best_move": {
+        "uci": "e4d6",
+        "san": "Nxd6+"
+      },
+      "is_brilliant_expected": false,
+      "description": "White misses winning discovered check Nxd6+ (E >= 0.80) and plays Kg1 (E ~ 0.50).",
+      "evidence": "Best move Nxd6+ captures the queen with discovered check; Kg1 throws away the win.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 15,
+        "best_score_uci": {
+          "cp": 457,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 457,
+          "mate": null
+        },
+        "best_e_mover": 0.843263,
+        "best_pv_uci": [
+          "e4d6",
+          "e8d7",
+          "e1e5",
+          "d7c6",
+          "h1g2",
+          "c6b6",
+          "g2g3",
+          "b6c6"
+        ],
+        "best_pv_san": [
+          "Nxd6+",
+          "Kd7",
+          "Re5",
+          "Kc6",
+          "Kg2",
+          "Kb6",
+          "Kg3",
+          "Kc6"
+        ],
+        "second_move_uci": "h1g2",
+        "second_e_mover": 0.493557,
+        "played_score_uci": {
+          "cp": -11,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": -11,
+          "mate": null
+        },
+        "played_e_mover": 0.489876,
+        "played_pv_uci": [
+          "h1g1",
+          "d6b6",
+          "g1f1",
+          "b6b5",
+          "f1f2"
+        ],
+        "played_pv_san": [
+          "Kg1",
+          "Qb6+",
+          "Kf1",
+          "Qb5+",
+          "Kf2"
+        ],
+        "see_played": 0,
+        "loss": 0.353387,
+        "cpl": 468,
+        "move_accuracy": 18.98,
+        "part54_class": "missed_win",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    },
+    {
+      "id": "missed_win_rook_fork",
+      "category": "missed_win",
+      "expected_tags": [
+        "missed_win"
+      ],
+      "fen": "8/8/8/k6n/8/8/8/4R1K1 w - - 0 1",
+      "side_to_move": "white",
+      "played_move": {
+        "uci": "g1f2",
+        "san": "Kf2"
+      },
+      "best_move": {
+        "uci": "e1e5",
+        "san": "Re5+"
+      },
+      "is_brilliant_expected": false,
+      "description": "White misses winning rook fork Re5+ (E >= 0.80) and plays Kf2 (E ~ 0.52).",
+      "evidence": "Best move Re5+ forks Ka5 and Nh5; Kf2 lets Black escape and hold.",
+      "sf19_verification": {
+        "threads": 1,
+        "nodes": 200000,
+        "multipv": 4,
+        "used_searchmoves": false,
+        "best_depth": 15,
+        "best_score_uci": {
+          "cp": 406,
+          "mate": null
+        },
+        "best_score_white": {
+          "cp": 406,
+          "mate": null
+        },
+        "best_e_mover": 0.816816,
+        "best_pv_uci": [
+          "e1e5",
+          "a5b4",
+          "e5h5",
+          "b4c3",
+          "g1f2",
+          "c3d3",
+          "h5h3",
+          "d3e4"
+        ],
+        "best_pv_san": [
+          "Re5+",
+          "Kb4",
+          "Rxh5",
+          "Kc3",
+          "Kf2",
+          "Kd3",
+          "Rh3+",
+          "Ke4"
+        ],
+        "second_move_uci": "e1f1",
+        "second_e_mover": 0.521159,
+        "played_score_uci": {
+          "cp": 19,
+          "mate": null
+        },
+        "played_score_white": {
+          "cp": 19,
+          "mate": null
+        },
+        "played_e_mover": 0.517483,
+        "played_pv_uci": [
+          "g1f2",
+          "h5f6",
+          "e1e5",
+          "a5b4",
+          "f2e3",
+          "f6d7",
+          "e3d4",
+          "d7b6"
+        ],
+        "played_pv_san": [
+          "Kf2",
+          "Nf6",
+          "Re5+",
+          "Kb4",
+          "Ke3",
+          "Nd7",
+          "Kd4",
+          "Nb6"
+        ],
+        "see_played": 0,
+        "loss": 0.299334,
+        "cpl": 387,
+        "move_accuracy": 24.8568,
+        "part54_class": "missed_win",
+        "part54_extra_tags": [],
+        "verify_4x": null
+      }
+    }
+  ]
+}

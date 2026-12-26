@@ -1,0 +1,100 @@
+[Event "Valid 1 - Italian"]
+[Site "Mixed Batch"]
+[Date "2026.12.10"]
+[White "Alpha"]
+[Black "Beta"]
+[Result "1-0"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. O-O Nf6 5. d3 d6 1-0
+
+[Event "Broken 2 - Illegal Move"]
+[Site "Mixed Batch"]
+[Date "2026.12.10"]
+[White "Gamma"]
+[Black "Delta"]
+[Result "1-0"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Qxe4 4. O-O 1-0
+
+[Event "Valid 3 - Queen's Gambit Declined"]
+[Site "Mixed Batch"]
+[Date "2026.12.10"]
+[White "Epsilon"]
+[Black "Zeta"]
+[Result "1/2-1/2"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 1/2-1/2
+
+[Event "Broken 4 - Invalid FEN"]
+[Site "Mixed Batch"]
+[Date "2026.12.10"]
+[White "Eta"]
+[Black "Theta"]
+[Result "1-0"]
+[SetUp "1"]
+[FEN "4P3/4k3/8/8/8/8/8/4K3 w - - 0 1"]
+
+1. Kf2 1-0
+
+[Event "Valid 5 - Sicilian"]
+[Site "Mixed Batch"]
+[Date "2026.12.10"]
+[White "Iota"]
+[Black "Kappa"]
+[Result "0-1"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 0-1
+
+[Event "Broken 6 - Unclosed Comment"]
+[Site "Mixed Batch"]
+[Date "2026.12.10"]
+[White "Lambda"]
+[Black "Mu"]
+[Result "1-0"]
+
+1. e4 e5 2. Nf3 {This comment is never closed Nc6 3. Bb5 1-0
+
+[Event "Valid 7 - Caro-Kann"]
+[Site "Mixed Batch"]
+[Date "2026.12.10"]
+[White "Nu"]
+[Black "Xi"]
+[Result "1/2-1/2"]
+
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 1/2-1/2
+
+[Event "Broken 8 - Missing Move Token"]
+[Site "Mixed Batch"]
+[Date "2026.12.10"]
+[White "Omicron"]
+[Black "Pi"]
+[Result "1-0"]
+
+1. e4 e5 2. Nf3 Nc6 3. 3... Bc5 4. d3 1-0
+
+[Event "Valid 9 - French"]
+[Site "Mixed Batch"]
+[Date "2026.12.10"]
+[White "Rho"]
+[Black "Sigma"]
+[Result "0-1"]
+
+1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 0-1
+
+[Event "Valid 10 - Deeply Nested 25 Levels"]
+[Site "Mixed Batch"]
+[Date "2026.12.10"]
+[White "Tau"]
+[Black "Upsilon"]
+[Result "1-0"]
+
+1. e4 Na6 (1... Nc6 2. Na3 (2. Nc3 Na5 (2... Nb4 3. Na4 (3. Nb1 Nxa2 (3... Na6 4. Na3 (4. Nc3 Nb4 (4... Nb8 5. Na4 (5. Nb1 Na6 (5... Nc6 6. Na3 (6. Nc3 Na5 (6... Nb4 7. Na4 (7. Nb1 Nxa2 (7... Na6 8. Na3 (8. Nc3 Nb4 (8... Nb8 9. Na4 (9. Nb1 Na6 (9... Nc6 10. Na3 (10. Nc3 Na5 (10... Nb4 11. Na4 (11. Nb1 Nxa2 (11... Na6 12. Na3 (12. Nc3 Nb4 (12... Nb8 13. Na4 (13. Nb1 Na6 (13... Nc6 ))))))))))))))))))))))))) 1-0
+
+[Event "Valid 11 - Recovery Scholar's Mate"]
+[Site "Mixed Batch"]
+[Date "2026.12.10"]
+[White "Phi"]
+[Black "Chi"]
+[Result "1-0"]
+
+1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0

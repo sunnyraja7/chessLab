@@ -1,0 +1,879 @@
+{
+  "schema_version": 1,
+  "description": "ChessLab Part 17.2 chess rules edge-case fixtures: en passant pins, stalemate, castling, under-promotions, check/checkmate, repetitions, 50/75-move rules, insufficient material, and illegal SetUp FENs.",
+  "en_passant": [
+    {
+      "id": "ep_illegal_horizontal_pin_black",
+      "description": "Part 17.2: Black exd3 is illegal because removing both d4 and e4 pawns exposes Ka4 to Qh4 along rank 4.",
+      "fen": "8/8/8/8/k2Pp2Q/8/8/3K4 b - d3 0 1",
+      "test_move_uci": "e4d3",
+      "expected_legal": false,
+      "reason": "horizontal_ep_pin",
+      "spec_ref": "Part 17.2",
+      "legal_moves_count": 6
+    },
+    {
+      "id": "ep_illegal_horizontal_pin_white",
+      "description": "Mirrored White exd6 is illegal because removing both d5 and e5 pawns exposes Kh5 to Qa5 along rank 5.",
+      "fen": "8/8/8/q2pP2K/8/8/8/3k4 w - d6 0 1",
+      "test_move_uci": "e5d6",
+      "expected_legal": false,
+      "reason": "horizontal_ep_pin",
+      "legal_moves_count": 6
+    },
+    {
+      "id": "ep_legal_white",
+      "description": "Standard legal en passant capture by White.",
+      "fen": "rnbqkbnr/ppp1pppp/8/3pP3/8/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 2",
+      "test_move_uci": "e5d6",
+      "expected_legal": true,
+      "expected_san": "exd6",
+      "fen_after": "rnbqkbnr/ppp1pppp/3P4/8/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "id": "ep_legal_black",
+      "description": "Standard legal en passant capture by Black.",
+      "fen": "rnbqkbnr/pppp1ppp/8/8/3Pp3/5N2/PPP1PPPP/RNBQKB1R b KQkq d3 0 2",
+      "test_move_uci": "e4d3",
+      "expected_legal": true,
+      "expected_san": "exd3",
+      "fen_after": "rnbqkbnr/pppp1ppp/8/8/8/3p1N2/PPP1PPPP/RNBQKB1R w KQkq - 0 3"
+    },
+    {
+      "id": "ep_legal_gives_check",
+      "description": "En passant capture discovers check on the Black king on e8.",
+      "fen": "4k3/8/8/3pP3/8/8/8/4R2K w - d6 0 1",
+      "test_move_uci": "e5d6",
+      "expected_legal": true,
+      "expected_san": "exd6+",
+      "fen_after": "4k3/8/3P4/8/8/8/8/4R2K b - - 0 1"
+    }
+  ],
+  "stalemate": [
+    {
+      "id": "stalemate_black_spec",
+      "description": "Part 17.2 stalemate position: Black to move, not in check, 0 legal moves.",
+      "fen": "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1",
+      "expected_stalemate": true,
+      "expected_checkmate": false,
+      "expected_in_check": false,
+      "expected_legal_moves": 0,
+      "spec_ref": "Part 17.2"
+    },
+    {
+      "id": "stalemate_white",
+      "description": "Mirrored stalemate position with White to move.",
+      "fen": "8/8/8/8/8/6k1/5q2/7K w - - 0 1",
+      "expected_stalemate": true,
+      "expected_checkmate": false,
+      "expected_in_check": false,
+      "expected_legal_moves": 0
+    },
+    {
+      "id": "stalemate_after_move",
+      "description": "White blunder Qf7 stalemates Black.",
+      "fen": "7k/8/6K1/8/8/8/5Q2/8 w - - 0 1",
+      "move_uci": "f2f7",
+      "expected_stalemate_after": true,
+      "move_san": "Qf7",
+      "fen_after": "7k/5Q2/6K1/8/8/8/8/8 b - - 1 1"
+    }
+  ],
+  "castling": [
+    {
+      "id": "castle_white_ks_legal",
+      "fen": "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+      "move_uci": "e1g1",
+      "expected_legal": true,
+      "reason": "legal",
+      "expected_san": "O-O",
+      "fen_after": "r3k2r/8/8/8/8/8/8/R4RK1 b kq - 1 1"
+    },
+    {
+      "id": "castle_white_qs_legal",
+      "fen": "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+      "move_uci": "e1c1",
+      "expected_legal": true,
+      "reason": "legal",
+      "expected_san": "O-O-O",
+      "fen_after": "r3k2r/8/8/8/8/8/8/2KR3R b kq - 1 1"
+    },
+    {
+      "id": "castle_black_ks_legal",
+      "fen": "r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1",
+      "move_uci": "e8g8",
+      "expected_legal": true,
+      "reason": "legal",
+      "expected_san": "O-O",
+      "fen_after": "r4rk1/8/8/8/8/8/8/R3K2R w KQ - 1 2"
+    },
+    {
+      "id": "castle_black_qs_legal",
+      "fen": "r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1",
+      "move_uci": "e8c8",
+      "expected_legal": true,
+      "reason": "legal",
+      "expected_san": "O-O-O",
+      "fen_after": "2kr3r/8/8/8/8/8/8/R3K2R w KQ - 1 2"
+    },
+    {
+      "id": "castle_white_qs_b1_attacked_legal",
+      "fen": "1r2k3/8/8/8/8/8/8/R3K3 w Q - 0 1",
+      "move_uci": "e1c1",
+      "expected_legal": true,
+      "reason": "rook_transits_attacked_b1",
+      "expected_san": "O-O-O",
+      "fen_after": "1r2k3/8/8/8/8/8/8/2KR4 b - - 1 1"
+    },
+    {
+      "id": "castle_black_qs_b8_attacked_legal",
+      "fen": "r3k3/8/8/8/8/8/8/1R2K3 b q - 0 1",
+      "move_uci": "e8c8",
+      "expected_legal": true,
+      "reason": "rook_transits_attacked_b8",
+      "expected_san": "O-O-O",
+      "fen_after": "2kr4/8/8/8/8/8/8/1R2K3 w - - 1 2"
+    },
+    {
+      "id": "castle_white_ks_out_of_check",
+      "fen": "4k3/8/8/8/8/8/4r3/R3K2R w KQ - 0 1",
+      "move_uci": "e1g1",
+      "expected_legal": false,
+      "reason": "out_of_check"
+    },
+    {
+      "id": "castle_white_qs_out_of_check",
+      "fen": "4k3/8/8/8/8/8/4r3/R3K2R w KQ - 0 1",
+      "move_uci": "e1c1",
+      "expected_legal": false,
+      "reason": "out_of_check"
+    },
+    {
+      "id": "castle_black_ks_out_of_check",
+      "fen": "r3k2r/4R3/8/8/8/8/8/4K3 b kq - 0 1",
+      "move_uci": "e8g8",
+      "expected_legal": false,
+      "reason": "out_of_check"
+    },
+    {
+      "id": "castle_black_qs_out_of_check",
+      "fen": "r3k2r/4R3/8/8/8/8/8/4K3 b kq - 0 1",
+      "move_uci": "e8c8",
+      "expected_legal": false,
+      "reason": "out_of_check"
+    },
+    {
+      "id": "castle_white_ks_through_check",
+      "fen": "4k3/8/8/8/8/8/5r2/R3K2R w KQ - 0 1",
+      "move_uci": "e1g1",
+      "expected_legal": false,
+      "reason": "through_check_f1"
+    },
+    {
+      "id": "castle_white_qs_through_check",
+      "fen": "4k3/8/8/8/8/8/3r4/R3K2R w KQ - 0 1",
+      "move_uci": "e1c1",
+      "expected_legal": false,
+      "reason": "through_check_d1"
+    },
+    {
+      "id": "castle_black_ks_through_check",
+      "fen": "r3k2r/5R2/8/8/8/8/8/4K3 b kq - 0 1",
+      "move_uci": "e8g8",
+      "expected_legal": false,
+      "reason": "through_check_f8"
+    },
+    {
+      "id": "castle_black_qs_through_check",
+      "fen": "r3k2r/3R4/8/8/8/8/8/4K3 b kq - 0 1",
+      "move_uci": "e8c8",
+      "expected_legal": false,
+      "reason": "through_check_d8"
+    },
+    {
+      "id": "castle_white_ks_into_check",
+      "fen": "4k3/8/8/8/8/8/6r1/R3K2R w KQ - 0 1",
+      "move_uci": "e1g1",
+      "expected_legal": false,
+      "reason": "into_check_g1"
+    },
+    {
+      "id": "castle_white_qs_into_check",
+      "fen": "4k3/8/8/8/8/8/2r5/R3K2R w KQ - 0 1",
+      "move_uci": "e1c1",
+      "expected_legal": false,
+      "reason": "into_check_c1"
+    },
+    {
+      "id": "castle_black_ks_into_check",
+      "fen": "r3k2r/6R1/8/8/8/8/8/4K3 b kq - 0 1",
+      "move_uci": "e8g8",
+      "expected_legal": false,
+      "reason": "into_check_g8"
+    },
+    {
+      "id": "castle_black_qs_into_check",
+      "fen": "r3k2r/2R5/8/8/8/8/8/4K3 b kq - 0 1",
+      "move_uci": "e8c8",
+      "expected_legal": false,
+      "reason": "into_check_c8"
+    },
+    {
+      "id": "castle_white_qs_blocked_b1",
+      "fen": "4k3/8/8/8/8/8/8/RN2K2R w KQ - 0 1",
+      "move_uci": "e1c1",
+      "expected_legal": false,
+      "reason": "blocked_b1"
+    },
+    {
+      "id": "castle_white_ks_blocked_f1",
+      "fen": "4k3/8/8/8/8/8/8/R3KB1R w KQ - 0 1",
+      "move_uci": "e1g1",
+      "expected_legal": false,
+      "reason": "blocked_f1"
+    },
+    {
+      "id": "castle_white_ks_no_right",
+      "fen": "4k3/8/8/8/8/8/8/R3K2R w Q - 0 1",
+      "move_uci": "e1g1",
+      "expected_legal": false,
+      "reason": "missing_castling_right"
+    },
+    {
+      "id": "castle_black_qs_no_right",
+      "fen": "r3k2r/8/8/8/8/8/8/4K3 b k - 0 1",
+      "move_uci": "e8c8",
+      "expected_legal": false,
+      "reason": "missing_castling_right"
+    }
+  ],
+  "under_promotion": [
+    {
+      "id": "underpromo_white_knight_quiet",
+      "description": "White under-promotion to knight",
+      "fen": "4k3/2P5/8/8/8/8/8/4K3 w - - 0 1",
+      "move_uci": "c7c8n",
+      "expected_san": "c8=N",
+      "fen_after": "2N1k3/8/8/8/8/8/8/4K3 b - - 0 1",
+      "in_check_after": false,
+      "is_checkmate_after": false
+    },
+    {
+      "id": "underpromo_white_knight_fork_check",
+      "description": "White under-promotion to knight checking Kd6 and forking Qe7",
+      "fen": "8/2P1q3/3k4/8/8/8/8/7K w - - 0 1",
+      "move_uci": "c7c8n",
+      "expected_san": "c8=N+",
+      "fen_after": "2N5/4q3/3k4/8/8/8/8/7K b - - 0 1",
+      "in_check_after": true,
+      "is_checkmate_after": false
+    },
+    {
+      "id": "underpromo_white_bishop_quiet",
+      "description": "White under-promotion to bishop",
+      "fen": "4k3/2P5/8/8/8/8/8/4K3 w - - 0 1",
+      "move_uci": "c7c8b",
+      "expected_san": "c8=B",
+      "fen_after": "2B1k3/8/8/8/8/8/8/4K3 b - - 0 1",
+      "in_check_after": false,
+      "is_checkmate_after": false
+    },
+    {
+      "id": "underpromo_white_rook_quiet",
+      "description": "White under-promotion to rook (with check)",
+      "fen": "4k3/2P5/8/8/8/8/8/4K3 w - - 0 1",
+      "move_uci": "c7c8r",
+      "expected_san": "c8=R+",
+      "fen_after": "2R1k3/8/8/8/8/8/8/4K3 b - - 0 1",
+      "in_check_after": true,
+      "is_checkmate_after": false
+    },
+    {
+      "id": "underpromo_white_rook_backrank_mate",
+      "description": "White capture under-promotion to rook delivering back-rank checkmate",
+      "fen": "r5k1/1P3ppp/8/8/8/8/5PPP/6K1 w - - 0 1",
+      "move_uci": "b7a8r",
+      "expected_san": "bxa8=R#",
+      "fen_after": "R5k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1",
+      "in_check_after": true,
+      "is_checkmate_after": true
+    },
+    {
+      "id": "underpromo_white_rook_saavedra",
+      "description": "Saavedra final position: c8=R threatens Ra8# and avoids c8=Q Rc4+! Qxc4 stalemate",
+      "fen": "8/2P5/8/8/3r4/8/2K5/k7 w - - 0 1",
+      "move_uci": "c7c8r",
+      "expected_san": "c8=R",
+      "fen_after": "2R5/8/8/8/3r4/8/2K5/k7 b - - 0 1",
+      "in_check_after": false,
+      "is_checkmate_after": false
+    },
+    {
+      "id": "underpromo_black_knight_quiet",
+      "description": "Black under-promotion to knight",
+      "fen": "4k3/8/8/8/8/8/3p4/7K b - - 0 1",
+      "move_uci": "d2d1n",
+      "expected_san": "d1=N",
+      "fen_after": "4k3/8/8/8/8/8/8/3n3K w - - 0 2",
+      "in_check_after": false,
+      "is_checkmate_after": false
+    },
+    {
+      "id": "underpromo_black_bishop_quiet",
+      "description": "Black under-promotion to bishop",
+      "fen": "4k3/8/8/8/8/8/3p4/7K b - - 0 1",
+      "move_uci": "d2d1b",
+      "expected_san": "d1=B",
+      "fen_after": "4k3/8/8/8/8/8/8/3b3K w - - 0 2",
+      "in_check_after": false,
+      "is_checkmate_after": false
+    },
+    {
+      "id": "underpromo_black_rook_quiet",
+      "description": "Black under-promotion to rook (with check)",
+      "fen": "4k3/8/8/8/8/8/3p4/7K b - - 0 1",
+      "move_uci": "d2d1r",
+      "expected_san": "d1=R+",
+      "fen_after": "4k3/8/8/8/8/8/8/3r3K w - - 0 2",
+      "in_check_after": true,
+      "is_checkmate_after": false
+    },
+    {
+      "id": "underpromo_black_capture_knight_fork",
+      "description": "Black capture under-promotion to knight forking Ke3 and Qf2",
+      "fen": "4k3/8/8/8/8/4K3/2p2Q2/3R4 b - - 0 1",
+      "move_uci": "c2d1n",
+      "expected_san": "cxd1=N+",
+      "fen_after": "4k3/8/8/8/8/4K3/5Q2/3n4 w - - 0 2",
+      "in_check_after": true,
+      "is_checkmate_after": false
+    }
+  ],
+  "check": [
+    {
+      "id": "direct_check",
+      "fen": "4k3/8/8/8/8/8/8/4R2K b - - 0 1",
+      "expected_in_check": true,
+      "expected_checkmate": false,
+      "expected_checkers_count": 1
+    },
+    {
+      "id": "double_check_only_king_moves",
+      "description": "Double check from Bb5 and Re7; Black must move the king (only king moves are legal).",
+      "fen": "4k3/4R3/8/1B6/8/8/8/7K b - - 0 1",
+      "expected_in_check": true,
+      "expected_checkmate": false,
+      "expected_checkers_count": 2,
+      "all_legal_moves_are_king": true,
+      "expected_legal_moves": 3
+    },
+    {
+      "id": "discovered_check_move",
+      "fen": "4k3/8/8/8/4N3/8/8/4R2K w - - 0 1",
+      "move_uci": "e4f6",
+      "expected_san": "Nf6+",
+      "expected_in_check_after": true,
+      "expected_checkmate_after": false,
+      "fen_after": "4k3/8/5N2/8/8/8/8/4R2K b - - 1 1"
+    }
+  ],
+  "checkmate": [
+    {
+      "id": "fools_mate",
+      "description": "Fool's mate in 2 moves",
+      "start_fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "moves_uci": [
+        "f2f3",
+        "e7e5",
+        "g2g4",
+        "d8h4"
+      ],
+      "moves_san": [
+        "f3",
+        "e5",
+        "g4",
+        "Qh4#"
+      ],
+      "end_fen": "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3",
+      "expected_checkmate": true,
+      "expected_legal_moves": 0
+    },
+    {
+      "id": "scholars_mate",
+      "description": "Scholar's mate in 4 moves",
+      "start_fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "moves_uci": [
+        "e2e4",
+        "e7e5",
+        "d1h5",
+        "b8c6",
+        "f1c4",
+        "g8f6",
+        "h5f7"
+      ],
+      "moves_san": [
+        "e4",
+        "e5",
+        "Qh5",
+        "Nc6",
+        "Bc4",
+        "Nf6",
+        "Qxf7#"
+      ],
+      "end_fen": "r1bqkb1r/pppp1Qpp/2n2n2/4p3/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 0 4",
+      "expected_checkmate": true,
+      "expected_legal_moves": 0
+    },
+    {
+      "id": "back_rank_mate",
+      "description": "Back-rank checkmate position",
+      "fen": "R5k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1",
+      "expected_checkmate": true,
+      "expected_legal_moves": 0
+    },
+    {
+      "id": "smothered_mate",
+      "description": "Smothered mate position (Kh8 boxed by Rg8, g7 and h7 pawns)",
+      "fen": "6rk/5Npp/8/8/8/8/8/6K1 b - - 0 1",
+      "expected_checkmate": true,
+      "expected_legal_moves": 0
+    }
+  ],
+  "repetition": [
+    {
+      "id": "threefold_and_fivefold_knights",
+      "description": "Knight dance repeats starting position: threefold at ply 8, fivefold at ply 16.",
+      "start_fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "moves_uci": [
+        "g1f3",
+        "g8f6",
+        "f3g1",
+        "f6g8",
+        "g1f3",
+        "g8f6",
+        "f3g1",
+        "f6g8",
+        "g1f3",
+        "g8f6",
+        "f3g1",
+        "f6g8",
+        "g1f3",
+        "g8f6",
+        "f3g1",
+        "f6g8"
+      ],
+      "moves_san": [
+        "Nf3",
+        "Nf6",
+        "Ng1",
+        "Ng8",
+        "Nf3",
+        "Nf6",
+        "Ng1",
+        "Ng8",
+        "Nf3",
+        "Nf6",
+        "Ng1",
+        "Ng8",
+        "Nf3",
+        "Nf6",
+        "Ng1",
+        "Ng8"
+      ],
+      "threefold_at_ply": 8,
+      "fivefold_at_ply": 16
+    },
+    {
+      "id": "non_repetition_lost_castling_rights",
+      "description": "Same piece placement as startpos after Rh1-g1-h1 and Rh8-g8-h8, but castling rights changed (KQkq -> Qq) so repetition count is 1.",
+      "start_fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "moves_uci": [
+        "g1f3",
+        "g8f6",
+        "h1g1",
+        "h8g8",
+        "g1h1",
+        "g8h8",
+        "f3g1",
+        "f6g8"
+      ],
+      "moves_san": [
+        "Nf3",
+        "Nf6",
+        "Rg1",
+        "Rg8",
+        "Rh1",
+        "Rh8",
+        "Ng1",
+        "Ng8"
+      ],
+      "expected_repetition_count_at_end": 1,
+      "end_castling": "Qq"
+    },
+    {
+      "id": "non_repetition_legal_ep_lost",
+      "description": "Starting position has a legal en passant capture (exd6); returning after knight dance lacks EP right so repetition count is 1.",
+      "start_fen": "rnbqkbnr/ppp1pppp/8/3pP3/8/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 2",
+      "moves_uci": [
+        "g1f3",
+        "g8f6",
+        "f3g1",
+        "f6g8"
+      ],
+      "moves_san": [
+        "Nf3",
+        "Nf6",
+        "Ng1",
+        "Ng8"
+      ],
+      "expected_repetition_count_at_end": 1
+    }
+  ],
+  "fifty_and_seventy_five_move": [
+    {
+      "id": "fifty_move_claimable_at_100",
+      "description": "Quiet move from halfmove 99 reaches 100 (claimable 50-move draw, not automatic).",
+      "fen": "6k1/8/8/8/8/8/4R3/4K3 w - - 99 70",
+      "move_uci": "e2e3",
+      "move_san": "Re3",
+      "expected_halfmove_after": 100,
+      "expected_50_move_claimable": true,
+      "expected_75_move_automatic": false
+    },
+    {
+      "id": "fifty_move_reset_by_pawn_push",
+      "description": "Pawn move from halfmove 99 resets halfmove clock to 0.",
+      "fen": "6k1/8/8/8/8/8/4R2P/4K3 w - - 99 70",
+      "move_uci": "h2h3",
+      "move_san": "h3",
+      "expected_halfmove_after": 0,
+      "expected_50_move_claimable": false
+    },
+    {
+      "id": "seventy_five_move_automatic_at_150",
+      "description": "Quiet move from halfmove 149 reaches 150 (automatic 75-move draw).",
+      "fen": "6k1/8/8/8/8/8/4R3/4K3 w - - 149 95",
+      "move_uci": "e2e3",
+      "move_san": "Re3",
+      "expected_halfmove_after": 150,
+      "expected_50_move_claimable": true,
+      "expected_75_move_automatic": true
+    },
+    {
+      "id": "checkmate_overrides_75_move_rule",
+      "description": "FIDE Art 9.6.2: checkmate delivered at halfmove 150 takes precedence over 75-move automatic draw.",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 149 95",
+      "move_uci": "a1a8",
+      "move_san": "Ra8#",
+      "expected_halfmove_after": 150,
+      "expected_checkmate_after": true,
+      "expected_result": "1-0"
+    }
+  ],
+  "insufficient_material": [
+    {
+      "id": "k_vs_k",
+      "description": "King vs King",
+      "fen": "4k3/8/8/8/8/8/8/4K3 w - - 0 1",
+      "expected_insufficient_material": true
+    },
+    {
+      "id": "kb_vs_k",
+      "description": "King + Bishop vs King",
+      "fen": "4k3/8/8/8/8/8/2B5/4K3 w - - 0 1",
+      "expected_insufficient_material": true
+    },
+    {
+      "id": "kn_vs_k",
+      "description": "King + Knight vs King",
+      "fen": "4k3/8/8/8/8/8/2N5/4K3 w - - 0 1",
+      "expected_insufficient_material": true
+    },
+    {
+      "id": "kb_vs_kb_same_color",
+      "description": "K+B vs K+B on same-color squares (d7=light, c2=light)",
+      "fen": "4k3/3b4/8/8/8/8/2B5/4K3 w - - 0 1",
+      "expected_insufficient_material": true
+    },
+    {
+      "id": "kb_vs_kb_opposite_color",
+      "description": "K+B vs K+B on opposite-color squares (c7=dark, c2=light); checkmate is theoretically possible",
+      "fen": "4k3/2b5/8/8/8/8/2B5/4K3 w - - 0 1",
+      "expected_insufficient_material": false
+    },
+    {
+      "id": "kn_vs_kn_fide_sufficient",
+      "description": "Under FIDE Art. 6.9 / shakmaty, K+N vs K+N is NOT dead draw (helpmate in a corner exists)",
+      "fen": "4k3/2n5/8/8/8/8/2N5/4K3 w - - 0 1",
+      "expected_insufficient_material": false
+    },
+    {
+      "id": "kp_vs_k",
+      "description": "King + Pawn vs King is sufficient",
+      "fen": "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
+      "expected_insufficient_material": false
+    },
+    {
+      "id": "kr_vs_k",
+      "description": "King + Rook vs King is sufficient",
+      "fen": "6k1/8/8/8/8/8/4R3/4K3 w - - 0 1",
+      "expected_insufficient_material": false
+    },
+    {
+      "id": "kq_vs_k",
+      "description": "King + Queen vs King is sufficient",
+      "fen": "6k1/8/8/8/8/8/4Q3/4K3 w - - 0 1",
+      "expected_insufficient_material": false
+    }
+  ],
+  "illegal_fens": [
+    {
+      "id": "empty_fen",
+      "fen": "",
+      "expected_valid": false,
+      "error_code": "empty_fen",
+      "reason": "empty_fen: FEN string is empty",
+      "severity": "universal"
+    },
+    {
+      "id": "too_few_fields",
+      "fen": "8/8/8/8/8/8/8/8 w - -",
+      "expected_valid": false,
+      "error_code": "bad_field_count",
+      "reason": "bad_field_count: expected 6 fields, got 4",
+      "severity": "universal"
+    },
+    {
+      "id": "too_many_fields",
+      "fen": "4k3/8/8/8/8/8/8/4K3 w - - 0 1 extra",
+      "expected_valid": false,
+      "error_code": "bad_field_count",
+      "reason": "bad_field_count: expected 6 fields, got 7",
+      "severity": "universal"
+    },
+    {
+      "id": "seven_ranks",
+      "fen": "4k3/8/8/8/8/8/4K3 w - - 0 1",
+      "expected_valid": false,
+      "error_code": "bad_rank_count",
+      "reason": "bad_rank_count: expected 8 ranks, got 7",
+      "severity": "universal"
+    },
+    {
+      "id": "nine_ranks",
+      "fen": "4k3/8/8/8/8/8/8/8/4K3 w - - 0 1",
+      "expected_valid": false,
+      "error_code": "bad_rank_count",
+      "reason": "bad_rank_count: expected 8 ranks, got 9",
+      "severity": "universal"
+    },
+    {
+      "id": "rank_too_short",
+      "fen": "4k2/8/8/8/8/8/8/4K3 w - - 0 1",
+      "expected_valid": false,
+      "error_code": "rank_width",
+      "reason": "rank_width: rank 8 has 7 squares, expected 8",
+      "severity": "universal"
+    },
+    {
+      "id": "rank_too_long",
+      "fen": "4k4/8/8/8/8/8/8/4K3 w - - 0 1",
+      "expected_valid": false,
+      "error_code": "rank_width",
+      "reason": "rank_width: rank 8 has 9 squares, expected 8",
+      "severity": "universal"
+    },
+    {
+      "id": "invalid_piece_char",
+      "fen": "4k3/8/8/3X4/8/8/8/4K3 w - - 0 1",
+      "expected_valid": false,
+      "error_code": "bad_piece",
+      "reason": "bad_piece: invalid character 'X' in placement",
+      "severity": "universal"
+    },
+    {
+      "id": "invalid_turn",
+      "fen": "4k3/8/8/8/8/8/8/4K3 x - - 0 1",
+      "expected_valid": false,
+      "error_code": "bad_turn",
+      "reason": "bad_turn: invalid side to move 'x'",
+      "severity": "universal"
+    },
+    {
+      "id": "missing_white_king",
+      "fen": "4k3/8/8/8/8/8/8/8 w - - 0 1",
+      "expected_valid": false,
+      "error_code": "king_count",
+      "reason": "king_count: expected 1 white king, got 0",
+      "severity": "universal"
+    },
+    {
+      "id": "missing_black_king",
+      "fen": "8/8/8/8/8/8/8/4K3 w - - 0 1",
+      "expected_valid": false,
+      "error_code": "king_count",
+      "reason": "king_count: expected 1 black king, got 0",
+      "severity": "universal"
+    },
+    {
+      "id": "two_white_kings",
+      "fen": "4k3/8/8/8/8/8/3K4/4K3 w - - 0 1",
+      "expected_valid": false,
+      "error_code": "king_count",
+      "reason": "king_count: expected 1 white king, got 2",
+      "severity": "universal"
+    },
+    {
+      "id": "two_black_kings",
+      "fen": "3kk3/8/8/8/8/8/8/4K3 w - - 0 1",
+      "expected_valid": false,
+      "error_code": "king_count",
+      "reason": "king_count: expected 1 black king, got 2",
+      "severity": "universal"
+    },
+    {
+      "id": "adjacent_kings",
+      "fen": "8/8/8/3kK3/8/8/8/8 w - - 0 1",
+      "expected_valid": false,
+      "error_code": "kings_adjacent",
+      "reason": "kings_adjacent: kings cannot be adjacent",
+      "severity": "universal"
+    },
+    {
+      "id": "white_pawn_rank_8",
+      "fen": "P3k3/8/8/8/8/8/8/4K3 w - - 0 1",
+      "expected_valid": false,
+      "error_code": "pawn_on_back_rank",
+      "reason": "pawn_on_back_rank: pawn 'P' on a8",
+      "severity": "universal"
+    },
+    {
+      "id": "white_pawn_rank_1",
+      "fen": "4k3/8/8/8/8/8/8/P3K3 w - - 0 1",
+      "expected_valid": false,
+      "error_code": "pawn_on_back_rank",
+      "reason": "pawn_on_back_rank: pawn 'P' on a1",
+      "severity": "universal"
+    },
+    {
+      "id": "black_pawn_rank_8",
+      "fen": "p3k3/8/8/8/8/8/8/4K3 w - - 0 1",
+      "expected_valid": false,
+      "error_code": "pawn_on_back_rank",
+      "reason": "pawn_on_back_rank: pawn 'p' on a8",
+      "severity": "universal"
+    },
+    {
+      "id": "black_pawn_rank_1",
+      "fen": "4k3/8/8/8/8/8/8/p3K3 w - - 0 1",
+      "expected_valid": false,
+      "error_code": "pawn_on_back_rank",
+      "reason": "pawn_on_back_rank: pawn 'p' on a1",
+      "severity": "universal"
+    },
+    {
+      "id": "opponent_in_check_wtm",
+      "fen": "4k3/8/8/8/8/8/8/4RK2 w - - 0 1",
+      "expected_valid": false,
+      "error_code": "opponent_in_check",
+      "reason": "opponent_in_check: side not to move (b) is in check",
+      "severity": "universal"
+    },
+    {
+      "id": "opponent_in_check_btm",
+      "fen": "4k3/8/8/8/8/8/4r3/4K3 b - - 0 1",
+      "expected_valid": false,
+      "error_code": "opponent_in_check",
+      "reason": "opponent_in_check: side not to move (w) is in check",
+      "severity": "universal"
+    },
+    {
+      "id": "castle_K_without_rook",
+      "fen": "4k3/8/8/8/8/8/8/4K3 w K - 0 1",
+      "expected_valid": false,
+      "error_code": "invalid_castling_rights",
+      "reason": "invalid_castling_rights: K right without white K on e1 and R on h1",
+      "severity": "universal"
+    },
+    {
+      "id": "castle_Q_without_king_e1",
+      "fen": "4k3/8/8/8/8/8/8/R2K4 w Q - 0 1",
+      "expected_valid": false,
+      "error_code": "invalid_castling_rights",
+      "reason": "invalid_castling_rights: Q right without white K on e1 and R on a1",
+      "severity": "universal"
+    },
+    {
+      "id": "castle_k_without_rook",
+      "fen": "4k3/8/8/8/8/8/8/4K3 b k - 0 1",
+      "expected_valid": false,
+      "error_code": "invalid_castling_rights",
+      "reason": "invalid_castling_rights: k right without black k on e8 and r on h8",
+      "severity": "universal"
+    },
+    {
+      "id": "castle_q_without_king_e8",
+      "fen": "r2k4/8/8/8/8/8/8/4K3 b q - 0 1",
+      "expected_valid": false,
+      "error_code": "invalid_castling_rights",
+      "reason": "invalid_castling_rights: q right without black k on e8 and r on a8",
+      "severity": "universal"
+    },
+    {
+      "id": "ep_wrong_rank_wtm",
+      "fen": "4k3/8/8/3pP3/8/8/8/4K3 w - d3 0 1",
+      "expected_valid": false,
+      "error_code": "invalid_ep_rank",
+      "reason": "invalid_ep_rank: white to move EP must be rank 6, got d3",
+      "severity": "universal"
+    },
+    {
+      "id": "ep_wrong_rank_btm",
+      "fen": "4k3/8/8/8/3Pp3/8/8/4K3 b - d6 0 1",
+      "expected_valid": false,
+      "error_code": "invalid_ep_rank",
+      "reason": "invalid_ep_rank: black to move EP must be rank 3, got d6",
+      "severity": "universal"
+    },
+    {
+      "id": "ep_missing_pushed_pawn",
+      "fen": "4k3/8/8/8/8/8/8/4K3 w - d6 0 1",
+      "expected_valid": false,
+      "error_code": "invalid_ep_pawn",
+      "reason": "invalid_ep_pawn: missing black pawn on d5",
+      "severity": "universal"
+    },
+    {
+      "id": "ep_occupied_target",
+      "fen": "4k3/8/3n4/3pP3/8/8/8/4K3 w - d6 0 1",
+      "expected_valid": false,
+      "error_code": "invalid_ep_occupied",
+      "reason": "invalid_ep_occupied: EP path squares must be empty for d6",
+      "severity": "universal"
+    },
+    {
+      "id": "ep_nonzero_halfmove",
+      "fen": "4k3/8/8/3pP3/8/8/8/4K3 w - d6 2 1",
+      "expected_valid": false,
+      "error_code": "invalid_ep_halfmove",
+      "reason": "invalid_ep_halfmove: halfmove clock must be 0 when EP is set, got 2",
+      "severity": "strict_fen"
+    },
+    {
+      "id": "negative_halfmove",
+      "fen": "4k3/8/8/8/8/8/8/4K3 w - - -1 1",
+      "expected_valid": false,
+      "error_code": "bad_halfmove",
+      "reason": "bad_halfmove: invalid halfmove clock '-1'",
+      "severity": "universal"
+    },
+    {
+      "id": "zero_fullmove",
+      "fen": "4k3/8/8/8/8/8/8/4K3 w - - 0 0",
+      "expected_valid": false,
+      "error_code": "bad_fullmove",
+      "reason": "bad_fullmove: invalid fullmove number '0'",
+      "severity": "universal"
+    }
+  ]
+}

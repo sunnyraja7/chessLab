@@ -1,0 +1,17 @@
+[Event "Deep Nesting DoS Test (150 levels)"]
+[Site "CHESSLAB Fixture"]
+[Date "2026.12.20"]
+[White "StressWhite"]
+[Black "StressBlack"]
+[Result "*"]
+
+1. e4 Na6 (1... Nc6 2. Na3 (2. Nc3 Na5 (2... Nb4 3. Na4 (3. Nb1 Nxa2 (3... Na6 4. Na3 (4. Nc3 Nb4 (4... Nb8 5. Na4 (5. Nb1 Na6 (5... Nc6 6. Na3 (6. Nc3 Na5 (6... Nb4 7. Na4 (7. Nb1 Nxa2 (7... Na6 8. Na3 (8. Nc3 Nb4 (8... Nb8 9. Na4 (9. Nb1 Na6 (9... Nc6 10. Na3 (10. Nc3 Na5 (10... Nb4 11. Na4 (11. Nb1 Nxa2 (11... Na6 12. Na3 (12. Nc3 Nb4 (12... Nb8 13. Na4 (13. Nb1 Na6 (13... Nc6 14. Na3 (14. Nc3 Na5 (14... Nb4 15. Na4 (15. Nb1 Nxa2 (15... Na6 16. Na3 (16. Nc3 Nb4 (16... Nb8 17. Na4 (17. Nb1 Na6 (17... Nc6 18. Na3 (18. Nc3 Na5 (18... Nb4 19. Na4 (19. Nb1 Nxa2 (19... Na6 20. Na3 (20. Nc3 Nb4 (20... Nb8 21. Na4 (21. Nb1 Na6 (21... Nc6 22. Na3 (22. Nc3 Na5 (22... Nb4 23. Na4 (23. Nb1 Nxa2 (23... Na6 24. Na3 (24. Nc3 Nb4 (24... Nb8 25. Na4 (25. Nb1 Na6 (25... Nc6 26. Na3 (26. Nc3 Na5 (26... Nb4 27. Na4 (27. Nb1 Nxa2 (27... Na6 28. Na3 (28. Nc3 Nb4 (28... Nb8 29. Na4 (29. Nb1 Na6 (29... Nc6 30. Na3 (30. Nc3 Na5 (30... Nb4 31. Na4 (31. Nb1 Nxa2 (31... Na6 32. Na3 (32. Nc3 Nb4 (32... Nb8 33. Na4 (33. Nb1 Na6 (33... Nc6 34. Na3 (34. Nc3 Na5 (34... Nb4 35. Na4 (35. Nb1 Nxa2 (35... Na6 36. Na3 (36. Nc3 Nb4 (36... Nb8 37. Na4 (37. Nb1 Na6 (37... Nc6 38. Na3 (38. Nc3 Na5 (38... Nb4 39. Na4 (39. Nb1 Nxa2 (39... Na6 40. Na3 (40. Nc3 Nb4 (40... Nb8 41. Na4 (41. Nb1 Na6 (41... Nc6 42. Na3 (42. Nc3 Na5 (42... Nb4 43. Na4 (43. Nb1 Nxa2 (43... Na6 44. Na3 (44. Nc3 Nb4 (44... Nb8 45. Na4 (45. Nb1 Na6 (45... Nc6 46. Na3 (46. Nc3 Na5 (46... Nb4 47. Na4 (47. Nb1 Nxa2 (47... Na6 48. Na3 (48. Nc3 Nb4 (48... Nb8 49. Na4 (49. Nb1 Na6 (49... Nc6 50. Na3 (50. Nc3 Na5 (50... Nb4 51. Na4 (51. Nb1 Nxa2 (51... Na6 52. Na3 (52. Nc3 Nb4 (52... Nb8 53. Na4 (53. Nb1 Na6 (53... Nc6 54. Na3 (54. Nc3 Na5 (54... Nb4 55. Na4 (55. Nb1 Nxa2 (55... Na6 56. Na3 (56. Nc3 Nb4 (56... Nb8 57. Na4 (57. Nb1 Na6 (57... Nc6 58. Na3 (58. Nc3 Na5 (58... Nb4 59. Na4 (59. Nb1 Nxa2 (59... Na6 60. Na3 (60. Nc3 Nb4 (60... Nb8 61. Na4 (61. Nb1 Na6 (61... Nc6 62. Na3 (62. Nc3 Na5 (62... Nb4 63. Na4 (63. Nb1 Nxa2 (63... Na6 64. Na3 (64. Nc3 Nb4 (64... Nb8 65. Na4 (65. Nb1 Na6 (65... Nc6 66. Na3 (66. Nc3 Na5 (66... Nb4 67. Na4 (67. Nb1 Nxa2 (67... Na6 68. Na3 (68. Nc3 Nb4 (68... Nb8 69. Na4 (69. Nb1 Na6 (69... Nc6 70. Na3 (70. Nc3 Na5 (70... Nb4 71. Na4 (71. Nb1 Nxa2 (71... Na6 72. Na3 (72. Nc3 Nb4 (72... Nb8 73. Na4 (73. Nb1 Na6 (73... Nc6 74. Na3 (74. Nc3 Na5 (74... Nb4 75. Na4 (75. Nb1 Nxa2 (75... Na6 76. Na3 (76. Nc3 )))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) *
+
+[Event "Post-DoS Recovery Game"]
+[Site "CHESSLAB Fixture"]
+[Date "2026.12.20"]
+[White "RecoveryWhite"]
+[Black "RecoveryBlack"]
+[Result "1-0"]
+
+1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0

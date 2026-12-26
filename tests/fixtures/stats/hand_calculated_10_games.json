@@ -1,0 +1,4053 @@
+{
+  "fixture_name": "CHESSLAB 10-Game Hand-Calculated Statistics Fixture",
+  "spec_references": [
+    "docs/SPEC.md Part 3.8 (F7 Time trouble)",
+    "docs/SPEC.md Part 5.2-5.5 (Expected score, loss, classification, accuracy)",
+    "docs/SPEC.md Part 7 (Game phases)",
+    "docs/SPEC.md Part 11 / docs/METRICS.md (Statistics definitions)",
+    "docs/SPEC.md Part 17.2 (Statistics required test cases)"
+  ],
+  "classifier_version": 1,
+  "reference_date": "2026-12-26",
+  "conventions": {
+    "expected_score_formula": "E(cp) = 1 / (1 + exp(-0.00368208 * clamp(cp, -1000, 1000)))",
+    "move_accuracy_formula": "clamp(103.1668 * exp(-0.04354 * (100 * loss)) - 3.1669, 0, 100)",
+    "game_accuracy_formula": "(arithmetic_mean + harmonic_mean_with_floor_1) / 2 over owner non-book non-forced moves",
+    "average_accuracy": "unweighted mean of per-game owner accuracies across complete in-scope runs",
+    "acpl": "sum(cpl) / count(owner non-book non-forced moves) across complete in-scope runs (move-weighted)",
+    "rates_per_100": "count / count(owner non-book non-forced moves) * 100",
+    "division_by_zero_json": null,
+    "division_by_zero_display": "\u2014",
+    "time_trouble_predicate": "clock_after_ms <= max(floor(0.10 * base_seconds * 1000), 20000)",
+    "time_spent_formula": "prev_own_clock_ms - clock_after_ms + increment_ms (first move uses base_seconds * 1000); negative -> null",
+    "very_fast_blunder_ms": 2000,
+    "long_think_ratio": 0.15,
+    "last_n_games_sort": "in-scope games ordered by (played_date DESC NULLS LAST, utc_time DESC NULLS LAST, id DESC)",
+    "last_n_days_range": "inclusive local played_date window ending on reference_date; undated games excluded and counted",
+    "float_tolerance_hint": 1e-06
+  },
+  "formula_sanity_checks": {
+    "loss_0_move_accuracy": 99.9999,
+    "loss_0_10_move_accuracy": 63.582619307109724
+  },
+  "games": [
+    {
+      "id": 1,
+      "label": "G1_rapid_win_primary_full_classes",
+      "variant": "standard",
+      "platform": "chesscom",
+      "user_color": "white",
+      "result": "1-0",
+      "played_date": "2026-12-22",
+      "utc_time": "10:00:00",
+      "time_control": "600+0",
+      "base_seconds": 600,
+      "increment_seconds": 0,
+      "version_group_id": "vg-1",
+      "is_primary": 1,
+      "deleted_at": null,
+      "analysis_status": "complete",
+      "moves": [
+        {
+          "ply": 1,
+          "side": "white",
+          "phase": "opening",
+          "best_cp_mover": 25,
+          "played_cp_mover": 25,
+          "e_best_mover": 0.5229967635676993,
+          "e_played_mover": 0.5229967635676993,
+          "loss": 0.0,
+          "cpl": 0,
+          "move_accuracy": 99.9999,
+          "classification": "book",
+          "is_book": true,
+          "is_forced": false,
+          "is_scored": false,
+          "clock_after_ms": 595000,
+          "clock_before_ms": 600000,
+          "time_spent_ms": 5000,
+          "note": "Book opening"
+        },
+        {
+          "ply": 2,
+          "side": "black",
+          "phase": "opening",
+          "best_cp_mover": 0,
+          "played_cp_mover": -50,
+          "e_best_mover": 0.5,
+          "e_played_mover": 0.454103562397001,
+          "loss": 0.045896437602998996,
+          "cpl": 50,
+          "move_accuracy": 81.31303128242504,
+          "classification": "good",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 590000,
+          "clock_before_ms": 600000,
+          "time_spent_ms": 10000,
+          "note": "Opponent move (must be excluded)"
+        },
+        {
+          "ply": 3,
+          "side": "white",
+          "phase": "opening",
+          "best_cp_mover": 30,
+          "played_cp_mover": 30,
+          "e_best_mover": 0.5275875538925041,
+          "e_played_mover": 0.5275875538925041,
+          "loss": 0.0,
+          "cpl": 0,
+          "move_accuracy": 99.9999,
+          "classification": "best",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 585000,
+          "clock_before_ms": 595000,
+          "time_spent_ms": 10000,
+          "note": "Best"
+        },
+        {
+          "ply": 4,
+          "side": "black",
+          "phase": "opening",
+          "best_cp_mover": -30,
+          "played_cp_mover": -300,
+          "e_best_mover": 0.4724124461074959,
+          "e_played_mover": 0.24887449906165157,
+          "loss": 0.22353794704584432,
+          "cpl": 270,
+          "move_accuracy": 35.81365275379813,
+          "classification": "blunder",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 575000,
+          "clock_before_ms": 590000,
+          "time_spent_ms": 15000,
+          "note": "Opponent blunder (must be excluded)"
+        },
+        {
+          "ply": 5,
+          "side": "white",
+          "phase": "middlegame",
+          "best_cp_mover": 100,
+          "played_cp_mover": 85,
+          "e_best_mover": 0.5910258971916128,
+          "e_played_mover": 0.5776116974476763,
+          "loss": 0.013414199743936539,
+          "cpl": 15,
+          "move_accuracy": 94.14698385037114,
+          "classification": "excellent",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 475000,
+          "clock_before_ms": 585000,
+          "time_spent_ms": 110000,
+          "note": "Excellent; long think 110000ms >= 90000ms (15% of 600s)"
+        },
+        {
+          "ply": 7,
+          "side": "white",
+          "phase": "middlegame",
+          "best_cp_mover": 80,
+          "played_cp_mover": 40,
+          "e_best_mover": 0.5731136939018822,
+          "e_played_mover": 0.53675438329054,
+          "loss": 0.03635931061134212,
+          "cpl": 40,
+          "move_accuracy": 84.8948838612371,
+          "classification": "good",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 420000,
+          "clock_before_ms": 475000,
+          "time_spent_ms": 55000,
+          "note": "Good"
+        },
+        {
+          "ply": 9,
+          "side": "white",
+          "phase": "middlegame",
+          "best_cp_mover": 50,
+          "played_cp_mover": -30,
+          "e_best_mover": 0.545896437602999,
+          "e_played_mover": 0.4724124461074959,
+          "loss": 0.07348399149550311,
+          "cpl": 80,
+          "move_accuracy": 71.75137081507316,
+          "classification": "inaccuracy",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 320000,
+          "clock_before_ms": 420000,
+          "time_spent_ms": 100000,
+          "note": "Inaccuracy (loss ~0.073)"
+        },
+        {
+          "ply": 11,
+          "side": "white",
+          "phase": "middlegame",
+          "best_cp_mover": 0,
+          "played_cp_mover": -180,
+          "e_best_mover": 0.5,
+          "e_played_mover": 0.3401166567266681,
+          "loss": 0.15988334327333192,
+          "cpl": 180,
+          "move_accuracy": 48.26275847836243,
+          "classification": "mistake",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 190000,
+          "clock_before_ms": 320000,
+          "time_spent_ms": 130000,
+          "note": "Mistake (loss ~0.160)"
+        },
+        {
+          "ply": 13,
+          "side": "white",
+          "phase": "middlegame",
+          "best_cp_mover": 450,
+          "played_cp_mover": 50,
+          "e_best_mover": 0.839826268607404,
+          "e_played_mover": 0.545896437602999,
+          "loss": 0.29392983100440495,
+          "cpl": 400,
+          "move_accuracy": 25.52390280552668,
+          "classification": "missed_win",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 70000,
+          "clock_before_ms": 190000,
+          "time_spent_ms": 120000,
+          "note": "Missed win (E_best>=0.80, E_played<=0.65, loss>=0.15)"
+        },
+        {
+          "ply": 15,
+          "side": "white",
+          "phase": "endgame",
+          "best_cp_mover": 120,
+          "played_cp_mover": 120,
+          "e_best_mover": 0.6086996650452808,
+          "e_played_mover": 0.6086996650452808,
+          "loss": 0.0,
+          "cpl": 0,
+          "move_accuracy": 99.9999,
+          "classification": "forced",
+          "is_book": false,
+          "is_forced": true,
+          "is_scored": false,
+          "clock_after_ms": 50000,
+          "clock_before_ms": 70000,
+          "time_spent_ms": 20000,
+          "note": "Forced move (excluded from acc/ACPL/counts; enters TT <=60000ms)"
+        },
+        {
+          "ply": 17,
+          "side": "white",
+          "phase": "endgame",
+          "best_cp_mover": 50,
+          "played_cp_mover": -320,
+          "e_best_mover": 0.545896437602999,
+          "e_played_mover": 0.23536418926249295,
+          "loss": 0.3105322483405061,
+          "cpl": 370,
+          "move_accuracy": 23.5231193014628,
+          "classification": "blunder",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 48500,
+          "clock_before_ms": 50000,
+          "time_spent_ms": 1500,
+          "note": "Blunder inside time trouble AND very fast blunder (1500ms <= 2000ms)"
+        },
+        {
+          "ply": 19,
+          "side": "white",
+          "phase": "endgame",
+          "best_cp_mover": 950,
+          "played_cp_mover": 950,
+          "e_best_mover": 0.9706301254323372,
+          "e_played_mover": 0.9706301254323372,
+          "loss": 0.0,
+          "cpl": 0,
+          "move_accuracy": 99.9999,
+          "classification": "best",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 35000,
+          "clock_before_ms": 48500,
+          "time_spent_ms": 13500,
+          "note": "Best inside time trouble"
+        }
+      ],
+      "notes": "Primary version in vg-1; covers book, forced, best, excellent, good, inaccuracy, mistake, missed_win, very fast blunder, long think, TT threshold 60000ms."
+    },
+    {
+      "id": 2,
+      "label": "G2_blitz_loss_floor_and_anomaly",
+      "variant": "standard",
+      "platform": "chesscom",
+      "user_color": "white",
+      "result": "0-1",
+      "played_date": "2026-12-18",
+      "utc_time": "14:30:00",
+      "time_control": "180+2",
+      "base_seconds": 180,
+      "increment_seconds": 2,
+      "version_group_id": null,
+      "is_primary": 1,
+      "deleted_at": null,
+      "analysis_status": "complete",
+      "moves": [
+        {
+          "ply": 1,
+          "side": "white",
+          "phase": "opening",
+          "best_cp_mover": 20,
+          "played_cp_mover": 20,
+          "e_best_mover": 0.5184020844121936,
+          "e_played_mover": 0.5184020844121936,
+          "loss": 0.0,
+          "cpl": 0,
+          "move_accuracy": 99.9999,
+          "classification": "book",
+          "is_book": true,
+          "is_forced": false,
+          "is_scored": false,
+          "clock_after_ms": 178000,
+          "clock_before_ms": 180000,
+          "time_spent_ms": 4000,
+          "note": ""
+        },
+        {
+          "ply": 2,
+          "side": "black",
+          "phase": "opening",
+          "best_cp_mover": -20,
+          "played_cp_mover": -25,
+          "e_best_mover": 0.4815979155878063,
+          "e_played_mover": 0.47700323643230064,
+          "loss": 0.004594679155505654,
+          "cpl": 5,
+          "move_accuracy": 97.95653130464717,
+          "classification": "excellent",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 179000,
+          "clock_before_ms": 180000,
+          "time_spent_ms": 3000,
+          "note": "Opponent move"
+        },
+        {
+          "ply": 3,
+          "side": "white",
+          "phase": "middlegame",
+          "best_cp_mover": 80,
+          "played_cp_mover": 78,
+          "e_best_mover": 0.5731136939018822,
+          "e_played_mover": 0.5713110574149894,
+          "loss": 0.001802636486892717,
+          "cpl": 2,
+          "move_accuracy": 99.19334620755083,
+          "classification": "brilliant",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 160000,
+          "clock_before_ms": 178000,
+          "time_spent_ms": 20000,
+          "note": "Brilliant sacrifice"
+        },
+        {
+          "ply": 5,
+          "side": "white",
+          "phase": "middlegame",
+          "best_cp_mover": 150,
+          "played_cp_mover": 150,
+          "e_best_mover": 0.6346718261450347,
+          "e_played_mover": 0.6346718261450347,
+          "loss": 0.0,
+          "cpl": 0,
+          "move_accuracy": 99.9999,
+          "classification": "great",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 130000,
+          "clock_before_ms": 160000,
+          "time_spent_ms": 32000,
+          "note": "Great move"
+        },
+        {
+          "ply": 7,
+          "side": "white",
+          "phase": "middlegame",
+          "best_cp_mover": 100,
+          "played_cp_mover": 65,
+          "e_best_mover": 0.5910258971916128,
+          "e_played_mover": 0.5595498132599205,
+          "loss": 0.03147608393169232,
+          "cpl": 35,
+          "move_accuracy": 86.78726172546266,
+          "classification": "good",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 90000,
+          "clock_before_ms": 130000,
+          "time_spent_ms": 42000,
+          "note": "Good"
+        },
+        {
+          "ply": 9,
+          "side": "white",
+          "phase": "endgame",
+          "best_cp_mover": 1000,
+          "played_cp_mover": -1000,
+          "e_best_mover": 0.9754474363414323,
+          "e_played_mover": 0.02455256365856777,
+          "loss": 0.9508948726828645,
+          "cpl": 2000,
+          "move_accuracy": 0.0,
+          "classification": "missed_win",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 19000,
+          "clock_before_ms": 90000,
+          "time_spent_ms": 73000,
+          "note": "Massive swing inside TT (19000<=20000); missed_win precedes blunder per Part 5.4; move_acc clamped to 0.0 -> harmonic floor 1.0!"
+        },
+        {
+          "ply": 11,
+          "side": "white",
+          "phase": "endgame",
+          "best_cp_mover": 0,
+          "played_cp_mover": -200,
+          "e_best_mover": 0.5,
+          "e_played_mover": 0.3237883625149461,
+          "loss": 0.17621163748505392,
+          "cpl": 200,
+          "move_accuracy": 44.73339323684293,
+          "classification": "mistake",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 25000,
+          "clock_before_ms": 19000,
+          "time_spent_ms": null,
+          "note": "Negative clock delta anomaly (19000-25000+2000 = -4000 -> time_spent_ms=null)"
+        },
+        {
+          "ply": 13,
+          "side": "white",
+          "phase": "endgame",
+          "best_cp_mover": -200,
+          "played_cp_mover": -200,
+          "e_best_mover": 0.3237883625149461,
+          "e_played_mover": 0.3237883625149461,
+          "loss": 0.0,
+          "cpl": 0,
+          "move_accuracy": 99.9999,
+          "classification": "best",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 15000,
+          "clock_before_ms": 25000,
+          "time_spent_ms": 12000,
+          "note": "Best inside TT (spent=25000-15000+2000=12000ms)"
+        }
+      ],
+      "notes": "Tests 20s minimum TT floor (180+2), brilliant, great, move_acc clamp-to-0/harmonic-floor-1, and negative spent clock -> null."
+    },
+    {
+      "id": 3,
+      "label": "G3_blitz_draw_as_black",
+      "variant": "standard",
+      "platform": "lichess",
+      "user_color": "black",
+      "result": "1/2-1/2",
+      "played_date": "2026-12-10",
+      "utc_time": "09:15:00",
+      "time_control": "300+3",
+      "base_seconds": 300,
+      "increment_seconds": 3,
+      "version_group_id": null,
+      "is_primary": 1,
+      "deleted_at": null,
+      "analysis_status": "complete",
+      "moves": [
+        {
+          "ply": 1,
+          "side": "white",
+          "phase": "opening",
+          "best_cp_mover": 20,
+          "played_cp_mover": -400,
+          "e_best_mover": 0.5184020844121936,
+          "e_played_mover": 0.18651254549806992,
+          "loss": 0.33188953891412365,
+          "cpl": 420,
+          "move_accuracy": 21.15312398762439,
+          "classification": "blunder",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 295000,
+          "clock_before_ms": 300000,
+          "time_spent_ms": 8000,
+          "note": "White opponent blunder (excluded)"
+        },
+        {
+          "ply": 2,
+          "side": "black",
+          "phase": "opening",
+          "best_cp_mover": 25,
+          "played_cp_mover": 25,
+          "e_best_mover": 0.5229967635676993,
+          "e_played_mover": 0.5229967635676993,
+          "loss": 0.0,
+          "cpl": 0,
+          "move_accuracy": 99.9999,
+          "classification": "book",
+          "is_book": true,
+          "is_forced": false,
+          "is_scored": false,
+          "clock_after_ms": 298000,
+          "clock_before_ms": 300000,
+          "time_spent_ms": 5000,
+          "note": ""
+        },
+        {
+          "ply": 4,
+          "side": "black",
+          "phase": "opening",
+          "best_cp_mover": 30,
+          "played_cp_mover": 15,
+          "e_best_mover": 0.5275875538925041,
+          "e_played_mover": 0.5138042910293155,
+          "loss": 0.01378326286318865,
+          "cpl": 15,
+          "move_accuracy": 93.99073566178788,
+          "classification": "excellent",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 280000,
+          "clock_before_ms": 298000,
+          "time_spent_ms": 21000,
+          "note": "Excellent"
+        },
+        {
+          "ply": 6,
+          "side": "black",
+          "phase": "middlegame",
+          "best_cp_mover": 10,
+          "played_cp_mover": -80,
+          "e_best_mover": 0.5092041601288086,
+          "e_played_mover": 0.4268863060981179,
+          "loss": 0.08231785403069075,
+          "cpl": 90,
+          "move_accuracy": 68.92452890981322,
+          "classification": "inaccuracy",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 220000,
+          "clock_before_ms": 280000,
+          "time_spent_ms": 63000,
+          "note": "Inaccuracy"
+        },
+        {
+          "ply": 8,
+          "side": "black",
+          "phase": "middlegame",
+          "best_cp_mover": -200,
+          "played_cp_mover": -185,
+          "e_best_mover": 0.3237883625149461,
+          "e_played_mover": 0.3359969188321382,
+          "loss": 0.0,
+          "cpl": 0,
+          "move_accuracy": 99.9999,
+          "classification": "best",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 140000,
+          "clock_before_ms": 220000,
+          "time_spent_ms": 83000,
+          "note": "Excellent (note defence trigger E_before<=0.25? -200cp is ~0.32, check!)"
+        },
+        {
+          "ply": 10,
+          "side": "black",
+          "phase": "endgame",
+          "best_cp_mover": 0,
+          "played_cp_mover": 0,
+          "e_best_mover": 0.5,
+          "e_played_mover": 0.5,
+          "loss": 0.0,
+          "cpl": 0,
+          "move_accuracy": 99.9999,
+          "classification": "best",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 28000,
+          "clock_before_ms": 140000,
+          "time_spent_ms": 115000,
+          "note": "Best inside TT (threshold=30000ms)"
+        },
+        {
+          "ply": 12,
+          "side": "black",
+          "phase": "endgame",
+          "best_cp_mover": 0,
+          "played_cp_mover": -210,
+          "e_best_mover": 0.5,
+          "e_played_mover": 0.3157793377114481,
+          "loss": 0.18422066228855188,
+          "cpl": 210,
+          "move_accuracy": 43.0918359838254,
+          "classification": "mistake",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 22000,
+          "clock_before_ms": 28000,
+          "time_spent_ms": 9000,
+          "note": "Mistake inside TT"
+        }
+      ],
+      "notes": "Tests user_color=black and excluding White opponent blunders."
+    },
+    {
+      "id": 4,
+      "label": "G4_daily_win_excluded_from_f7",
+      "variant": "standard",
+      "platform": "chesscom",
+      "user_color": "black",
+      "result": "0-1",
+      "played_date": "2026-11-28",
+      "utc_time": "19:00:00",
+      "time_control": "1/86400",
+      "base_seconds": 86400,
+      "increment_seconds": 0,
+      "version_group_id": null,
+      "is_primary": 1,
+      "deleted_at": null,
+      "analysis_status": "complete",
+      "moves": [
+        {
+          "ply": 2,
+          "side": "black",
+          "phase": "opening",
+          "best_cp_mover": 20,
+          "played_cp_mover": 20,
+          "e_best_mover": 0.5184020844121936,
+          "e_played_mover": 0.5184020844121936,
+          "loss": 0.0,
+          "cpl": 0,
+          "move_accuracy": 99.9999,
+          "classification": "book",
+          "is_book": true,
+          "is_forced": false,
+          "is_scored": false,
+          "clock_after_ms": null,
+          "clock_before_ms": null,
+          "time_spent_ms": null,
+          "note": ""
+        },
+        {
+          "ply": 4,
+          "side": "black",
+          "phase": "middlegame",
+          "best_cp_mover": 100,
+          "played_cp_mover": 100,
+          "e_best_mover": 0.5910258971916128,
+          "e_played_mover": 0.5910258971916128,
+          "loss": 0.0,
+          "cpl": 0,
+          "move_accuracy": 99.9999,
+          "classification": "best",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": null,
+          "clock_before_ms": null,
+          "time_spent_ms": null,
+          "note": ""
+        },
+        {
+          "ply": 6,
+          "side": "black",
+          "phase": "middlegame",
+          "best_cp_mover": 80,
+          "played_cp_mover": 60,
+          "e_best_mover": 0.5731136939018822,
+          "e_played_mover": 0.5550076484124536,
+          "loss": 0.018106045489428513,
+          "cpl": 20,
+          "move_accuracy": 92.17919471135619,
+          "classification": "excellent",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": null,
+          "clock_before_ms": null,
+          "time_spent_ms": null,
+          "note": "Excellent"
+        },
+        {
+          "ply": 8,
+          "side": "black",
+          "phase": "endgame",
+          "best_cp_mover": 300,
+          "played_cp_mover": 240,
+          "e_best_mover": 0.7511255009383484,
+          "e_played_mover": 0.7075881993130916,
+          "loss": 0.04353730162525682,
+          "cpl": 60,
+          "move_accuracy": 82.18525386395741,
+          "classification": "good",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": null,
+          "clock_before_ms": null,
+          "time_spent_ms": null,
+          "note": "Good"
+        }
+      ],
+      "notes": "Edge case: Daily/correspondence game (1/86400) included in general stats but excluded from F7 time-trouble stats."
+    },
+    {
+      "id": 5,
+      "label": "G5_star_result_no_clocks",
+      "variant": "standard",
+      "platform": "lichess",
+      "user_color": "white",
+      "result": "*",
+      "played_date": "2026-11-15",
+      "utc_time": "12:00:00",
+      "time_control": "600+0",
+      "base_seconds": 600,
+      "increment_seconds": 0,
+      "version_group_id": null,
+      "is_primary": 1,
+      "deleted_at": null,
+      "analysis_status": "complete",
+      "moves": [
+        {
+          "ply": 1,
+          "side": "white",
+          "phase": "opening",
+          "best_cp_mover": 25,
+          "played_cp_mover": 25,
+          "e_best_mover": 0.5229967635676993,
+          "e_played_mover": 0.5229967635676993,
+          "loss": 0.0,
+          "cpl": 0,
+          "move_accuracy": 99.9999,
+          "classification": "best",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": null,
+          "clock_before_ms": null,
+          "time_spent_ms": null,
+          "note": ""
+        },
+        {
+          "ply": 3,
+          "side": "white",
+          "phase": "middlegame",
+          "best_cp_mover": 40,
+          "played_cp_mover": -10,
+          "e_best_mover": 0.53675438329054,
+          "e_played_mover": 0.49079583987119135,
+          "loss": 0.045958543419348685,
+          "cpl": 50,
+          "move_accuracy": 81.29019026031573,
+          "classification": "good",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": null,
+          "clock_before_ms": null,
+          "time_spent_ms": null,
+          "note": "Good"
+        },
+        {
+          "ply": 5,
+          "side": "white",
+          "phase": "middlegame",
+          "best_cp_mover": 50,
+          "played_cp_mover": -50,
+          "e_best_mover": 0.545896437602999,
+          "e_played_mover": 0.454103562397001,
+          "loss": 0.09179287520599799,
+          "cpl": 100,
+          "move_accuracy": 66.01096331923894,
+          "classification": "inaccuracy",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": null,
+          "clock_before_ms": null,
+          "time_spent_ms": null,
+          "note": "Inaccuracy"
+        }
+      ],
+      "notes": "Edge case: '*' result excluded from W/D/L and Score %, included in analysis aggregates; no clock data -> excluded from F7."
+    },
+    {
+      "id": 6,
+      "label": "G6_undated_loss",
+      "variant": "standard",
+      "platform": "lichess",
+      "user_color": "black",
+      "result": "1-0",
+      "played_date": null,
+      "utc_time": null,
+      "time_control": "300+0",
+      "base_seconds": 300,
+      "increment_seconds": 0,
+      "version_group_id": null,
+      "is_primary": 1,
+      "deleted_at": null,
+      "analysis_status": "complete",
+      "moves": [
+        {
+          "ply": 2,
+          "side": "black",
+          "phase": "opening",
+          "best_cp_mover": 15,
+          "played_cp_mover": 15,
+          "e_best_mover": 0.5138042910293155,
+          "e_played_mover": 0.5138042910293155,
+          "loss": 0.0,
+          "cpl": 0,
+          "move_accuracy": 99.9999,
+          "classification": "best",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 290000,
+          "clock_before_ms": 300000,
+          "time_spent_ms": 10000,
+          "note": ""
+        },
+        {
+          "ply": 4,
+          "side": "black",
+          "phase": "middlegame",
+          "best_cp_mover": 0,
+          "played_cp_mover": -250,
+          "e_best_mover": 0.5,
+          "e_played_mover": 0.2848519525637597,
+          "loss": 0.21514804743624028,
+          "cpl": 250,
+          "move_accuracy": 37.26392533321307,
+          "classification": "blunder",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 240000,
+          "clock_before_ms": 290000,
+          "time_spent_ms": 50000,
+          "note": "Blunder outside TT"
+        },
+        {
+          "ply": 6,
+          "side": "black",
+          "phase": "endgame",
+          "best_cp_mover": -300,
+          "played_cp_mover": -300,
+          "e_best_mover": 0.24887449906165157,
+          "e_played_mover": 0.24887449906165157,
+          "loss": 0.0,
+          "cpl": 0,
+          "move_accuracy": 99.9999,
+          "classification": "best",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 25000,
+          "clock_before_ms": 240000,
+          "time_spent_ms": 215000,
+          "note": "Best inside TT (threshold=30000ms)"
+        }
+      ],
+      "notes": "Edge case: undated game excluded from Last N days windows (counted in undated_excluded_count) and placed after dated games in Last N games."
+    },
+    {
+      "id": 7,
+      "label": "G7_partial_run_win",
+      "variant": "standard",
+      "platform": "chesscom",
+      "user_color": "white",
+      "result": "1-0",
+      "played_date": "2026-12-20",
+      "utc_time": "16:00:00",
+      "time_control": "600+0",
+      "base_seconds": 600,
+      "increment_seconds": 0,
+      "version_group_id": null,
+      "is_primary": 1,
+      "deleted_at": null,
+      "analysis_status": "partial",
+      "moves": [
+        {
+          "ply": 1,
+          "side": "white",
+          "phase": "opening",
+          "best_cp_mover": 25,
+          "played_cp_mover": 25,
+          "e_best_mover": 0.5229967635676993,
+          "e_played_mover": 0.5229967635676993,
+          "loss": 0.0,
+          "cpl": 0,
+          "move_accuracy": 99.9999,
+          "classification": "best",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 595000,
+          "clock_before_ms": 600000,
+          "time_spent_ms": 5000,
+          "note": ""
+        },
+        {
+          "ply": 3,
+          "side": "white",
+          "phase": "middlegame",
+          "best_cp_mover": 100,
+          "played_cp_mover": -600,
+          "e_best_mover": 0.5910258971916128,
+          "e_played_mover": 0.0989230842191581,
+          "loss": 0.49210281297245473,
+          "cpl": 700,
+          "move_accuracy": 8.939466220649589,
+          "classification": "blunder",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 500000,
+          "clock_before_ms": 595000,
+          "time_spent_ms": 95000,
+          "note": "Must NOT contaminate aggregates because run is partial!"
+        }
+      ],
+      "notes": "Edge case: partial analysis run \u2014 counts in W/D/L, Score %, and analysed denominator; excluded from analysed numerator, accuracy, ACPL, counts, phases, and F7."
+    },
+    {
+      "id": 8,
+      "label": "G8_deleted_excluded",
+      "variant": "standard",
+      "platform": "chesscom",
+      "user_color": "white",
+      "result": "0-1",
+      "played_date": "2026-12-21",
+      "utc_time": "11:00:00",
+      "time_control": "600+0",
+      "base_seconds": 600,
+      "increment_seconds": 0,
+      "version_group_id": null,
+      "is_primary": 1,
+      "deleted_at": "2026-12-23T10:00:00Z",
+      "analysis_status": "complete",
+      "moves": [
+        {
+          "ply": 1,
+          "side": "white",
+          "phase": "opening",
+          "best_cp_mover": 0,
+          "played_cp_mover": -900,
+          "e_best_mover": 0.5,
+          "e_played_mover": 0.035098351971934214,
+          "loss": 0.4649016480280658,
+          "cpl": 900,
+          "move_accuracy": 10.46162905672305,
+          "classification": "blunder",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 500000,
+          "clock_before_ms": 600000,
+          "time_spent_ms": 100000,
+          "note": "Deleted \u2014 must be excluded everywhere"
+        }
+      ],
+      "notes": "Edge case: soft-deleted game excluded from ALL statistics."
+    },
+    {
+      "id": 9,
+      "label": "G9_non_primary_version_excluded",
+      "variant": "standard",
+      "platform": "chesscom",
+      "user_color": "white",
+      "result": "1-0",
+      "played_date": "2026-12-22",
+      "utc_time": "10:00:00",
+      "time_control": "600+0",
+      "base_seconds": 600,
+      "increment_seconds": 0,
+      "version_group_id": "vg-1",
+      "is_primary": 0,
+      "deleted_at": null,
+      "analysis_status": "complete",
+      "moves": [
+        {
+          "ply": 1,
+          "side": "white",
+          "phase": "opening",
+          "best_cp_mover": 50,
+          "played_cp_mover": -500,
+          "e_best_mover": 0.545896437602999,
+          "e_played_mover": 0.13692834003181723,
+          "loss": 0.4089680975711818,
+          "cpl": 550,
+          "move_accuracy": 14.219703554704298,
+          "classification": "blunder",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 550000,
+          "clock_before_ms": 600000,
+          "time_spent_ms": 50000,
+          "note": "Non-primary duplicate version \u2014 must be excluded everywhere"
+        }
+      ],
+      "notes": "Edge case: non-primary version linked to G1 via vg-1; excluded from ALL statistics."
+    },
+    {
+      "id": 10,
+      "label": "G10_unknown_user_color_excluded",
+      "variant": "standard",
+      "platform": "lichess",
+      "user_color": null,
+      "result": "1-0",
+      "played_date": "2026-12-24",
+      "utc_time": "08:00:00",
+      "time_control": "600+0",
+      "base_seconds": 600,
+      "increment_seconds": 0,
+      "version_group_id": null,
+      "is_primary": 1,
+      "deleted_at": null,
+      "analysis_status": "complete",
+      "moves": [
+        {
+          "ply": 1,
+          "side": "white",
+          "phase": "opening",
+          "best_cp_mover": 25,
+          "played_cp_mover": -800,
+          "e_best_mover": 0.5229967635676993,
+          "e_played_mover": 0.04994184357695218,
+          "loss": 0.4730549199907471,
+          "cpl": 825,
+          "move_accuracy": 9.98631182730436,
+          "classification": "blunder",
+          "is_book": false,
+          "is_forced": false,
+          "is_scored": true,
+          "clock_after_ms": 580000,
+          "clock_before_ms": 600000,
+          "time_spent_ms": 20000,
+          "note": "Unknown user_color \u2014 excluded from personal statistics"
+        }
+      ],
+      "notes": "Edge case: unknown user_color stored and analysable but excluded from personal statistics."
+    }
+  ],
+  "per_game_summary": [
+    {
+      "id": 1,
+      "label": "G1_rapid_win_primary_full_classes",
+      "in_scope": true,
+      "result_eligible": true,
+      "analysis_eligible": true,
+      "f7_eligible": true,
+      "owner_total_moves": 10,
+      "owner_scored_moves": 8,
+      "owner_game_accuracy": 59.45355628393293,
+      "owner_acpl": 135.625
+    },
+    {
+      "id": 2,
+      "label": "G2_blitz_loss_floor_and_anomaly",
+      "in_scope": true,
+      "result_eligible": true,
+      "analysis_eligible": true,
+      "f7_eligible": true,
+      "owner_total_moves": 7,
+      "owner_scored_moves": 6,
+      "owner_game_accuracy": 38.712475787998955,
+      "owner_acpl": 372.8333333333333
+    },
+    {
+      "id": 3,
+      "label": "G3_blitz_draw_as_black",
+      "in_scope": true,
+      "result_eligible": true,
+      "analysis_eligible": true,
+      "f7_eligible": true,
+      "owner_total_moves": 6,
+      "owner_scored_moves": 5,
+      "owner_game_accuracy": 77.17486532228736,
+      "owner_acpl": 63.0
+    },
+    {
+      "id": 4,
+      "label": "G4_daily_win_excluded_from_f7",
+      "in_scope": true,
+      "result_eligible": true,
+      "analysis_eligible": true,
+      "f7_eligible": false,
+      "owner_total_moves": 4,
+      "owner_scored_moves": 3,
+      "owner_game_accuracy": 91.15980181299105,
+      "owner_acpl": 26.666666666666668
+    },
+    {
+      "id": 5,
+      "label": "G5_star_result_no_clocks",
+      "in_scope": true,
+      "result_eligible": false,
+      "analysis_eligible": true,
+      "f7_eligible": false,
+      "owner_total_moves": 3,
+      "owner_scored_moves": 3,
+      "owner_game_accuracy": 81.26958792345246,
+      "owner_acpl": 50.0
+    },
+    {
+      "id": 6,
+      "label": "G6_undated_loss",
+      "in_scope": true,
+      "result_eligible": true,
+      "analysis_eligible": true,
+      "f7_eligible": true,
+      "owner_total_moves": 3,
+      "owner_scored_moves": 3,
+      "owner_game_accuracy": 71.57085647155563,
+      "owner_acpl": 83.33333333333333
+    },
+    {
+      "id": 7,
+      "label": "G7_partial_run_win",
+      "in_scope": true,
+      "result_eligible": true,
+      "analysis_eligible": false,
+      "f7_eligible": false,
+      "owner_total_moves": 2,
+      "owner_scored_moves": 2,
+      "owner_game_accuracy": 35.440743233603484,
+      "owner_acpl": 350.0
+    },
+    {
+      "id": 8,
+      "label": "G8_deleted_excluded",
+      "in_scope": false,
+      "result_eligible": false,
+      "analysis_eligible": false,
+      "f7_eligible": false,
+      "owner_total_moves": 1,
+      "owner_scored_moves": 1,
+      "owner_game_accuracy": 10.46162905672305,
+      "owner_acpl": 900.0
+    },
+    {
+      "id": 9,
+      "label": "G9_non_primary_version_excluded",
+      "in_scope": false,
+      "result_eligible": false,
+      "analysis_eligible": false,
+      "f7_eligible": false,
+      "owner_total_moves": 1,
+      "owner_scored_moves": 1,
+      "owner_game_accuracy": 14.219703554704298,
+      "owner_acpl": 550.0
+    },
+    {
+      "id": 10,
+      "label": "G10_unknown_user_color_excluded",
+      "in_scope": false,
+      "result_eligible": false,
+      "analysis_eligible": false,
+      "f7_eligible": false,
+      "owner_total_moves": 0,
+      "owner_scored_moves": 0,
+      "owner_game_accuracy": null,
+      "owner_acpl": null
+    }
+  ],
+  "expected": {
+    "all_time": {
+      "sample_sizes": {
+        "total_games_input": 10,
+        "in_scope_games": 7,
+        "in_scope_game_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "result_eligible_games": 6,
+        "analysis_eligible_complete_games": 6,
+        "partial_runs_in_scope": 1,
+        "owner_total_moves_complete_runs": 33,
+        "owner_scored_moves_non_book_non_forced": 28,
+        "time_trouble_eligible_games": 4,
+        "time_trouble_eligible_game_ids": [
+          1,
+          2,
+          3,
+          6
+        ]
+      },
+      "wins": 3,
+      "draws": 1,
+      "losses": 2,
+      "win_pct": 50.0,
+      "draw_pct": 16.666666666666664,
+      "loss_pct": 33.33333333333333,
+      "score_pct": 58.333333333333336,
+      "analysed_pct": 85.71428571428571,
+      "per_game_accuracy": {
+        "G1_rapid_win_primary_full_classes": 59.45355628393293,
+        "G2_blitz_loss_floor_and_anomaly": 38.712475787998955,
+        "G3_blitz_draw_as_black": 77.17486532228736,
+        "G4_daily_win_excluded_from_f7": 91.15980181299105,
+        "G5_star_result_no_clocks": 81.26958792345246,
+        "G6_undated_loss": 71.57085647155563
+      },
+      "avg_accuracy": 69.89019060036973,
+      "acpl": 147.03571428571428,
+      "class_counts_all": {
+        "book": 4,
+        "forced": 1,
+        "brilliant": 1,
+        "great": 1,
+        "missed_win": 2,
+        "best": 9,
+        "excellent": 3,
+        "good": 4,
+        "inaccuracy": 3,
+        "mistake": 3,
+        "blunder": 2
+      },
+      "class_counts_scored": {
+        "brilliant": 1,
+        "great": 1,
+        "missed_win": 2,
+        "best": 9,
+        "excellent": 3,
+        "good": 4,
+        "inaccuracy": 3,
+        "mistake": 3,
+        "blunder": 2
+      },
+      "errors_per_game_complete": 1.1666666666666667,
+      "blunders_per_game_complete": 0.3333333333333333,
+      "mistakes_per_game_complete": 0.5,
+      "inaccuracies_per_game_complete": 0.5,
+      "rates_per_100_scored_moves": {
+        "brilliant": 3.571428571428571,
+        "great": 3.571428571428571,
+        "missed_win": 7.142857142857142,
+        "best": 32.142857142857146,
+        "excellent": 10.714285714285714,
+        "good": 14.285714285714285,
+        "inaccuracy": 10.714285714285714,
+        "mistake": 10.714285714285714,
+        "blunder": 7.142857142857142
+      },
+      "phase_stats": {
+        "opening": {
+          "scored_move_count": 4,
+          "accuracy": 98.46215797343123,
+          "acpl": 3.75,
+          "mistakes": 0,
+          "blunders": 0,
+          "missed_wins": 0,
+          "inaccuracies": 0
+        },
+        "middlegame": {
+          "scored_move_count": 15,
+          "accuracy": 71.51033346097432,
+          "acpl": 84.13333333333334,
+          "mistakes": 1,
+          "blunders": 1,
+          "missed_wins": 1,
+          "inaccuracies": 3
+        },
+        "endgame": {
+          "scored_move_count": 9,
+          "accuracy": 36.92060451510991,
+          "acpl": 315.55555555555554,
+          "mistakes": 2,
+          "blunders": 1,
+          "missed_wins": 1,
+          "inaccuracies": 0
+        }
+      },
+      "time_trouble": {
+        "inside": {
+          "all_own_clocked_moves": 8,
+          "scored_own_clocked_moves": 7,
+          "errors_mistakes_blunders_missed_wins": 3,
+          "error_rate_all_own_moves_pct": 37.5,
+          "error_rate_scored_moves_pct": 42.857142857142854,
+          "accuracy": 36.494976107163865
+        },
+        "outside": {
+          "all_own_clocked_moves": 18,
+          "scored_own_clocked_moves": 15,
+          "errors_mistakes_blunders_missed_wins": 4,
+          "error_rate_all_own_moves_pct": 22.22222222222222,
+          "error_rate_scored_moves_pct": 26.666666666666668,
+          "accuracy": 70.81843635224934
+        },
+        "very_fast_blunders": [
+          {
+            "game": "G1_rapid_win_primary_full_classes",
+            "ply": 17,
+            "time_spent_ms": 1500
+          }
+        ],
+        "long_thinks": [
+          {
+            "game": "G1_rapid_win_primary_full_classes",
+            "ply": 5,
+            "time_spent_ms": 110000,
+            "threshold_ms": 90000
+          },
+          {
+            "game": "G1_rapid_win_primary_full_classes",
+            "ply": 9,
+            "time_spent_ms": 100000,
+            "threshold_ms": 90000
+          },
+          {
+            "game": "G1_rapid_win_primary_full_classes",
+            "ply": 11,
+            "time_spent_ms": 130000,
+            "threshold_ms": 90000
+          },
+          {
+            "game": "G1_rapid_win_primary_full_classes",
+            "ply": 13,
+            "time_spent_ms": 120000,
+            "threshold_ms": 90000
+          },
+          {
+            "game": "G2_blitz_loss_floor_and_anomaly",
+            "ply": 5,
+            "time_spent_ms": 32000,
+            "threshold_ms": 27000
+          },
+          {
+            "game": "G2_blitz_loss_floor_and_anomaly",
+            "ply": 7,
+            "time_spent_ms": 42000,
+            "threshold_ms": 27000
+          },
+          {
+            "game": "G2_blitz_loss_floor_and_anomaly",
+            "ply": 9,
+            "time_spent_ms": 73000,
+            "threshold_ms": 27000
+          },
+          {
+            "game": "G3_blitz_draw_as_black",
+            "ply": 6,
+            "time_spent_ms": 63000,
+            "threshold_ms": 45000
+          },
+          {
+            "game": "G3_blitz_draw_as_black",
+            "ply": 8,
+            "time_spent_ms": 83000,
+            "threshold_ms": 45000
+          },
+          {
+            "game": "G3_blitz_draw_as_black",
+            "ply": 10,
+            "time_spent_ms": 115000,
+            "threshold_ms": 45000
+          },
+          {
+            "game": "G6_undated_loss",
+            "ply": 4,
+            "time_spent_ms": 50000,
+            "threshold_ms": 45000
+          },
+          {
+            "game": "G6_undated_loss",
+            "ply": 6,
+            "time_spent_ms": 215000,
+            "threshold_ms": 45000
+          }
+        ],
+        "time_spent_ms_by_phase": {
+          "opening": 55000,
+          "middlegame": 805000,
+          "endgame": 459000
+        }
+      }
+    },
+    "windows_last_n_games": {
+      "last_2_games": {
+        "current": {
+          "sample_sizes": {
+            "total_games_input": 2,
+            "in_scope_games": 2,
+            "in_scope_game_ids": [
+              1,
+              7
+            ],
+            "result_eligible_games": 2,
+            "analysis_eligible_complete_games": 1,
+            "partial_runs_in_scope": 1,
+            "owner_total_moves_complete_runs": 10,
+            "owner_scored_moves_non_book_non_forced": 8,
+            "time_trouble_eligible_games": 1,
+            "time_trouble_eligible_game_ids": [
+              1
+            ]
+          },
+          "wins": 2,
+          "draws": 0,
+          "losses": 0,
+          "win_pct": 100.0,
+          "draw_pct": 0.0,
+          "loss_pct": 0.0,
+          "score_pct": 100.0,
+          "analysed_pct": 50.0,
+          "per_game_accuracy": {
+            "G1_rapid_win_primary_full_classes": 59.45355628393293
+          },
+          "avg_accuracy": 59.45355628393293,
+          "acpl": 135.625,
+          "class_counts_all": {
+            "book": 1,
+            "forced": 1,
+            "brilliant": 0,
+            "great": 0,
+            "missed_win": 1,
+            "best": 2,
+            "excellent": 1,
+            "good": 1,
+            "inaccuracy": 1,
+            "mistake": 1,
+            "blunder": 1
+          },
+          "class_counts_scored": {
+            "brilliant": 0,
+            "great": 0,
+            "missed_win": 1,
+            "best": 2,
+            "excellent": 1,
+            "good": 1,
+            "inaccuracy": 1,
+            "mistake": 1,
+            "blunder": 1
+          },
+          "errors_per_game_complete": 3.0,
+          "blunders_per_game_complete": 1.0,
+          "mistakes_per_game_complete": 1.0,
+          "inaccuracies_per_game_complete": 1.0,
+          "rates_per_100_scored_moves": {
+            "brilliant": 0.0,
+            "great": 0.0,
+            "missed_win": 12.5,
+            "best": 25.0,
+            "excellent": 12.5,
+            "good": 12.5,
+            "inaccuracy": 12.5,
+            "mistake": 12.5,
+            "blunder": 12.5
+          },
+          "phase_stats": {
+            "opening": {
+              "scored_move_count": 1,
+              "accuracy": 99.9999,
+              "acpl": 0.0,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            },
+            "middlegame": {
+              "scored_move_count": 5,
+              "accuracy": 58.435565362271305,
+              "acpl": 143.0,
+              "mistakes": 1,
+              "blunders": 0,
+              "missed_wins": 1,
+              "inaccuracies": 1
+            },
+            "endgame": {
+              "scored_move_count": 2,
+              "accuracy": 49.92424640399563,
+              "acpl": 185.0,
+              "mistakes": 0,
+              "blunders": 1,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            }
+          },
+          "time_trouble": {
+            "inside": {
+              "all_own_clocked_moves": 3,
+              "scored_own_clocked_moves": 2,
+              "errors_mistakes_blunders_missed_wins": 1,
+              "error_rate_all_own_moves_pct": 33.33333333333333,
+              "error_rate_scored_moves_pct": 50.0,
+              "accuracy": 49.92424640399563
+            },
+            "outside": {
+              "all_own_clocked_moves": 7,
+              "scored_own_clocked_moves": 6,
+              "errors_mistakes_blunders_missed_wins": 2,
+              "error_rate_all_own_moves_pct": 28.57142857142857,
+              "error_rate_scored_moves_pct": 33.33333333333333,
+              "accuracy": 63.620436668325425
+            },
+            "very_fast_blunders": [
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 17,
+                "time_spent_ms": 1500
+              }
+            ],
+            "long_thinks": [
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 5,
+                "time_spent_ms": 110000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 9,
+                "time_spent_ms": 100000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 11,
+                "time_spent_ms": 130000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 13,
+                "time_spent_ms": 120000,
+                "threshold_ms": 90000
+              }
+            ],
+            "time_spent_ms_by_phase": {
+              "opening": 15000,
+              "middlegame": 515000,
+              "endgame": 35000
+            }
+          }
+        },
+        "preceding": {
+          "sample_sizes": {
+            "total_games_input": 2,
+            "in_scope_games": 2,
+            "in_scope_game_ids": [
+              2,
+              3
+            ],
+            "result_eligible_games": 2,
+            "analysis_eligible_complete_games": 2,
+            "partial_runs_in_scope": 0,
+            "owner_total_moves_complete_runs": 13,
+            "owner_scored_moves_non_book_non_forced": 11,
+            "time_trouble_eligible_games": 2,
+            "time_trouble_eligible_game_ids": [
+              2,
+              3
+            ]
+          },
+          "wins": 0,
+          "draws": 1,
+          "losses": 1,
+          "win_pct": 0.0,
+          "draw_pct": 50.0,
+          "loss_pct": 50.0,
+          "score_pct": 25.0,
+          "analysed_pct": 100.0,
+          "per_game_accuracy": {
+            "G2_blitz_loss_floor_and_anomaly": 38.712475787998955,
+            "G3_blitz_draw_as_black": 77.17486532228736
+          },
+          "avg_accuracy": 57.94367055514316,
+          "acpl": 232.0,
+          "class_counts_all": {
+            "book": 2,
+            "forced": 0,
+            "brilliant": 1,
+            "great": 1,
+            "missed_win": 1,
+            "best": 3,
+            "excellent": 1,
+            "good": 1,
+            "inaccuracy": 1,
+            "mistake": 2,
+            "blunder": 0
+          },
+          "class_counts_scored": {
+            "brilliant": 1,
+            "great": 1,
+            "missed_win": 1,
+            "best": 3,
+            "excellent": 1,
+            "good": 1,
+            "inaccuracy": 1,
+            "mistake": 2,
+            "blunder": 0
+          },
+          "errors_per_game_complete": 1.5,
+          "blunders_per_game_complete": 0.0,
+          "mistakes_per_game_complete": 1.0,
+          "inaccuracies_per_game_complete": 0.5,
+          "rates_per_100_scored_moves": {
+            "brilliant": 9.090909090909092,
+            "great": 9.090909090909092,
+            "missed_win": 9.090909090909092,
+            "best": 27.27272727272727,
+            "excellent": 9.090909090909092,
+            "good": 9.090909090909092,
+            "inaccuracy": 9.090909090909092,
+            "mistake": 18.181818181818183,
+            "blunder": 0.0
+          },
+          "phase_stats": {
+            "opening": {
+              "scored_move_count": 1,
+              "accuracy": 93.99073566178788,
+              "acpl": 15.0,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            },
+            "middlegame": {
+              "scored_move_count": 5,
+              "accuracy": 90.04393161898265,
+              "acpl": 25.4,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 1
+            },
+            "endgame": {
+              "scored_move_count": 5,
+              "accuracy": 31.128685026269366,
+              "acpl": 482.0,
+              "mistakes": 2,
+              "blunders": 0,
+              "missed_wins": 1,
+              "inaccuracies": 0
+            }
+          },
+          "time_trouble": {
+            "inside": {
+              "all_own_clocked_moves": 4,
+              "scored_own_clocked_moves": 4,
+              "errors_mistakes_blunders_missed_wins": 2,
+              "error_rate_all_own_moves_pct": 50.0,
+              "error_rate_scored_moves_pct": 50.0,
+              "accuracy": 32.30362088577925
+            },
+            "outside": {
+              "all_own_clocked_moves": 9,
+              "scored_own_clocked_moves": 7,
+              "errors_mistakes_blunders_missed_wins": 1,
+              "error_rate_all_own_moves_pct": 11.11111111111111,
+              "error_rate_scored_moves_pct": 14.285714285714285,
+              "accuracy": 81.68095911651282
+            },
+            "very_fast_blunders": [],
+            "long_thinks": [
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 5,
+                "time_spent_ms": 32000,
+                "threshold_ms": 27000
+              },
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 7,
+                "time_spent_ms": 42000,
+                "threshold_ms": 27000
+              },
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 9,
+                "time_spent_ms": 73000,
+                "threshold_ms": 27000
+              },
+              {
+                "game": "G3_blitz_draw_as_black",
+                "ply": 6,
+                "time_spent_ms": 63000,
+                "threshold_ms": 45000
+              },
+              {
+                "game": "G3_blitz_draw_as_black",
+                "ply": 8,
+                "time_spent_ms": 83000,
+                "threshold_ms": 45000
+              },
+              {
+                "game": "G3_blitz_draw_as_black",
+                "ply": 10,
+                "time_spent_ms": 115000,
+                "threshold_ms": 45000
+              }
+            ],
+            "time_spent_ms_by_phase": {
+              "opening": 30000,
+              "middlegame": 240000,
+              "endgame": 209000
+            }
+          }
+        }
+      },
+      "last_3_games": {
+        "current": {
+          "sample_sizes": {
+            "total_games_input": 3,
+            "in_scope_games": 3,
+            "in_scope_game_ids": [
+              1,
+              7,
+              2
+            ],
+            "result_eligible_games": 3,
+            "analysis_eligible_complete_games": 2,
+            "partial_runs_in_scope": 1,
+            "owner_total_moves_complete_runs": 17,
+            "owner_scored_moves_non_book_non_forced": 14,
+            "time_trouble_eligible_games": 2,
+            "time_trouble_eligible_game_ids": [
+              1,
+              2
+            ]
+          },
+          "wins": 2,
+          "draws": 0,
+          "losses": 1,
+          "win_pct": 66.66666666666666,
+          "draw_pct": 0.0,
+          "loss_pct": 33.33333333333333,
+          "score_pct": 66.66666666666666,
+          "analysed_pct": 66.66666666666666,
+          "per_game_accuracy": {
+            "G1_rapid_win_primary_full_classes": 59.45355628393293,
+            "G2_blitz_loss_floor_and_anomaly": 38.712475787998955
+          },
+          "avg_accuracy": 49.08301603596594,
+          "acpl": 237.28571428571428,
+          "class_counts_all": {
+            "book": 2,
+            "forced": 1,
+            "brilliant": 1,
+            "great": 1,
+            "missed_win": 2,
+            "best": 3,
+            "excellent": 1,
+            "good": 2,
+            "inaccuracy": 1,
+            "mistake": 2,
+            "blunder": 1
+          },
+          "class_counts_scored": {
+            "brilliant": 1,
+            "great": 1,
+            "missed_win": 2,
+            "best": 3,
+            "excellent": 1,
+            "good": 2,
+            "inaccuracy": 1,
+            "mistake": 2,
+            "blunder": 1
+          },
+          "errors_per_game_complete": 2.5,
+          "blunders_per_game_complete": 0.5,
+          "mistakes_per_game_complete": 1.0,
+          "inaccuracies_per_game_complete": 0.5,
+          "rates_per_100_scored_moves": {
+            "brilliant": 7.142857142857142,
+            "great": 7.142857142857142,
+            "missed_win": 14.285714285714285,
+            "best": 21.428571428571427,
+            "excellent": 7.142857142857142,
+            "good": 14.285714285714285,
+            "inaccuracy": 7.142857142857142,
+            "mistake": 14.285714285714285,
+            "blunder": 7.142857142857142
+          },
+          "phase_stats": {
+            "opening": {
+              "scored_move_count": 1,
+              "accuracy": 99.9999,
+              "acpl": 0.0,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            },
+            "middlegame": {
+              "scored_move_count": 8,
+              "accuracy": 69.44898789833107,
+              "acpl": 94.0,
+              "mistakes": 1,
+              "blunders": 0,
+              "missed_wins": 1,
+              "inaccuracies": 1
+            },
+            "endgame": {
+              "scored_move_count": 5,
+              "accuracy": 29.130063208609624,
+              "acpl": 514.0,
+              "mistakes": 1,
+              "blunders": 1,
+              "missed_wins": 1,
+              "inaccuracies": 0
+            }
+          },
+          "time_trouble": {
+            "inside": {
+              "all_own_clocked_moves": 5,
+              "scored_own_clocked_moves": 4,
+              "errors_mistakes_blunders_missed_wins": 2,
+              "error_rate_all_own_moves_pct": 40.0,
+              "error_rate_scored_moves_pct": 50.0,
+              "accuracy": 29.822697677374276
+            },
+            "outside": {
+              "all_own_clocked_moves": 12,
+              "scored_own_clocked_moves": 10,
+              "errors_mistakes_blunders_missed_wins": 3,
+              "error_rate_all_own_moves_pct": 25.0,
+              "error_rate_scored_moves_pct": 30.0,
+              "accuracy": 68.97659028865924
+            },
+            "very_fast_blunders": [
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 17,
+                "time_spent_ms": 1500
+              }
+            ],
+            "long_thinks": [
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 5,
+                "time_spent_ms": 110000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 9,
+                "time_spent_ms": 100000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 11,
+                "time_spent_ms": 130000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 13,
+                "time_spent_ms": 120000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 5,
+                "time_spent_ms": 32000,
+                "threshold_ms": 27000
+              },
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 7,
+                "time_spent_ms": 42000,
+                "threshold_ms": 27000
+              },
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 9,
+                "time_spent_ms": 73000,
+                "threshold_ms": 27000
+              }
+            ],
+            "time_spent_ms_by_phase": {
+              "opening": 19000,
+              "middlegame": 609000,
+              "endgame": 120000
+            }
+          }
+        },
+        "preceding": {
+          "sample_sizes": {
+            "total_games_input": 3,
+            "in_scope_games": 3,
+            "in_scope_game_ids": [
+              3,
+              4,
+              5
+            ],
+            "result_eligible_games": 2,
+            "analysis_eligible_complete_games": 3,
+            "partial_runs_in_scope": 0,
+            "owner_total_moves_complete_runs": 13,
+            "owner_scored_moves_non_book_non_forced": 11,
+            "time_trouble_eligible_games": 1,
+            "time_trouble_eligible_game_ids": [
+              3
+            ]
+          },
+          "wins": 1,
+          "draws": 1,
+          "losses": 0,
+          "win_pct": 50.0,
+          "draw_pct": 50.0,
+          "loss_pct": 0.0,
+          "score_pct": 75.0,
+          "analysed_pct": 100.0,
+          "per_game_accuracy": {
+            "G3_blitz_draw_as_black": 77.17486532228736,
+            "G4_daily_win_excluded_from_f7": 91.15980181299105,
+            "G5_star_result_no_clocks": 81.26958792345246
+          },
+          "avg_accuracy": 83.2014183529103,
+          "acpl": 49.54545454545455,
+          "class_counts_all": {
+            "book": 2,
+            "forced": 0,
+            "brilliant": 0,
+            "great": 0,
+            "missed_win": 0,
+            "best": 4,
+            "excellent": 2,
+            "good": 2,
+            "inaccuracy": 2,
+            "mistake": 1,
+            "blunder": 0
+          },
+          "class_counts_scored": {
+            "brilliant": 0,
+            "great": 0,
+            "missed_win": 0,
+            "best": 4,
+            "excellent": 2,
+            "good": 2,
+            "inaccuracy": 2,
+            "mistake": 1,
+            "blunder": 0
+          },
+          "errors_per_game_complete": 0.3333333333333333,
+          "blunders_per_game_complete": 0.0,
+          "mistakes_per_game_complete": 0.3333333333333333,
+          "inaccuracies_per_game_complete": 0.6666666666666666,
+          "rates_per_100_scored_moves": {
+            "brilliant": 0.0,
+            "great": 0.0,
+            "missed_win": 0.0,
+            "best": 36.36363636363637,
+            "excellent": 18.181818181818183,
+            "good": 18.181818181818183,
+            "inaccuracy": 18.181818181818183,
+            "mistake": 9.090909090909092,
+            "blunder": 0.0
+          },
+          "phase_stats": {
+            "opening": {
+              "scored_move_count": 2,
+              "accuracy": 96.94878200724392,
+              "acpl": 7.5,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            },
+            "middlegame": {
+              "scored_move_count": 6,
+              "accuracy": 83.57149855789989,
+              "acpl": 43.333333333333336,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 2
+            },
+            "endgame": {
+              "scored_move_count": 3,
+              "accuracy": 70.60482142565544,
+              "acpl": 90.0,
+              "mistakes": 1,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            }
+          },
+          "time_trouble": {
+            "inside": {
+              "all_own_clocked_moves": 2,
+              "scored_own_clocked_moves": 2,
+              "errors_mistakes_blunders_missed_wins": 1,
+              "error_rate_all_own_moves_pct": 50.0,
+              "error_rate_scored_moves_pct": 50.0,
+              "accuracy": 65.88773594151411
+            },
+            "outside": {
+              "all_own_clocked_moves": 4,
+              "scored_own_clocked_moves": 3,
+              "errors_mistakes_blunders_missed_wins": 0,
+              "error_rate_all_own_moves_pct": 0.0,
+              "error_rate_scored_moves_pct": 0.0,
+              "accuracy": 86.49590060090142
+            },
+            "very_fast_blunders": [],
+            "long_thinks": [
+              {
+                "game": "G3_blitz_draw_as_black",
+                "ply": 6,
+                "time_spent_ms": 63000,
+                "threshold_ms": 45000
+              },
+              {
+                "game": "G3_blitz_draw_as_black",
+                "ply": 8,
+                "time_spent_ms": 83000,
+                "threshold_ms": 45000
+              },
+              {
+                "game": "G3_blitz_draw_as_black",
+                "ply": 10,
+                "time_spent_ms": 115000,
+                "threshold_ms": 45000
+              }
+            ],
+            "time_spent_ms_by_phase": {
+              "opening": 26000,
+              "middlegame": 146000,
+              "endgame": 124000
+            }
+          }
+        }
+      },
+      "last_10_games": {
+        "current": {
+          "sample_sizes": {
+            "total_games_input": 7,
+            "in_scope_games": 7,
+            "in_scope_game_ids": [
+              1,
+              7,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "result_eligible_games": 6,
+            "analysis_eligible_complete_games": 6,
+            "partial_runs_in_scope": 1,
+            "owner_total_moves_complete_runs": 33,
+            "owner_scored_moves_non_book_non_forced": 28,
+            "time_trouble_eligible_games": 4,
+            "time_trouble_eligible_game_ids": [
+              1,
+              2,
+              3,
+              6
+            ]
+          },
+          "wins": 3,
+          "draws": 1,
+          "losses": 2,
+          "win_pct": 50.0,
+          "draw_pct": 16.666666666666664,
+          "loss_pct": 33.33333333333333,
+          "score_pct": 58.333333333333336,
+          "analysed_pct": 85.71428571428571,
+          "per_game_accuracy": {
+            "G1_rapid_win_primary_full_classes": 59.45355628393293,
+            "G2_blitz_loss_floor_and_anomaly": 38.712475787998955,
+            "G3_blitz_draw_as_black": 77.17486532228736,
+            "G4_daily_win_excluded_from_f7": 91.15980181299105,
+            "G5_star_result_no_clocks": 81.26958792345246,
+            "G6_undated_loss": 71.57085647155563
+          },
+          "avg_accuracy": 69.89019060036973,
+          "acpl": 147.03571428571428,
+          "class_counts_all": {
+            "book": 4,
+            "forced": 1,
+            "brilliant": 1,
+            "great": 1,
+            "missed_win": 2,
+            "best": 9,
+            "excellent": 3,
+            "good": 4,
+            "inaccuracy": 3,
+            "mistake": 3,
+            "blunder": 2
+          },
+          "class_counts_scored": {
+            "brilliant": 1,
+            "great": 1,
+            "missed_win": 2,
+            "best": 9,
+            "excellent": 3,
+            "good": 4,
+            "inaccuracy": 3,
+            "mistake": 3,
+            "blunder": 2
+          },
+          "errors_per_game_complete": 1.1666666666666667,
+          "blunders_per_game_complete": 0.3333333333333333,
+          "mistakes_per_game_complete": 0.5,
+          "inaccuracies_per_game_complete": 0.5,
+          "rates_per_100_scored_moves": {
+            "brilliant": 3.571428571428571,
+            "great": 3.571428571428571,
+            "missed_win": 7.142857142857142,
+            "best": 32.142857142857146,
+            "excellent": 10.714285714285714,
+            "good": 14.285714285714285,
+            "inaccuracy": 10.714285714285714,
+            "mistake": 10.714285714285714,
+            "blunder": 7.142857142857142
+          },
+          "phase_stats": {
+            "opening": {
+              "scored_move_count": 4,
+              "accuracy": 98.46215797343123,
+              "acpl": 3.75,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            },
+            "middlegame": {
+              "scored_move_count": 15,
+              "accuracy": 71.51033346097432,
+              "acpl": 84.13333333333334,
+              "mistakes": 1,
+              "blunders": 1,
+              "missed_wins": 1,
+              "inaccuracies": 3
+            },
+            "endgame": {
+              "scored_move_count": 9,
+              "accuracy": 36.92060451510991,
+              "acpl": 315.55555555555554,
+              "mistakes": 2,
+              "blunders": 1,
+              "missed_wins": 1,
+              "inaccuracies": 0
+            }
+          },
+          "time_trouble": {
+            "inside": {
+              "all_own_clocked_moves": 8,
+              "scored_own_clocked_moves": 7,
+              "errors_mistakes_blunders_missed_wins": 3,
+              "error_rate_all_own_moves_pct": 37.5,
+              "error_rate_scored_moves_pct": 42.857142857142854,
+              "accuracy": 36.494976107163865
+            },
+            "outside": {
+              "all_own_clocked_moves": 18,
+              "scored_own_clocked_moves": 15,
+              "errors_mistakes_blunders_missed_wins": 4,
+              "error_rate_all_own_moves_pct": 22.22222222222222,
+              "error_rate_scored_moves_pct": 26.666666666666668,
+              "accuracy": 70.81843635224934
+            },
+            "very_fast_blunders": [
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 17,
+                "time_spent_ms": 1500
+              }
+            ],
+            "long_thinks": [
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 5,
+                "time_spent_ms": 110000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 9,
+                "time_spent_ms": 100000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 11,
+                "time_spent_ms": 130000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 13,
+                "time_spent_ms": 120000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 5,
+                "time_spent_ms": 32000,
+                "threshold_ms": 27000
+              },
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 7,
+                "time_spent_ms": 42000,
+                "threshold_ms": 27000
+              },
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 9,
+                "time_spent_ms": 73000,
+                "threshold_ms": 27000
+              },
+              {
+                "game": "G3_blitz_draw_as_black",
+                "ply": 6,
+                "time_spent_ms": 63000,
+                "threshold_ms": 45000
+              },
+              {
+                "game": "G3_blitz_draw_as_black",
+                "ply": 8,
+                "time_spent_ms": 83000,
+                "threshold_ms": 45000
+              },
+              {
+                "game": "G3_blitz_draw_as_black",
+                "ply": 10,
+                "time_spent_ms": 115000,
+                "threshold_ms": 45000
+              },
+              {
+                "game": "G6_undated_loss",
+                "ply": 4,
+                "time_spent_ms": 50000,
+                "threshold_ms": 45000
+              },
+              {
+                "game": "G6_undated_loss",
+                "ply": 6,
+                "time_spent_ms": 215000,
+                "threshold_ms": 45000
+              }
+            ],
+            "time_spent_ms_by_phase": {
+              "opening": 55000,
+              "middlegame": 805000,
+              "endgame": 459000
+            }
+          }
+        },
+        "preceding": {
+          "sample_sizes": {
+            "total_games_input": 0,
+            "in_scope_games": 0,
+            "in_scope_game_ids": [],
+            "result_eligible_games": 0,
+            "analysis_eligible_complete_games": 0,
+            "partial_runs_in_scope": 0,
+            "owner_total_moves_complete_runs": 0,
+            "owner_scored_moves_non_book_non_forced": 0,
+            "time_trouble_eligible_games": 0,
+            "time_trouble_eligible_game_ids": []
+          },
+          "wins": 0,
+          "draws": 0,
+          "losses": 0,
+          "win_pct": null,
+          "draw_pct": null,
+          "loss_pct": null,
+          "score_pct": null,
+          "analysed_pct": null,
+          "per_game_accuracy": {},
+          "avg_accuracy": null,
+          "acpl": null,
+          "class_counts_all": {
+            "book": 0,
+            "forced": 0,
+            "brilliant": 0,
+            "great": 0,
+            "missed_win": 0,
+            "best": 0,
+            "excellent": 0,
+            "good": 0,
+            "inaccuracy": 0,
+            "mistake": 0,
+            "blunder": 0
+          },
+          "class_counts_scored": {
+            "brilliant": 0,
+            "great": 0,
+            "missed_win": 0,
+            "best": 0,
+            "excellent": 0,
+            "good": 0,
+            "inaccuracy": 0,
+            "mistake": 0,
+            "blunder": 0
+          },
+          "errors_per_game_complete": null,
+          "blunders_per_game_complete": null,
+          "mistakes_per_game_complete": null,
+          "inaccuracies_per_game_complete": null,
+          "rates_per_100_scored_moves": {
+            "brilliant": null,
+            "great": null,
+            "missed_win": null,
+            "best": null,
+            "excellent": null,
+            "good": null,
+            "inaccuracy": null,
+            "mistake": null,
+            "blunder": null
+          },
+          "phase_stats": {
+            "opening": {
+              "scored_move_count": 0,
+              "accuracy": null,
+              "acpl": null,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            },
+            "middlegame": {
+              "scored_move_count": 0,
+              "accuracy": null,
+              "acpl": null,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            },
+            "endgame": {
+              "scored_move_count": 0,
+              "accuracy": null,
+              "acpl": null,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            }
+          },
+          "time_trouble": {
+            "inside": {
+              "all_own_clocked_moves": 0,
+              "scored_own_clocked_moves": 0,
+              "errors_mistakes_blunders_missed_wins": 0,
+              "error_rate_all_own_moves_pct": null,
+              "error_rate_scored_moves_pct": null,
+              "accuracy": null
+            },
+            "outside": {
+              "all_own_clocked_moves": 0,
+              "scored_own_clocked_moves": 0,
+              "errors_mistakes_blunders_missed_wins": 0,
+              "error_rate_all_own_moves_pct": null,
+              "error_rate_scored_moves_pct": null,
+              "accuracy": null
+            },
+            "very_fast_blunders": [],
+            "long_thinks": [],
+            "time_spent_ms_by_phase": {
+              "opening": 0,
+              "middlegame": 0,
+              "endgame": 0
+            }
+          }
+        }
+      },
+      "last_50_games": {
+        "current": {
+          "sample_sizes": {
+            "total_games_input": 7,
+            "in_scope_games": 7,
+            "in_scope_game_ids": [
+              1,
+              7,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "result_eligible_games": 6,
+            "analysis_eligible_complete_games": 6,
+            "partial_runs_in_scope": 1,
+            "owner_total_moves_complete_runs": 33,
+            "owner_scored_moves_non_book_non_forced": 28,
+            "time_trouble_eligible_games": 4,
+            "time_trouble_eligible_game_ids": [
+              1,
+              2,
+              3,
+              6
+            ]
+          },
+          "wins": 3,
+          "draws": 1,
+          "losses": 2,
+          "win_pct": 50.0,
+          "draw_pct": 16.666666666666664,
+          "loss_pct": 33.33333333333333,
+          "score_pct": 58.333333333333336,
+          "analysed_pct": 85.71428571428571,
+          "per_game_accuracy": {
+            "G1_rapid_win_primary_full_classes": 59.45355628393293,
+            "G2_blitz_loss_floor_and_anomaly": 38.712475787998955,
+            "G3_blitz_draw_as_black": 77.17486532228736,
+            "G4_daily_win_excluded_from_f7": 91.15980181299105,
+            "G5_star_result_no_clocks": 81.26958792345246,
+            "G6_undated_loss": 71.57085647155563
+          },
+          "avg_accuracy": 69.89019060036973,
+          "acpl": 147.03571428571428,
+          "class_counts_all": {
+            "book": 4,
+            "forced": 1,
+            "brilliant": 1,
+            "great": 1,
+            "missed_win": 2,
+            "best": 9,
+            "excellent": 3,
+            "good": 4,
+            "inaccuracy": 3,
+            "mistake": 3,
+            "blunder": 2
+          },
+          "class_counts_scored": {
+            "brilliant": 1,
+            "great": 1,
+            "missed_win": 2,
+            "best": 9,
+            "excellent": 3,
+            "good": 4,
+            "inaccuracy": 3,
+            "mistake": 3,
+            "blunder": 2
+          },
+          "errors_per_game_complete": 1.1666666666666667,
+          "blunders_per_game_complete": 0.3333333333333333,
+          "mistakes_per_game_complete": 0.5,
+          "inaccuracies_per_game_complete": 0.5,
+          "rates_per_100_scored_moves": {
+            "brilliant": 3.571428571428571,
+            "great": 3.571428571428571,
+            "missed_win": 7.142857142857142,
+            "best": 32.142857142857146,
+            "excellent": 10.714285714285714,
+            "good": 14.285714285714285,
+            "inaccuracy": 10.714285714285714,
+            "mistake": 10.714285714285714,
+            "blunder": 7.142857142857142
+          },
+          "phase_stats": {
+            "opening": {
+              "scored_move_count": 4,
+              "accuracy": 98.46215797343123,
+              "acpl": 3.75,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            },
+            "middlegame": {
+              "scored_move_count": 15,
+              "accuracy": 71.51033346097432,
+              "acpl": 84.13333333333334,
+              "mistakes": 1,
+              "blunders": 1,
+              "missed_wins": 1,
+              "inaccuracies": 3
+            },
+            "endgame": {
+              "scored_move_count": 9,
+              "accuracy": 36.92060451510991,
+              "acpl": 315.55555555555554,
+              "mistakes": 2,
+              "blunders": 1,
+              "missed_wins": 1,
+              "inaccuracies": 0
+            }
+          },
+          "time_trouble": {
+            "inside": {
+              "all_own_clocked_moves": 8,
+              "scored_own_clocked_moves": 7,
+              "errors_mistakes_blunders_missed_wins": 3,
+              "error_rate_all_own_moves_pct": 37.5,
+              "error_rate_scored_moves_pct": 42.857142857142854,
+              "accuracy": 36.494976107163865
+            },
+            "outside": {
+              "all_own_clocked_moves": 18,
+              "scored_own_clocked_moves": 15,
+              "errors_mistakes_blunders_missed_wins": 4,
+              "error_rate_all_own_moves_pct": 22.22222222222222,
+              "error_rate_scored_moves_pct": 26.666666666666668,
+              "accuracy": 70.81843635224934
+            },
+            "very_fast_blunders": [
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 17,
+                "time_spent_ms": 1500
+              }
+            ],
+            "long_thinks": [
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 5,
+                "time_spent_ms": 110000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 9,
+                "time_spent_ms": 100000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 11,
+                "time_spent_ms": 130000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 13,
+                "time_spent_ms": 120000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 5,
+                "time_spent_ms": 32000,
+                "threshold_ms": 27000
+              },
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 7,
+                "time_spent_ms": 42000,
+                "threshold_ms": 27000
+              },
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 9,
+                "time_spent_ms": 73000,
+                "threshold_ms": 27000
+              },
+              {
+                "game": "G3_blitz_draw_as_black",
+                "ply": 6,
+                "time_spent_ms": 63000,
+                "threshold_ms": 45000
+              },
+              {
+                "game": "G3_blitz_draw_as_black",
+                "ply": 8,
+                "time_spent_ms": 83000,
+                "threshold_ms": 45000
+              },
+              {
+                "game": "G3_blitz_draw_as_black",
+                "ply": 10,
+                "time_spent_ms": 115000,
+                "threshold_ms": 45000
+              },
+              {
+                "game": "G6_undated_loss",
+                "ply": 4,
+                "time_spent_ms": 50000,
+                "threshold_ms": 45000
+              },
+              {
+                "game": "G6_undated_loss",
+                "ply": 6,
+                "time_spent_ms": 215000,
+                "threshold_ms": 45000
+              }
+            ],
+            "time_spent_ms_by_phase": {
+              "opening": 55000,
+              "middlegame": 805000,
+              "endgame": 459000
+            }
+          }
+        },
+        "preceding": {
+          "sample_sizes": {
+            "total_games_input": 0,
+            "in_scope_games": 0,
+            "in_scope_game_ids": [],
+            "result_eligible_games": 0,
+            "analysis_eligible_complete_games": 0,
+            "partial_runs_in_scope": 0,
+            "owner_total_moves_complete_runs": 0,
+            "owner_scored_moves_non_book_non_forced": 0,
+            "time_trouble_eligible_games": 0,
+            "time_trouble_eligible_game_ids": []
+          },
+          "wins": 0,
+          "draws": 0,
+          "losses": 0,
+          "win_pct": null,
+          "draw_pct": null,
+          "loss_pct": null,
+          "score_pct": null,
+          "analysed_pct": null,
+          "per_game_accuracy": {},
+          "avg_accuracy": null,
+          "acpl": null,
+          "class_counts_all": {
+            "book": 0,
+            "forced": 0,
+            "brilliant": 0,
+            "great": 0,
+            "missed_win": 0,
+            "best": 0,
+            "excellent": 0,
+            "good": 0,
+            "inaccuracy": 0,
+            "mistake": 0,
+            "blunder": 0
+          },
+          "class_counts_scored": {
+            "brilliant": 0,
+            "great": 0,
+            "missed_win": 0,
+            "best": 0,
+            "excellent": 0,
+            "good": 0,
+            "inaccuracy": 0,
+            "mistake": 0,
+            "blunder": 0
+          },
+          "errors_per_game_complete": null,
+          "blunders_per_game_complete": null,
+          "mistakes_per_game_complete": null,
+          "inaccuracies_per_game_complete": null,
+          "rates_per_100_scored_moves": {
+            "brilliant": null,
+            "great": null,
+            "missed_win": null,
+            "best": null,
+            "excellent": null,
+            "good": null,
+            "inaccuracy": null,
+            "mistake": null,
+            "blunder": null
+          },
+          "phase_stats": {
+            "opening": {
+              "scored_move_count": 0,
+              "accuracy": null,
+              "acpl": null,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            },
+            "middlegame": {
+              "scored_move_count": 0,
+              "accuracy": null,
+              "acpl": null,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            },
+            "endgame": {
+              "scored_move_count": 0,
+              "accuracy": null,
+              "acpl": null,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            }
+          },
+          "time_trouble": {
+            "inside": {
+              "all_own_clocked_moves": 0,
+              "scored_own_clocked_moves": 0,
+              "errors_mistakes_blunders_missed_wins": 0,
+              "error_rate_all_own_moves_pct": null,
+              "error_rate_scored_moves_pct": null,
+              "accuracy": null
+            },
+            "outside": {
+              "all_own_clocked_moves": 0,
+              "scored_own_clocked_moves": 0,
+              "errors_mistakes_blunders_missed_wins": 0,
+              "error_rate_all_own_moves_pct": null,
+              "error_rate_scored_moves_pct": null,
+              "accuracy": null
+            },
+            "very_fast_blunders": [],
+            "long_thinks": [],
+            "time_spent_ms_by_phase": {
+              "opening": 0,
+              "middlegame": 0,
+              "endgame": 0
+            }
+          }
+        }
+      },
+      "last_100_games": {
+        "current": {
+          "sample_sizes": {
+            "total_games_input": 7,
+            "in_scope_games": 7,
+            "in_scope_game_ids": [
+              1,
+              7,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "result_eligible_games": 6,
+            "analysis_eligible_complete_games": 6,
+            "partial_runs_in_scope": 1,
+            "owner_total_moves_complete_runs": 33,
+            "owner_scored_moves_non_book_non_forced": 28,
+            "time_trouble_eligible_games": 4,
+            "time_trouble_eligible_game_ids": [
+              1,
+              2,
+              3,
+              6
+            ]
+          },
+          "wins": 3,
+          "draws": 1,
+          "losses": 2,
+          "win_pct": 50.0,
+          "draw_pct": 16.666666666666664,
+          "loss_pct": 33.33333333333333,
+          "score_pct": 58.333333333333336,
+          "analysed_pct": 85.71428571428571,
+          "per_game_accuracy": {
+            "G1_rapid_win_primary_full_classes": 59.45355628393293,
+            "G2_blitz_loss_floor_and_anomaly": 38.712475787998955,
+            "G3_blitz_draw_as_black": 77.17486532228736,
+            "G4_daily_win_excluded_from_f7": 91.15980181299105,
+            "G5_star_result_no_clocks": 81.26958792345246,
+            "G6_undated_loss": 71.57085647155563
+          },
+          "avg_accuracy": 69.89019060036973,
+          "acpl": 147.03571428571428,
+          "class_counts_all": {
+            "book": 4,
+            "forced": 1,
+            "brilliant": 1,
+            "great": 1,
+            "missed_win": 2,
+            "best": 9,
+            "excellent": 3,
+            "good": 4,
+            "inaccuracy": 3,
+            "mistake": 3,
+            "blunder": 2
+          },
+          "class_counts_scored": {
+            "brilliant": 1,
+            "great": 1,
+            "missed_win": 2,
+            "best": 9,
+            "excellent": 3,
+            "good": 4,
+            "inaccuracy": 3,
+            "mistake": 3,
+            "blunder": 2
+          },
+          "errors_per_game_complete": 1.1666666666666667,
+          "blunders_per_game_complete": 0.3333333333333333,
+          "mistakes_per_game_complete": 0.5,
+          "inaccuracies_per_game_complete": 0.5,
+          "rates_per_100_scored_moves": {
+            "brilliant": 3.571428571428571,
+            "great": 3.571428571428571,
+            "missed_win": 7.142857142857142,
+            "best": 32.142857142857146,
+            "excellent": 10.714285714285714,
+            "good": 14.285714285714285,
+            "inaccuracy": 10.714285714285714,
+            "mistake": 10.714285714285714,
+            "blunder": 7.142857142857142
+          },
+          "phase_stats": {
+            "opening": {
+              "scored_move_count": 4,
+              "accuracy": 98.46215797343123,
+              "acpl": 3.75,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            },
+            "middlegame": {
+              "scored_move_count": 15,
+              "accuracy": 71.51033346097432,
+              "acpl": 84.13333333333334,
+              "mistakes": 1,
+              "blunders": 1,
+              "missed_wins": 1,
+              "inaccuracies": 3
+            },
+            "endgame": {
+              "scored_move_count": 9,
+              "accuracy": 36.92060451510991,
+              "acpl": 315.55555555555554,
+              "mistakes": 2,
+              "blunders": 1,
+              "missed_wins": 1,
+              "inaccuracies": 0
+            }
+          },
+          "time_trouble": {
+            "inside": {
+              "all_own_clocked_moves": 8,
+              "scored_own_clocked_moves": 7,
+              "errors_mistakes_blunders_missed_wins": 3,
+              "error_rate_all_own_moves_pct": 37.5,
+              "error_rate_scored_moves_pct": 42.857142857142854,
+              "accuracy": 36.494976107163865
+            },
+            "outside": {
+              "all_own_clocked_moves": 18,
+              "scored_own_clocked_moves": 15,
+              "errors_mistakes_blunders_missed_wins": 4,
+              "error_rate_all_own_moves_pct": 22.22222222222222,
+              "error_rate_scored_moves_pct": 26.666666666666668,
+              "accuracy": 70.81843635224934
+            },
+            "very_fast_blunders": [
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 17,
+                "time_spent_ms": 1500
+              }
+            ],
+            "long_thinks": [
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 5,
+                "time_spent_ms": 110000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 9,
+                "time_spent_ms": 100000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 11,
+                "time_spent_ms": 130000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 13,
+                "time_spent_ms": 120000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 5,
+                "time_spent_ms": 32000,
+                "threshold_ms": 27000
+              },
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 7,
+                "time_spent_ms": 42000,
+                "threshold_ms": 27000
+              },
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 9,
+                "time_spent_ms": 73000,
+                "threshold_ms": 27000
+              },
+              {
+                "game": "G3_blitz_draw_as_black",
+                "ply": 6,
+                "time_spent_ms": 63000,
+                "threshold_ms": 45000
+              },
+              {
+                "game": "G3_blitz_draw_as_black",
+                "ply": 8,
+                "time_spent_ms": 83000,
+                "threshold_ms": 45000
+              },
+              {
+                "game": "G3_blitz_draw_as_black",
+                "ply": 10,
+                "time_spent_ms": 115000,
+                "threshold_ms": 45000
+              },
+              {
+                "game": "G6_undated_loss",
+                "ply": 4,
+                "time_spent_ms": 50000,
+                "threshold_ms": 45000
+              },
+              {
+                "game": "G6_undated_loss",
+                "ply": 6,
+                "time_spent_ms": 215000,
+                "threshold_ms": 45000
+              }
+            ],
+            "time_spent_ms_by_phase": {
+              "opening": 55000,
+              "middlegame": 805000,
+              "endgame": 459000
+            }
+          }
+        },
+        "preceding": {
+          "sample_sizes": {
+            "total_games_input": 0,
+            "in_scope_games": 0,
+            "in_scope_game_ids": [],
+            "result_eligible_games": 0,
+            "analysis_eligible_complete_games": 0,
+            "partial_runs_in_scope": 0,
+            "owner_total_moves_complete_runs": 0,
+            "owner_scored_moves_non_book_non_forced": 0,
+            "time_trouble_eligible_games": 0,
+            "time_trouble_eligible_game_ids": []
+          },
+          "wins": 0,
+          "draws": 0,
+          "losses": 0,
+          "win_pct": null,
+          "draw_pct": null,
+          "loss_pct": null,
+          "score_pct": null,
+          "analysed_pct": null,
+          "per_game_accuracy": {},
+          "avg_accuracy": null,
+          "acpl": null,
+          "class_counts_all": {
+            "book": 0,
+            "forced": 0,
+            "brilliant": 0,
+            "great": 0,
+            "missed_win": 0,
+            "best": 0,
+            "excellent": 0,
+            "good": 0,
+            "inaccuracy": 0,
+            "mistake": 0,
+            "blunder": 0
+          },
+          "class_counts_scored": {
+            "brilliant": 0,
+            "great": 0,
+            "missed_win": 0,
+            "best": 0,
+            "excellent": 0,
+            "good": 0,
+            "inaccuracy": 0,
+            "mistake": 0,
+            "blunder": 0
+          },
+          "errors_per_game_complete": null,
+          "blunders_per_game_complete": null,
+          "mistakes_per_game_complete": null,
+          "inaccuracies_per_game_complete": null,
+          "rates_per_100_scored_moves": {
+            "brilliant": null,
+            "great": null,
+            "missed_win": null,
+            "best": null,
+            "excellent": null,
+            "good": null,
+            "inaccuracy": null,
+            "mistake": null,
+            "blunder": null
+          },
+          "phase_stats": {
+            "opening": {
+              "scored_move_count": 0,
+              "accuracy": null,
+              "acpl": null,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            },
+            "middlegame": {
+              "scored_move_count": 0,
+              "accuracy": null,
+              "acpl": null,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            },
+            "endgame": {
+              "scored_move_count": 0,
+              "accuracy": null,
+              "acpl": null,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            }
+          },
+          "time_trouble": {
+            "inside": {
+              "all_own_clocked_moves": 0,
+              "scored_own_clocked_moves": 0,
+              "errors_mistakes_blunders_missed_wins": 0,
+              "error_rate_all_own_moves_pct": null,
+              "error_rate_scored_moves_pct": null,
+              "accuracy": null
+            },
+            "outside": {
+              "all_own_clocked_moves": 0,
+              "scored_own_clocked_moves": 0,
+              "errors_mistakes_blunders_missed_wins": 0,
+              "error_rate_all_own_moves_pct": null,
+              "error_rate_scored_moves_pct": null,
+              "accuracy": null
+            },
+            "very_fast_blunders": [],
+            "long_thinks": [],
+            "time_spent_ms_by_phase": {
+              "opening": 0,
+              "middlegame": 0,
+              "endgame": 0
+            }
+          }
+        }
+      }
+    },
+    "windows_last_n_days": {
+      "last_7_days": {
+        "current_range": [
+          "2026-12-20",
+          "2026-12-26"
+        ],
+        "preceding_range": [
+          "2026-12-13",
+          "2026-12-19"
+        ],
+        "undated_excluded_count": 1,
+        "current": {
+          "sample_sizes": {
+            "total_games_input": 2,
+            "in_scope_games": 2,
+            "in_scope_game_ids": [
+              1,
+              7
+            ],
+            "result_eligible_games": 2,
+            "analysis_eligible_complete_games": 1,
+            "partial_runs_in_scope": 1,
+            "owner_total_moves_complete_runs": 10,
+            "owner_scored_moves_non_book_non_forced": 8,
+            "time_trouble_eligible_games": 1,
+            "time_trouble_eligible_game_ids": [
+              1
+            ]
+          },
+          "wins": 2,
+          "draws": 0,
+          "losses": 0,
+          "win_pct": 100.0,
+          "draw_pct": 0.0,
+          "loss_pct": 0.0,
+          "score_pct": 100.0,
+          "analysed_pct": 50.0,
+          "per_game_accuracy": {
+            "G1_rapid_win_primary_full_classes": 59.45355628393293
+          },
+          "avg_accuracy": 59.45355628393293,
+          "acpl": 135.625,
+          "class_counts_all": {
+            "book": 1,
+            "forced": 1,
+            "brilliant": 0,
+            "great": 0,
+            "missed_win": 1,
+            "best": 2,
+            "excellent": 1,
+            "good": 1,
+            "inaccuracy": 1,
+            "mistake": 1,
+            "blunder": 1
+          },
+          "class_counts_scored": {
+            "brilliant": 0,
+            "great": 0,
+            "missed_win": 1,
+            "best": 2,
+            "excellent": 1,
+            "good": 1,
+            "inaccuracy": 1,
+            "mistake": 1,
+            "blunder": 1
+          },
+          "errors_per_game_complete": 3.0,
+          "blunders_per_game_complete": 1.0,
+          "mistakes_per_game_complete": 1.0,
+          "inaccuracies_per_game_complete": 1.0,
+          "rates_per_100_scored_moves": {
+            "brilliant": 0.0,
+            "great": 0.0,
+            "missed_win": 12.5,
+            "best": 25.0,
+            "excellent": 12.5,
+            "good": 12.5,
+            "inaccuracy": 12.5,
+            "mistake": 12.5,
+            "blunder": 12.5
+          },
+          "phase_stats": {
+            "opening": {
+              "scored_move_count": 1,
+              "accuracy": 99.9999,
+              "acpl": 0.0,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            },
+            "middlegame": {
+              "scored_move_count": 5,
+              "accuracy": 58.435565362271305,
+              "acpl": 143.0,
+              "mistakes": 1,
+              "blunders": 0,
+              "missed_wins": 1,
+              "inaccuracies": 1
+            },
+            "endgame": {
+              "scored_move_count": 2,
+              "accuracy": 49.92424640399563,
+              "acpl": 185.0,
+              "mistakes": 0,
+              "blunders": 1,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            }
+          },
+          "time_trouble": {
+            "inside": {
+              "all_own_clocked_moves": 3,
+              "scored_own_clocked_moves": 2,
+              "errors_mistakes_blunders_missed_wins": 1,
+              "error_rate_all_own_moves_pct": 33.33333333333333,
+              "error_rate_scored_moves_pct": 50.0,
+              "accuracy": 49.92424640399563
+            },
+            "outside": {
+              "all_own_clocked_moves": 7,
+              "scored_own_clocked_moves": 6,
+              "errors_mistakes_blunders_missed_wins": 2,
+              "error_rate_all_own_moves_pct": 28.57142857142857,
+              "error_rate_scored_moves_pct": 33.33333333333333,
+              "accuracy": 63.620436668325425
+            },
+            "very_fast_blunders": [
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 17,
+                "time_spent_ms": 1500
+              }
+            ],
+            "long_thinks": [
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 5,
+                "time_spent_ms": 110000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 9,
+                "time_spent_ms": 100000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 11,
+                "time_spent_ms": 130000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 13,
+                "time_spent_ms": 120000,
+                "threshold_ms": 90000
+              }
+            ],
+            "time_spent_ms_by_phase": {
+              "opening": 15000,
+              "middlegame": 515000,
+              "endgame": 35000
+            }
+          }
+        },
+        "preceding": {
+          "sample_sizes": {
+            "total_games_input": 1,
+            "in_scope_games": 1,
+            "in_scope_game_ids": [
+              2
+            ],
+            "result_eligible_games": 1,
+            "analysis_eligible_complete_games": 1,
+            "partial_runs_in_scope": 0,
+            "owner_total_moves_complete_runs": 7,
+            "owner_scored_moves_non_book_non_forced": 6,
+            "time_trouble_eligible_games": 1,
+            "time_trouble_eligible_game_ids": [
+              2
+            ]
+          },
+          "wins": 0,
+          "draws": 0,
+          "losses": 1,
+          "win_pct": 0.0,
+          "draw_pct": 0.0,
+          "loss_pct": 100.0,
+          "score_pct": 0.0,
+          "analysed_pct": 100.0,
+          "per_game_accuracy": {
+            "G2_blitz_loss_floor_and_anomaly": 38.712475787998955
+          },
+          "avg_accuracy": 38.712475787998955,
+          "acpl": 372.8333333333333,
+          "class_counts_all": {
+            "book": 1,
+            "forced": 0,
+            "brilliant": 1,
+            "great": 1,
+            "missed_win": 1,
+            "best": 1,
+            "excellent": 0,
+            "good": 1,
+            "inaccuracy": 0,
+            "mistake": 1,
+            "blunder": 0
+          },
+          "class_counts_scored": {
+            "brilliant": 1,
+            "great": 1,
+            "missed_win": 1,
+            "best": 1,
+            "excellent": 0,
+            "good": 1,
+            "inaccuracy": 0,
+            "mistake": 1,
+            "blunder": 0
+          },
+          "errors_per_game_complete": 2.0,
+          "blunders_per_game_complete": 0.0,
+          "mistakes_per_game_complete": 1.0,
+          "inaccuracies_per_game_complete": 0.0,
+          "rates_per_100_scored_moves": {
+            "brilliant": 16.666666666666664,
+            "great": 16.666666666666664,
+            "missed_win": 16.666666666666664,
+            "best": 16.666666666666664,
+            "excellent": 0.0,
+            "good": 16.666666666666664,
+            "inaccuracy": 0.0,
+            "mistake": 16.666666666666664,
+            "blunder": 0.0
+          },
+          "phase_stats": {
+            "opening": {
+              "scored_move_count": 0,
+              "accuracy": null,
+              "acpl": null,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            },
+            "middlegame": {
+              "scored_move_count": 3,
+              "accuracy": 95.12612547696715,
+              "acpl": 12.333333333333334,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            },
+            "endgame": {
+              "scored_move_count": 3,
+              "accuracy": 25.575204552821972,
+              "acpl": 733.3333333333334,
+              "mistakes": 1,
+              "blunders": 0,
+              "missed_wins": 1,
+              "inaccuracies": 0
+            }
+          },
+          "time_trouble": {
+            "inside": {
+              "all_own_clocked_moves": 2,
+              "scored_own_clocked_moves": 2,
+              "errors_mistakes_blunders_missed_wins": 1,
+              "error_rate_all_own_moves_pct": 50.0,
+              "error_rate_scored_moves_pct": 50.0,
+              "accuracy": 25.99007400009802
+            },
+            "outside": {
+              "all_own_clocked_moves": 5,
+              "scored_own_clocked_moves": 4,
+              "errors_mistakes_blunders_missed_wins": 1,
+              "error_rate_all_own_moves_pct": 20.0,
+              "error_rate_scored_moves_pct": 25.0,
+              "accuracy": 78.40481228976583
+            },
+            "very_fast_blunders": [],
+            "long_thinks": [
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 5,
+                "time_spent_ms": 32000,
+                "threshold_ms": 27000
+              },
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 7,
+                "time_spent_ms": 42000,
+                "threshold_ms": 27000
+              },
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 9,
+                "time_spent_ms": 73000,
+                "threshold_ms": 27000
+              }
+            ],
+            "time_spent_ms_by_phase": {
+              "opening": 4000,
+              "middlegame": 94000,
+              "endgame": 85000
+            }
+          }
+        }
+      },
+      "last_30_days": {
+        "current_range": [
+          "2026-11-27",
+          "2026-12-26"
+        ],
+        "preceding_range": [
+          "2026-10-28",
+          "2026-11-26"
+        ],
+        "undated_excluded_count": 1,
+        "current": {
+          "sample_sizes": {
+            "total_games_input": 5,
+            "in_scope_games": 5,
+            "in_scope_game_ids": [
+              1,
+              2,
+              3,
+              4,
+              7
+            ],
+            "result_eligible_games": 5,
+            "analysis_eligible_complete_games": 4,
+            "partial_runs_in_scope": 1,
+            "owner_total_moves_complete_runs": 27,
+            "owner_scored_moves_non_book_non_forced": 22,
+            "time_trouble_eligible_games": 3,
+            "time_trouble_eligible_game_ids": [
+              1,
+              2,
+              3
+            ]
+          },
+          "wins": 3,
+          "draws": 1,
+          "losses": 1,
+          "win_pct": 60.0,
+          "draw_pct": 20.0,
+          "loss_pct": 20.0,
+          "score_pct": 70.0,
+          "analysed_pct": 80.0,
+          "per_game_accuracy": {
+            "G1_rapid_win_primary_full_classes": 59.45355628393293,
+            "G2_blitz_loss_floor_and_anomaly": 38.712475787998955,
+            "G3_blitz_draw_as_black": 77.17486532228736,
+            "G4_daily_win_excluded_from_f7": 91.15980181299105
+          },
+          "avg_accuracy": 66.62517480180257,
+          "acpl": 168.95454545454547,
+          "class_counts_all": {
+            "book": 4,
+            "forced": 1,
+            "brilliant": 1,
+            "great": 1,
+            "missed_win": 2,
+            "best": 6,
+            "excellent": 3,
+            "good": 3,
+            "inaccuracy": 2,
+            "mistake": 3,
+            "blunder": 1
+          },
+          "class_counts_scored": {
+            "brilliant": 1,
+            "great": 1,
+            "missed_win": 2,
+            "best": 6,
+            "excellent": 3,
+            "good": 3,
+            "inaccuracy": 2,
+            "mistake": 3,
+            "blunder": 1
+          },
+          "errors_per_game_complete": 1.5,
+          "blunders_per_game_complete": 0.25,
+          "mistakes_per_game_complete": 0.75,
+          "inaccuracies_per_game_complete": 0.5,
+          "rates_per_100_scored_moves": {
+            "brilliant": 4.545454545454546,
+            "great": 4.545454545454546,
+            "missed_win": 9.090909090909092,
+            "best": 27.27272727272727,
+            "excellent": 13.636363636363635,
+            "good": 13.636363636363635,
+            "inaccuracy": 9.090909090909092,
+            "mistake": 13.636363636363635,
+            "blunder": 4.545454545454546
+          },
+          "phase_stats": {
+            "opening": {
+              "scored_move_count": 2,
+              "accuracy": 96.94878200724392,
+              "acpl": 7.5,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            },
+            "middlegame": {
+              "scored_move_count": 12,
+              "accuracy": 75.12849219060348,
+              "acpl": 71.83333333333333,
+              "mistakes": 1,
+              "blunders": 0,
+              "missed_wins": 1,
+              "inaccuracies": 2
+            },
+            "endgame": {
+              "scored_move_count": 8,
+              "accuracy": 34.38490290916107,
+              "acpl": 355.0,
+              "mistakes": 2,
+              "blunders": 1,
+              "missed_wins": 1,
+              "inaccuracies": 0
+            }
+          },
+          "time_trouble": {
+            "inside": {
+              "all_own_clocked_moves": 7,
+              "scored_own_clocked_moves": 6,
+              "errors_mistakes_blunders_missed_wins": 3,
+              "error_rate_all_own_moves_pct": 42.857142857142854,
+              "error_rate_scored_moves_pct": 50.0,
+              "accuracy": 33.289152891577636
+            },
+            "outside": {
+              "all_own_clocked_moves": 16,
+              "scored_own_clocked_moves": 13,
+              "errors_mistakes_blunders_missed_wins": 3,
+              "error_rate_all_own_moves_pct": 18.75,
+              "error_rate_scored_moves_pct": 23.076923076923077,
+              "accuracy": 72.43663851904236
+            },
+            "very_fast_blunders": [
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 17,
+                "time_spent_ms": 1500
+              }
+            ],
+            "long_thinks": [
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 5,
+                "time_spent_ms": 110000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 9,
+                "time_spent_ms": 100000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 11,
+                "time_spent_ms": 130000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 13,
+                "time_spent_ms": 120000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 5,
+                "time_spent_ms": 32000,
+                "threshold_ms": 27000
+              },
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 7,
+                "time_spent_ms": 42000,
+                "threshold_ms": 27000
+              },
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 9,
+                "time_spent_ms": 73000,
+                "threshold_ms": 27000
+              },
+              {
+                "game": "G3_blitz_draw_as_black",
+                "ply": 6,
+                "time_spent_ms": 63000,
+                "threshold_ms": 45000
+              },
+              {
+                "game": "G3_blitz_draw_as_black",
+                "ply": 8,
+                "time_spent_ms": 83000,
+                "threshold_ms": 45000
+              },
+              {
+                "game": "G3_blitz_draw_as_black",
+                "ply": 10,
+                "time_spent_ms": 115000,
+                "threshold_ms": 45000
+              }
+            ],
+            "time_spent_ms_by_phase": {
+              "opening": 45000,
+              "middlegame": 755000,
+              "endgame": 244000
+            }
+          }
+        },
+        "preceding": {
+          "sample_sizes": {
+            "total_games_input": 1,
+            "in_scope_games": 1,
+            "in_scope_game_ids": [
+              5
+            ],
+            "result_eligible_games": 0,
+            "analysis_eligible_complete_games": 1,
+            "partial_runs_in_scope": 0,
+            "owner_total_moves_complete_runs": 3,
+            "owner_scored_moves_non_book_non_forced": 3,
+            "time_trouble_eligible_games": 0,
+            "time_trouble_eligible_game_ids": []
+          },
+          "wins": 0,
+          "draws": 0,
+          "losses": 0,
+          "win_pct": null,
+          "draw_pct": null,
+          "loss_pct": null,
+          "score_pct": null,
+          "analysed_pct": 100.0,
+          "per_game_accuracy": {
+            "G5_star_result_no_clocks": 81.26958792345246
+          },
+          "avg_accuracy": 81.26958792345246,
+          "acpl": 50.0,
+          "class_counts_all": {
+            "book": 0,
+            "forced": 0,
+            "brilliant": 0,
+            "great": 0,
+            "missed_win": 0,
+            "best": 1,
+            "excellent": 0,
+            "good": 1,
+            "inaccuracy": 1,
+            "mistake": 0,
+            "blunder": 0
+          },
+          "class_counts_scored": {
+            "brilliant": 0,
+            "great": 0,
+            "missed_win": 0,
+            "best": 1,
+            "excellent": 0,
+            "good": 1,
+            "inaccuracy": 1,
+            "mistake": 0,
+            "blunder": 0
+          },
+          "errors_per_game_complete": 0.0,
+          "blunders_per_game_complete": 0.0,
+          "mistakes_per_game_complete": 0.0,
+          "inaccuracies_per_game_complete": 1.0,
+          "rates_per_100_scored_moves": {
+            "brilliant": 0.0,
+            "great": 0.0,
+            "missed_win": 0.0,
+            "best": 33.33333333333333,
+            "excellent": 0.0,
+            "good": 33.33333333333333,
+            "inaccuracy": 33.33333333333333,
+            "mistake": 0.0,
+            "blunder": 0.0
+          },
+          "phase_stats": {
+            "opening": {
+              "scored_move_count": 1,
+              "accuracy": 99.9999,
+              "acpl": 0.0,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            },
+            "middlegame": {
+              "scored_move_count": 2,
+              "accuracy": 73.2543565799491,
+              "acpl": 75.0,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 1
+            },
+            "endgame": {
+              "scored_move_count": 0,
+              "accuracy": null,
+              "acpl": null,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            }
+          },
+          "time_trouble": {
+            "inside": {
+              "all_own_clocked_moves": 0,
+              "scored_own_clocked_moves": 0,
+              "errors_mistakes_blunders_missed_wins": 0,
+              "error_rate_all_own_moves_pct": null,
+              "error_rate_scored_moves_pct": null,
+              "accuracy": null
+            },
+            "outside": {
+              "all_own_clocked_moves": 0,
+              "scored_own_clocked_moves": 0,
+              "errors_mistakes_blunders_missed_wins": 0,
+              "error_rate_all_own_moves_pct": null,
+              "error_rate_scored_moves_pct": null,
+              "accuracy": null
+            },
+            "very_fast_blunders": [],
+            "long_thinks": [],
+            "time_spent_ms_by_phase": {
+              "opening": 0,
+              "middlegame": 0,
+              "endgame": 0
+            }
+          }
+        }
+      },
+      "last_90_days": {
+        "current_range": [
+          "2026-09-28",
+          "2026-12-26"
+        ],
+        "preceding_range": [
+          "2026-06-30",
+          "2026-09-27"
+        ],
+        "undated_excluded_count": 1,
+        "current": {
+          "sample_sizes": {
+            "total_games_input": 6,
+            "in_scope_games": 6,
+            "in_scope_game_ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              7
+            ],
+            "result_eligible_games": 5,
+            "analysis_eligible_complete_games": 5,
+            "partial_runs_in_scope": 1,
+            "owner_total_moves_complete_runs": 30,
+            "owner_scored_moves_non_book_non_forced": 25,
+            "time_trouble_eligible_games": 3,
+            "time_trouble_eligible_game_ids": [
+              1,
+              2,
+              3
+            ]
+          },
+          "wins": 3,
+          "draws": 1,
+          "losses": 1,
+          "win_pct": 60.0,
+          "draw_pct": 20.0,
+          "loss_pct": 20.0,
+          "score_pct": 70.0,
+          "analysed_pct": 83.33333333333334,
+          "per_game_accuracy": {
+            "G1_rapid_win_primary_full_classes": 59.45355628393293,
+            "G2_blitz_loss_floor_and_anomaly": 38.712475787998955,
+            "G3_blitz_draw_as_black": 77.17486532228736,
+            "G4_daily_win_excluded_from_f7": 91.15980181299105,
+            "G5_star_result_no_clocks": 81.26958792345246
+          },
+          "avg_accuracy": 69.55405742613256,
+          "acpl": 154.68,
+          "class_counts_all": {
+            "book": 4,
+            "forced": 1,
+            "brilliant": 1,
+            "great": 1,
+            "missed_win": 2,
+            "best": 7,
+            "excellent": 3,
+            "good": 4,
+            "inaccuracy": 3,
+            "mistake": 3,
+            "blunder": 1
+          },
+          "class_counts_scored": {
+            "brilliant": 1,
+            "great": 1,
+            "missed_win": 2,
+            "best": 7,
+            "excellent": 3,
+            "good": 4,
+            "inaccuracy": 3,
+            "mistake": 3,
+            "blunder": 1
+          },
+          "errors_per_game_complete": 1.2,
+          "blunders_per_game_complete": 0.2,
+          "mistakes_per_game_complete": 0.6,
+          "inaccuracies_per_game_complete": 0.6,
+          "rates_per_100_scored_moves": {
+            "brilliant": 4.0,
+            "great": 4.0,
+            "missed_win": 8.0,
+            "best": 28.000000000000004,
+            "excellent": 12.0,
+            "good": 16.0,
+            "inaccuracy": 12.0,
+            "mistake": 12.0,
+            "blunder": 4.0
+          },
+          "phase_stats": {
+            "opening": {
+              "scored_move_count": 3,
+              "accuracy": 97.95504847071399,
+              "acpl": 5.0,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            },
+            "middlegame": {
+              "scored_move_count": 14,
+              "accuracy": 74.84995409563,
+              "acpl": 72.28571428571429,
+              "mistakes": 1,
+              "blunders": 0,
+              "missed_wins": 1,
+              "inaccuracies": 3
+            },
+            "endgame": {
+              "scored_move_count": 8,
+              "accuracy": 34.38490290916107,
+              "acpl": 355.0,
+              "mistakes": 2,
+              "blunders": 1,
+              "missed_wins": 1,
+              "inaccuracies": 0
+            }
+          },
+          "time_trouble": {
+            "inside": {
+              "all_own_clocked_moves": 7,
+              "scored_own_clocked_moves": 6,
+              "errors_mistakes_blunders_missed_wins": 3,
+              "error_rate_all_own_moves_pct": 42.857142857142854,
+              "error_rate_scored_moves_pct": 50.0,
+              "accuracy": 33.289152891577636
+            },
+            "outside": {
+              "all_own_clocked_moves": 16,
+              "scored_own_clocked_moves": 13,
+              "errors_mistakes_blunders_missed_wins": 3,
+              "error_rate_all_own_moves_pct": 18.75,
+              "error_rate_scored_moves_pct": 23.076923076923077,
+              "accuracy": 72.43663851904236
+            },
+            "very_fast_blunders": [
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 17,
+                "time_spent_ms": 1500
+              }
+            ],
+            "long_thinks": [
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 5,
+                "time_spent_ms": 110000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 9,
+                "time_spent_ms": 100000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 11,
+                "time_spent_ms": 130000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G1_rapid_win_primary_full_classes",
+                "ply": 13,
+                "time_spent_ms": 120000,
+                "threshold_ms": 90000
+              },
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 5,
+                "time_spent_ms": 32000,
+                "threshold_ms": 27000
+              },
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 7,
+                "time_spent_ms": 42000,
+                "threshold_ms": 27000
+              },
+              {
+                "game": "G2_blitz_loss_floor_and_anomaly",
+                "ply": 9,
+                "time_spent_ms": 73000,
+                "threshold_ms": 27000
+              },
+              {
+                "game": "G3_blitz_draw_as_black",
+                "ply": 6,
+                "time_spent_ms": 63000,
+                "threshold_ms": 45000
+              },
+              {
+                "game": "G3_blitz_draw_as_black",
+                "ply": 8,
+                "time_spent_ms": 83000,
+                "threshold_ms": 45000
+              },
+              {
+                "game": "G3_blitz_draw_as_black",
+                "ply": 10,
+                "time_spent_ms": 115000,
+                "threshold_ms": 45000
+              }
+            ],
+            "time_spent_ms_by_phase": {
+              "opening": 45000,
+              "middlegame": 755000,
+              "endgame": 244000
+            }
+          }
+        },
+        "preceding": {
+          "sample_sizes": {
+            "total_games_input": 0,
+            "in_scope_games": 0,
+            "in_scope_game_ids": [],
+            "result_eligible_games": 0,
+            "analysis_eligible_complete_games": 0,
+            "partial_runs_in_scope": 0,
+            "owner_total_moves_complete_runs": 0,
+            "owner_scored_moves_non_book_non_forced": 0,
+            "time_trouble_eligible_games": 0,
+            "time_trouble_eligible_game_ids": []
+          },
+          "wins": 0,
+          "draws": 0,
+          "losses": 0,
+          "win_pct": null,
+          "draw_pct": null,
+          "loss_pct": null,
+          "score_pct": null,
+          "analysed_pct": null,
+          "per_game_accuracy": {},
+          "avg_accuracy": null,
+          "acpl": null,
+          "class_counts_all": {
+            "book": 0,
+            "forced": 0,
+            "brilliant": 0,
+            "great": 0,
+            "missed_win": 0,
+            "best": 0,
+            "excellent": 0,
+            "good": 0,
+            "inaccuracy": 0,
+            "mistake": 0,
+            "blunder": 0
+          },
+          "class_counts_scored": {
+            "brilliant": 0,
+            "great": 0,
+            "missed_win": 0,
+            "best": 0,
+            "excellent": 0,
+            "good": 0,
+            "inaccuracy": 0,
+            "mistake": 0,
+            "blunder": 0
+          },
+          "errors_per_game_complete": null,
+          "blunders_per_game_complete": null,
+          "mistakes_per_game_complete": null,
+          "inaccuracies_per_game_complete": null,
+          "rates_per_100_scored_moves": {
+            "brilliant": null,
+            "great": null,
+            "missed_win": null,
+            "best": null,
+            "excellent": null,
+            "good": null,
+            "inaccuracy": null,
+            "mistake": null,
+            "blunder": null
+          },
+          "phase_stats": {
+            "opening": {
+              "scored_move_count": 0,
+              "accuracy": null,
+              "acpl": null,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            },
+            "middlegame": {
+              "scored_move_count": 0,
+              "accuracy": null,
+              "acpl": null,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            },
+            "endgame": {
+              "scored_move_count": 0,
+              "accuracy": null,
+              "acpl": null,
+              "mistakes": 0,
+              "blunders": 0,
+              "missed_wins": 0,
+              "inaccuracies": 0
+            }
+          },
+          "time_trouble": {
+            "inside": {
+              "all_own_clocked_moves": 0,
+              "scored_own_clocked_moves": 0,
+              "errors_mistakes_blunders_missed_wins": 0,
+              "error_rate_all_own_moves_pct": null,
+              "error_rate_scored_moves_pct": null,
+              "accuracy": null
+            },
+            "outside": {
+              "all_own_clocked_moves": 0,
+              "scored_own_clocked_moves": 0,
+              "errors_mistakes_blunders_missed_wins": 0,
+              "error_rate_all_own_moves_pct": null,
+              "error_rate_scored_moves_pct": null,
+              "accuracy": null
+            },
+            "very_fast_blunders": [],
+            "long_thinks": [],
+            "time_spent_ms_by_phase": {
+              "opening": 0,
+              "middlegame": 0,
+              "endgame": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}
