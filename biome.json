@@ -4,6 +4,7 @@
     "includes": [
       "src/**",
       "!src/lib/generated",
+      "!src/assets/cburnett",
       "vite.config.ts",
       "index.html",
       "package.json",

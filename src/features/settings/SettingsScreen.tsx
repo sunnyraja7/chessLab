@@ -6,14 +6,32 @@ import {
   type AppError,
   type AppHealth,
   type AppInfo,
+  type BackupListEntry,
+  createBackup,
+  type DbIntegrityReport,
+  type DbStatusDto,
   fetchAppHealth,
   fetchAppInfo,
+  fetchBackups,
+  fetchDbStatus,
   fetchLicences,
   fetchPlatformInfo,
   type LicencesBundle,
   type PlatformInfo,
+  runDbIntegrityCheck,
 } from "../../lib/ipc";
 import { useTheme } from "../../lib/theme";
+
+function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 1024) {
+    return `${Math.max(0, Math.round(bytes))} B`;
+  }
+  const kib = bytes / 1024;
+  if (kib < 1024) {
+    return `${kib.toFixed(1)} KiB`;
+  }
+  return `${(kib / 1024).toFixed(2)} MiB`;
+}
 
 const KEYBOARD_SHORTCUTS = [
   { keys: "← / →", label: "Previous / next move" },
@@ -37,18 +55,38 @@ interface DiagnosticsSnapshot {
 }
 
 export function SettingsScreen() {
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, themePersistError } = useTheme();
   const [diagnostics, setDiagnostics] = useState<
     LoadState<DiagnosticsSnapshot>
   >({
     status: "loading",
   });
+  const [dbHealth, setDbHealth] = useState<LoadState<DbStatusDto>>({
+    status: "loading",
+  });
+  const [integrity, setIntegrity] = useState<
+    | { status: "idle" }
+    | { status: "running" }
+    | { status: "ready"; data: DbIntegrityReport }
+    | { status: "error"; error: AppError }
+  >({ status: "idle" });
+  const [backups, setBackups] = useState<LoadState<BackupListEntry[]>>({
+    status: "loading",
+  });
+  const [creatingBackup, setCreatingBackup] = useState(false);
+  const [backupActionError, setBackupActionError] = useState<AppError | null>(
+    null,
+  );
+  const [backupSuccess, setBackupSuccess] = useState<string | null>(null);
   const [licences, setLicences] = useState<LoadState<LicencesBundle>>({
     status: "loading",
   });
   const [activeLicenceId, setActiveLicenceId] = useState<string>("");
   const mountedRef = useRef(true);
   const diagnosticsReqRef = useRef(0);
+  const dbReqRef = useRef(0);
+  const integrityReqRef = useRef(0);
+  const backupsReqRef = useRef(0);
   const licencesReqRef = useRef(0);
 
   useEffect(() => {
@@ -112,10 +150,72 @@ export function SettingsScreen() {
     });
   }, []);
 
+  const loadDbStatus = useCallback(async () => {
+    const reqId = ++dbReqRef.current;
+    setDbHealth({ status: "loading" });
+    const result = await fetchDbStatus();
+    if (!mountedRef.current || reqId !== dbReqRef.current) {
+      return;
+    }
+    if (!result.ok) {
+      setDbHealth({ status: "error", error: result.error });
+      return;
+    }
+    setDbHealth({ status: "ready", data: result.data });
+  }, []);
+
+  const handleIntegrityCheck = useCallback(async () => {
+    const reqId = ++integrityReqRef.current;
+    setIntegrity({ status: "running" });
+    const result = await runDbIntegrityCheck();
+    if (!mountedRef.current || reqId !== integrityReqRef.current) {
+      return;
+    }
+    if (!result.ok) {
+      setIntegrity({ status: "error", error: result.error });
+      return;
+    }
+    setIntegrity({ status: "ready", data: result.data });
+  }, []);
+
+  const loadBackups = useCallback(async () => {
+    const reqId = ++backupsReqRef.current;
+    setBackups({ status: "loading" });
+    const result = await fetchBackups();
+    if (!mountedRef.current || reqId !== backupsReqRef.current) {
+      return;
+    }
+    if (!result.ok) {
+      setBackups({ status: "error", error: result.error });
+      return;
+    }
+    setBackups({ status: "ready", data: result.data });
+  }, []);
+
+  const handleCreateBackup = useCallback(async () => {
+    setCreatingBackup(true);
+    setBackupActionError(null);
+    setBackupSuccess(null);
+    const result = await createBackup();
+    if (!mountedRef.current) {
+      return;
+    }
+    setCreatingBackup(false);
+    if (!result.ok) {
+      setBackupActionError(result.error);
+      return;
+    }
+    setBackupSuccess(`Verified backup created: ${result.data.file_name}`);
+    void loadBackups();
+    void loadDbStatus();
+  }, [loadBackups, loadDbStatus]);
+
   useEffect(() => {
     void loadDiagnostics();
+    void loadDbStatus();
+    void loadBackups();
     void loadLicences();
-  }, [loadDiagnostics, loadLicences]);
+  }, [loadDiagnostics, loadDbStatus, loadBackups, loadLicences]);
 
   const activeLicence =
     licences.status === "ready"
@@ -134,7 +234,7 @@ export function SettingsScreen() {
             bundled offline licences.
           </p>
         </div>
-        <span className="phase-badge">Phase 1.1</span>
+        <span className="phase-badge">Phase 1.2</span>
       </header>
 
       <div className="settings-grid">
@@ -143,9 +243,19 @@ export function SettingsScreen() {
             Appearance
           </h2>
           <p className="card-text">
-            Dark theme is active by default. Persistence across restarts will
-            connect to SQLite settings in Phase 1.2.
+            Dark theme is active by default and persisted locally in SQLite
+            settings.
           </p>
+          {themePersistError && (
+            <div style={{ marginTop: 12 }}>
+              <ScreenStateView
+                kind="error"
+                title="Theme could not be saved"
+                message={themePersistError.message}
+                error={themePersistError}
+              />
+            </div>
+          )}
           <fieldset
             className="btn-group"
             aria-label="Theme selection"
@@ -188,6 +298,274 @@ export function SettingsScreen() {
           </ul>
         </section>
       </div>
+
+      <section className="card" aria-labelledby="db-health-heading">
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+            marginBottom: 12,
+          }}
+        >
+          <h2
+            id="db-health-heading"
+            className="card-title"
+            style={{ margin: 0 }}
+          >
+            Database Health
+          </h2>
+          <div className="btn-group">
+            <button
+              type="button"
+              className="btn btn-compact"
+              onClick={() => void loadDbStatus()}
+            >
+              Refresh DB status
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary btn-compact"
+              disabled={
+                integrity.status === "running" ||
+                dbHealth.status !== "ready" ||
+                dbHealth.data.state !== "ready"
+              }
+              onClick={() => void handleIntegrityCheck()}
+            >
+              {integrity.status === "running"
+                ? "Checking…"
+                : "Run integrity check"}
+            </button>
+          </div>
+        </div>
+
+        {dbHealth.status === "loading" && (
+          <ScreenStateView
+            kind="loading"
+            title="Reading database status"
+            message="Checking SQLite schema version, file size, and backup reminder status."
+          />
+        )}
+
+        {dbHealth.status === "error" && (
+          <ScreenStateView
+            kind="error"
+            title="Database status unavailable"
+            message={dbHealth.error.message}
+            error={dbHealth.error}
+          />
+        )}
+
+        {dbHealth.status === "ready" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            {(dbHealth.data.startup_recovery.jobs_requeued > 0 ||
+              dbHealth.data.startup_recovery.runs_marked_partial > 0 ||
+              dbHealth.data.startup_recovery.games_status_synced > 0) && (
+              <ScreenStateView
+                kind="partial"
+                title="Startup recovery ran"
+                message={`Re-queued ${dbHealth.data.startup_recovery.jobs_requeued} interrupted job(s), marked ${dbHealth.data.startup_recovery.runs_marked_partial} run(s) partial, and synced ${dbHealth.data.startup_recovery.games_status_synced} game status row(s).`}
+              />
+            )}
+
+            {dbHealth.data.backup_reminder.should_remind && (
+              <ScreenStateView
+                kind="partial"
+                title="Backup reminder"
+                message={
+                  dbHealth.data.backup_reminder.days_since_backup !== null
+                    ? `Last manual backup was ${dbHealth.data.backup_reminder.days_since_backup} day(s) ago (${dbHealth.data.backup_reminder.games_since_backup} game(s) since backup).`
+                    : `${dbHealth.data.backup_reminder.games_since_backup} game(s) added since last backup.`
+                }
+                recovery="Create a verified local backup below to protect your library."
+              />
+            )}
+
+            {dbHealth.data.error && (
+              <ScreenStateView
+                kind="error"
+                title="Database unavailable"
+                message={dbHealth.data.error.message}
+                error={dbHealth.data.error}
+              />
+            )}
+
+            <dl className="diag-list">
+              <dt>State</dt>
+              <dd>{dbHealth.data.state}</dd>
+              <dt>Schema version</dt>
+              <dd>
+                v{dbHealth.data.schema_version} / v
+                {dbHealth.data.max_schema_version}
+              </dd>
+              <dt>Database size</dt>
+              <dd>{formatBytes(dbHealth.data.db_size_bytes)}</dd>
+              <dt>Active games</dt>
+              <dd>{dbHealth.data.game_count}</dd>
+              <dt>Backup reminder</dt>
+              <dd>
+                {dbHealth.data.backup_reminder.should_remind
+                  ? "Recommended"
+                  : dbHealth.data.game_count === 0
+                    ? "Not needed (0 games)"
+                    : "Up to date"}
+              </dd>
+              <dt>Last manual backup</dt>
+              <dd>{dbHealth.data.backup_reminder.last_backup_at ?? "Never"}</dd>
+            </dl>
+
+            {integrity.status === "error" && (
+              <ScreenStateView
+                kind="error"
+                title="Integrity check failed"
+                message={integrity.error.message}
+                error={integrity.error}
+              />
+            )}
+
+            {integrity.status === "ready" && (
+              <dl className="diag-list" aria-label="Integrity check results">
+                <dt>Integrity check</dt>
+                <dd>
+                  {integrity.data.integrity_ok ? "ok" : "issues detected"}
+                </dd>
+                <dt>Foreign-key errors</dt>
+                <dd>{integrity.data.foreign_key_errors}</dd>
+                <dt>Dangling current_run_id</dt>
+                <dd>{integrity.data.dangling_current_run_ids}</dd>
+                <dt>Checked at</dt>
+                <dd>{integrity.data.checked_at}</dd>
+              </dl>
+            )}
+          </div>
+        )}
+      </section>
+
+      <section className="card" aria-labelledby="backups-heading">
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+            marginBottom: 12,
+          }}
+        >
+          <h2 id="backups-heading" className="card-title" style={{ margin: 0 }}>
+            Backups
+          </h2>
+          <div className="btn-group">
+            <button
+              type="button"
+              className="btn btn-compact"
+              onClick={() => void loadBackups()}
+            >
+              Refresh backups
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary btn-compact"
+              disabled={
+                creatingBackup ||
+                dbHealth.status !== "ready" ||
+                dbHealth.data.state !== "ready"
+              }
+              onClick={() => void handleCreateBackup()}
+            >
+              {creatingBackup ? "Creating…" : "Create backup"}
+            </button>
+          </div>
+        </div>
+
+        {backupSuccess && (
+          <div
+            className="inline-banner"
+            role="status"
+            style={{ marginBottom: 12 }}
+          >
+            <span>{backupSuccess}</span>
+          </div>
+        )}
+
+        {backupActionError && (
+          <div style={{ marginBottom: 12 }}>
+            <ScreenStateView
+              kind="error"
+              title="Backup could not be created"
+              message={backupActionError.message}
+              error={backupActionError}
+            />
+          </div>
+        )}
+
+        {backups.status === "loading" && (
+          <ScreenStateView
+            kind="loading"
+            title="Loading local backups"
+            message="Scanning ChessLabData/backups manifests safely."
+          />
+        )}
+
+        {backups.status === "error" && (
+          <ScreenStateView
+            kind="error"
+            title="Backups unavailable"
+            message={backups.error.message}
+            error={backups.error}
+          />
+        )}
+
+        {backups.status === "ready" && backups.data.length === 0 && (
+          <ScreenStateView
+            kind="empty"
+            title="No backups yet"
+            message="Create a verified local SQLite backup to store a checksummed snapshot in ChessLabData/backups."
+          />
+        )}
+
+        {backups.status === "ready" && backups.data.length > 0 && (
+          <ul className="backup-list" aria-label="Local backups">
+            {backups.data.map((entry) => {
+              const manifest = entry.manifest;
+              const gameCount = manifest?.row_counts.games ?? null;
+              return (
+                <li key={entry.manifest_file_name} className="backup-item">
+                  <div className="backup-item-header">
+                    <span className="mono">{entry.file_name}</span>
+                    <div className="btn-group">
+                      {manifest && (
+                        <span className="shortcut-pill">{manifest.kind}</span>
+                      )}
+                      <span className="state-tag">{entry.status}</span>
+                    </div>
+                  </div>
+                  {manifest ? (
+                    <div className="backup-meta">
+                      <span>{manifest.created_at}</span>
+                      <span>{formatBytes(manifest.size_bytes)}</span>
+                      <span title={manifest.sha256}>
+                        sha256:{manifest.sha256.slice(0, 12)}
+                      </span>
+                      <span>
+                        {gameCount !== null
+                          ? `${gameCount} game(s)`
+                          : "games: n/a"}
+                      </span>
+                    </div>
+                  ) : null}
+                  {entry.error && (
+                    <p className="state-meta" style={{ marginTop: 4 }}>
+                      {entry.error}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
 
       <section className="card" aria-labelledby="diagnostics-heading">
         <div
@@ -246,12 +624,26 @@ export function SettingsScreen() {
             {diagnostics.data.health?.status === "degraded" && (
               <ScreenStateView
                 kind="partial"
-                title="Partial diagnostics or degraded logging"
-                message={
-                  diagnostics.data.health.logging_error ??
-                  "Local file logging is degraded."
+                title={
+                  !diagnostics.data.health.logging_ready &&
+                  diagnostics.data.health.db_status !== "ready"
+                    ? "Local logging and database degraded"
+                    : !diagnostics.data.health.logging_ready
+                      ? "Partial diagnostics or degraded logging"
+                      : "Database degraded"
                 }
-                recovery="Check permissions on your ChessLabData folder if file logging failed."
+                message={
+                  !diagnostics.data.health.logging_ready
+                    ? (diagnostics.data.health.logging_error ??
+                      "Local file logging is degraded.")
+                    : (diagnostics.data.health.db_error ??
+                      `Database status: ${diagnostics.data.health.db_status}.`)
+                }
+                recovery={
+                  !diagnostics.data.health.logging_ready
+                    ? "Check permissions on your ChessLabData folder if file logging failed."
+                    : "Review Database Health above or restart CHESSLAB after checking ChessLabData."
+                }
               />
             )}
             {diagnostics.data.errors[0] && (

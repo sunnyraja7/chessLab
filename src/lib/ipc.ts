@@ -5,25 +5,45 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { AppError } from "./generated/AppError";
 import type { AppHealth } from "./generated/AppHealth";
 import type { AppInfo } from "./generated/AppInfo";
+import type { AppSettingsDto } from "./generated/AppSettingsDto";
+import type { BackupKind } from "./generated/BackupKind";
+import type { BackupListEntry } from "./generated/BackupListEntry";
+import type { BackupManifest } from "./generated/BackupManifest";
+import type { BackupReminderStatus } from "./generated/BackupReminderStatus";
+import type { DbIntegrityReport } from "./generated/DbIntegrityReport";
+import type { DbStatusDto } from "./generated/DbStatusDto";
 import type { ErrorCode } from "./generated/ErrorCode";
 import type { LicenceEntry } from "./generated/LicenceEntry";
 import type { LicencesBundle } from "./generated/LicencesBundle";
 import type { PlatformInfo } from "./generated/PlatformInfo";
 import type { PowerSource } from "./generated/PowerSource";
 import type { PowerStatus } from "./generated/PowerStatus";
+import type { SettingEntryDto } from "./generated/SettingEntryDto";
 import type { SingleInstanceEvent } from "./generated/SingleInstanceEvent";
+import type { StartupRecoverySummary } from "./generated/StartupRecoverySummary";
+import type { ThemeSetting } from "./generated/ThemeSetting";
 
 export type {
   AppError,
   AppHealth,
   AppInfo,
+  AppSettingsDto,
+  BackupKind,
+  BackupListEntry,
+  BackupManifest,
+  BackupReminderStatus,
+  DbIntegrityReport,
+  DbStatusDto,
   ErrorCode,
   LicenceEntry,
   LicencesBundle,
   PlatformInfo,
   PowerSource,
   PowerStatus,
+  SettingEntryDto,
   SingleInstanceEvent,
+  StartupRecoverySummary,
+  ThemeSetting,
 };
 
 export const SINGLE_INSTANCE_EVENT = "app://single-instance";
@@ -49,7 +69,11 @@ const ERROR_CODE_MAP: Record<ErrorCode, true> = {
   OCR_FAILED: true,
   TABLEBASE_INVALID: true,
   BACKUP_FAILED: true,
+  BACKUP_VERIFY_FAILED: true,
+  BACKUP_PATH_INVALID: true,
   RESTORE_FAILED: true,
+  SETTINGS_INVALID_KEY: true,
+  SETTINGS_INVALID_VALUE: true,
   SECOND_INSTANCE: true,
   PATH_INVALID: true,
   LOGGING_FAILED: true,
@@ -225,6 +249,40 @@ export function fetchPlatformInfo(): Promise<IpcResult<PlatformInfo>> {
 
 export function fetchLicences(): Promise<IpcResult<LicencesBundle>> {
   return callCommand<LicencesBundle>("app_get_licences");
+}
+
+export function fetchDbStatus(): Promise<IpcResult<DbStatusDto>> {
+  return callCommand<DbStatusDto>("db_status");
+}
+
+export function runDbIntegrityCheck(): Promise<IpcResult<DbIntegrityReport>> {
+  return callCommand<DbIntegrityReport>("db_integrity_check");
+}
+
+export function fetchSetting(key: string): Promise<IpcResult<SettingEntryDto>> {
+  return callCommand<SettingEntryDto>("settings_get", { key });
+}
+
+export function updateSetting(
+  key: string,
+  valueJson: string,
+): Promise<IpcResult<SettingEntryDto>> {
+  return callCommand<SettingEntryDto>("settings_set", {
+    key,
+    valueJson,
+  });
+}
+
+export function fetchAllSettings(): Promise<IpcResult<AppSettingsDto>> {
+  return callCommand<AppSettingsDto>("settings_get_all");
+}
+
+export function createBackup(): Promise<IpcResult<BackupManifest>> {
+  return callCommand<BackupManifest>("backup_create");
+}
+
+export function fetchBackups(): Promise<IpcResult<BackupListEntry[]>> {
+  return callCommand<BackupListEntry[]>("backup_list");
 }
 
 export async function listenSingleInstance(

@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { ScreenStateView } from "../components/ScreenStateView";
 import { StatusBar } from "../components/StatusBar";
+import { DbRecoveryScreen } from "../features/settings/DbRecoveryScreen";
 import {
   type AppHealth,
   type AppInfo,
+  type DbStatusDto,
   fetchAppHealth,
   fetchAppInfo,
+  fetchDbStatus,
   listenSingleInstance,
 } from "../lib/ipc";
 import { ShortcutProvider, useShortcut } from "../lib/shortcuts";
@@ -65,7 +68,11 @@ function AppShell({ initialScreen = "dashboard" }: AppShellProps) {
   const [activeId, setActiveId] = useState<ScreenId>(initialScreen);
   const [appInfo, setAppInfo] = useState<AppInfo | null>(null);
   const [health, setHealth] = useState<AppHealth | null>(null);
+  const [dbStatus, setDbStatus] = useState<DbStatusDto | null>(null);
+  const [retryingDb, setRetryingDb] = useState(false);
   const [instanceNotice, setInstanceNotice] = useState<string | null>(null);
+  const mountedRef = useRef(true);
+  const statusReqRef = useRef(0);
 
   useShortcut(
     "escape",
@@ -75,33 +82,49 @@ function AppShell({ initialScreen = "dashboard" }: AppShellProps) {
     instanceNotice !== null,
   );
 
-  useEffect(() => {
-    let active = true;
+  const loadStartupStatus = useCallback(async (isRetry: boolean) => {
+    const reqId = ++statusReqRef.current;
+    if (isRetry) {
+      setRetryingDb(true);
+    }
+    const [infoRes, healthRes, dbRes] = await Promise.all([
+      fetchAppInfo(),
+      fetchAppHealth(),
+      fetchDbStatus(),
+    ]);
+    if (!mountedRef.current || reqId !== statusReqRef.current) {
+      return;
+    }
+    if (infoRes.ok) {
+      setAppInfo(infoRes.data);
+    }
+    if (healthRes.ok) {
+      setHealth(healthRes.data);
+    }
+    if (dbRes.ok) {
+      setDbStatus(dbRes.data);
+    } else if (dbRes.error.code !== "IPC_UNAVAILABLE") {
+      setDbStatus(null);
+    }
+    if (isRetry) {
+      setRetryingDb(false);
+    }
+  }, []);
 
-    void Promise.all([fetchAppInfo(), fetchAppHealth()]).then(
-      ([infoRes, healthRes]) => {
-        if (!active) {
-          return;
-        }
-        if (infoRes.ok) {
-          setAppInfo(infoRes.data);
-        }
-        if (healthRes.ok) {
-          setHealth(healthRes.data);
-        }
-      },
-    );
+  useEffect(() => {
+    mountedRef.current = true;
+    void loadStartupStatus(false);
 
     let unlisten: (() => void) | null = null;
     void listenSingleInstance(() => {
-      if (active) {
+      if (mountedRef.current) {
         setInstanceNotice(
           "Another CHESSLAB launch request was received and focused on this window.",
         );
       }
     })
       .then((fn) => {
-        if (!active) {
+        if (!mountedRef.current) {
           fn?.();
         } else {
           unlisten = fn;
@@ -112,10 +135,23 @@ function AppShell({ initialScreen = "dashboard" }: AppShellProps) {
       });
 
     return () => {
-      active = false;
+      mountedRef.current = false;
       unlisten?.();
     };
-  }, []);
+  }, [loadStartupStatus]);
+
+  if (dbStatus && dbStatus.state !== "ready") {
+    return (
+      <div className="app-shell">
+        <DbRecoveryScreen
+          status={dbStatus}
+          retrying={retryingDb}
+          onRetry={() => void loadStartupStatus(true)}
+        />
+        <StatusBar appInfo={appInfo} health={health} />
+      </div>
+    );
+  }
 
   const activeRoute: AppRoute =
     APP_ROUTES.find((route) => route.id === activeId) ??

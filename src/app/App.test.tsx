@@ -24,23 +24,69 @@ vi.mock("@tauri-apps/api/event", () => ({
   ),
 }));
 
+let dbStateOverride: Record<string, unknown> | null = null;
+
+function defaultDbStatus() {
+  return {
+    state: "ready",
+    schema_version: 1,
+    max_schema_version: 1,
+    db_size_bytes: 4096,
+    db_path: "/tmp/ChessLabData/chesslab.db",
+    game_count: 0,
+    startup_recovery: {
+      jobs_requeued: 0,
+      runs_marked_partial: 0,
+      games_status_synced: 0,
+    },
+    backup_reminder: {
+      should_remind: false,
+      days_since_backup: null,
+      games_since_backup: 0,
+      last_backup_at: null,
+      total_games: 0,
+    },
+    error: null,
+  };
+}
+
 vi.mock("@tauri-apps/api/core", () => ({
-  invoke: vi.fn(async (cmd: string) => {
-    if (cmd === "app_info") {
-      return {
-        name: "CHESSLAB",
-        version: "0.1.0",
-        identifier: "app.chesslab.desktop",
-        license: "GPL-3.0-or-later",
-      };
+  invoke: vi.fn(async (cmd: string, args?: Record<string, unknown>) => {
+    switch (cmd) {
+      case "app_info":
+        return {
+          name: "CHESSLAB",
+          version: "0.1.0",
+          identifier: "app.chesslab.desktop",
+          license: "GPL-3.0-or-later",
+        };
+      case "app_health":
+        return {
+          status: dbStateOverride ? "degraded" : "ok",
+          logging_ready: true,
+          logging_error: null,
+          data_dir: "/tmp/ChessLabData",
+          debug_logging: false,
+          db_status: dbStateOverride ? String(dbStateOverride.state) : "ready",
+          db_error: dbStateOverride ? "Database unavailable" : null,
+        };
+      case "db_status":
+        return dbStateOverride ?? defaultDbStatus();
+      case "settings_get":
+        return {
+          key: String(args?.key ?? "theme"),
+          value_json: '"dark"',
+        };
+      case "settings_set":
+        return {
+          key: String(args?.key ?? "theme"),
+          value_json: String(args?.valueJson ?? '"dark"'),
+        };
+      case "backup_list":
+        return [];
+      default:
+        return null;
     }
-    return {
-      status: "ok",
-      logging_ready: true,
-      logging_error: null,
-      data_dir: "/tmp/ChessLabData",
-      debug_logging: false,
-    };
   }),
 }));
 
@@ -61,6 +107,7 @@ const EXPECTED_SCREENS = [
 
 afterEach(() => {
   cleanup();
+  dbStateOverride = null;
   listenHandlers.clear();
   delete (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__;
   delete document.documentElement.dataset.theme;
@@ -197,5 +244,41 @@ describe("App shell", () => {
     });
     window.dispatchEvent(afterEvent);
     expect(afterEvent.defaultPrevented).toBe(false);
+  });
+
+  it("renders DbRecoveryScreen on schema_too_new and recovers into the shell on Retry", async () => {
+    (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__ = {};
+    dbStateOverride = {
+      ...defaultDbStatus(),
+      state: "schema_too_new",
+      schema_version: 0,
+      max_schema_version: 1,
+      error: {
+        code: "MIGRATION_DOWNGRADE",
+        message: "This database was created by a newer CHESSLAB version.",
+        detail: "database schema version 2 > supported 1",
+        recovery: "Install the newer version to open it safely.",
+      },
+    };
+
+    render(<App />);
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Database created by a newer version",
+      }),
+    ).toBeTruthy();
+    expect(screen.getByText(/MIGRATION_DOWNGRADE/)).toBeTruthy();
+    expect(
+      screen.getByText(/Your original database file has been left untouched/),
+    ).toBeTruthy();
+    expect(screen.getByText("DB schema_too_new")).toBeTruthy();
+
+    dbStateOverride = null;
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(
+      await screen.findByRole("heading", { name: "Dashboard" }),
+    ).toBeTruthy();
+    expect(screen.getByText("DB & logs OK")).toBeTruthy();
   });
 });

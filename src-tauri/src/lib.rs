@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+pub mod backup;
 pub mod commands;
+pub mod db;
 pub mod error;
 pub mod logging;
 pub mod platform;
@@ -16,23 +18,70 @@ fn initialize_app_state() -> commands::AppState {
     match platform::data_dir(None) {
         Ok(dir) => {
             let logs = platform::logs_dir(&dir);
-            match logging::AppLogger::new(logging::LoggerConfig::with_defaults(logs)) {
-                Ok(logger) => {
-                    let logger = Arc::new(logger);
-                    let logging_error = logger
-                        .log_event(logging::LogLevel::Info, "app", "app_started", None, None)
-                        .err()
-                        .map(|err| err.message);
-                    commands::AppState {
-                        data_dir: Some(dir),
-                        logger: Some(logger),
-                        logging_error,
+            let (logger, logging_error) =
+                match logging::AppLogger::new(logging::LoggerConfig::with_defaults(logs)) {
+                    Ok(logger) => {
+                        let logger = Arc::new(logger);
+                        let start_err = logger
+                            .log_event(logging::LogLevel::Info, "app", "app_started", None, None)
+                            .err()
+                            .map(|err| err.message);
+                        (Some(logger), start_err)
                     }
+                    Err(err) => (None, Some(err.message)),
+                };
+
+            let db_state = match db::Database::open(&dir) {
+                Ok(database) => {
+                    if let Some(log) = &logger {
+                        let recovery = database.startup_recovery();
+                        if recovery.jobs_requeued > 0
+                            || recovery.runs_marked_partial > 0
+                            || recovery.games_status_synced > 0
+                        {
+                            let _ = log.log_event(
+                                logging::LogLevel::Info,
+                                "db",
+                                "startup_recovery_completed",
+                                None,
+                                Some(&format!(
+                                    "jobs={} runs={} games={}",
+                                    recovery.jobs_requeued,
+                                    recovery.runs_marked_partial,
+                                    recovery.games_status_synced
+                                )),
+                            );
+                        } else {
+                            let _ = log.log_event(
+                                logging::LogLevel::Info,
+                                "db",
+                                "db_opened",
+                                None,
+                                None,
+                            );
+                        }
+                    }
+                    commands::DbHandleState::Ready(Arc::new(database))
                 }
-                Err(err) => commands::AppState::degraded(Some(dir), err.message),
+                Err(err) => {
+                    if let Some(log) = &logger {
+                        let _ = log.log_app_error("db", &err);
+                    }
+                    commands::DbHandleState::Unavailable(err)
+                }
+            };
+
+            commands::AppState {
+                data_dir: Some(dir),
+                logger,
+                logging_error,
+                db: db_state,
             }
         }
-        Err(err) => commands::AppState::degraded(None, err.message),
+        Err(err) => {
+            let msg = err.message.clone();
+            commands::AppState::degraded(None, msg, err)
+        }
     }
 }
 
@@ -114,7 +163,14 @@ pub fn run() {
             commands::app_info,
             commands::app_health,
             commands::app_platform_info,
-            commands::app_get_licences
+            commands::app_get_licences,
+            commands::db_status,
+            commands::db_integrity_check,
+            commands::settings_get,
+            commands::settings_set,
+            commands::settings_get_all,
+            commands::backup_create,
+            commands::backup_list
         ])
         .run(tauri::generate_context!())
         .expect("error while running CHESSLAB");

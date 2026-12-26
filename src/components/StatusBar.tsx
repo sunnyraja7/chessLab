@@ -67,9 +67,11 @@ export function StatusBar({ appInfo, health }: StatusBarProps) {
         <span className={healthDotClass} aria-hidden="true" />
         <span className="mono">
           {health
-            ? health.status === "ok"
-              ? "Logs OK"
-              : "Logs degraded"
+            ? health.db_status !== "ready"
+              ? `DB ${health.db_status}`
+              : health.status === "ok"
+                ? "DB & logs OK"
+                : "Logs degraded"
             : "Backend standby"}
         </span>
         <span className="shortcut-pill">Theme: {theme}</span>

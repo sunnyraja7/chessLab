@@ -36,7 +36,11 @@ pub enum ErrorCode {
     OcrFailed,
     TablebaseInvalid,
     BackupFailed,
+    BackupVerifyFailed,
+    BackupPathInvalid,
     RestoreFailed,
+    SettingsInvalidKey,
+    SettingsInvalidValue,
     SecondInstance,
     PathInvalid,
     LoggingFailed,
@@ -72,7 +76,11 @@ impl ErrorCode {
             Self::OcrFailed => "OCR_FAILED",
             Self::TablebaseInvalid => "TABLEBASE_INVALID",
             Self::BackupFailed => "BACKUP_FAILED",
+            Self::BackupVerifyFailed => "BACKUP_VERIFY_FAILED",
+            Self::BackupPathInvalid => "BACKUP_PATH_INVALID",
             Self::RestoreFailed => "RESTORE_FAILED",
+            Self::SettingsInvalidKey => "SETTINGS_INVALID_KEY",
+            Self::SettingsInvalidValue => "SETTINGS_INVALID_VALUE",
             Self::SecondInstance => "SECOND_INSTANCE",
             Self::PathInvalid => "PATH_INVALID",
             Self::LoggingFailed => "LOGGING_FAILED",
@@ -126,8 +134,20 @@ impl ErrorCode {
             Self::BackupFailed => {
                 "Your existing data is untouched. Check available disk space and folder permissions, then retry the backup."
             }
+            Self::BackupVerifyFailed => {
+                "The temporary backup did not pass verification and was discarded. Your live database is untouched; run an integrity check and retry."
+            }
+            Self::BackupPathInvalid => {
+                "Choose a backup filename stored directly inside ChessLabData/backups without path separators or symlinks."
+            }
             Self::RestoreFailed => {
                 "Your previous data is untouched. Choose a verified backup archive and retry."
+            }
+            Self::SettingsInvalidKey => {
+                "Use a supported CHESSLAB setting key and refresh the Settings screen."
+            }
+            Self::SettingsInvalidValue => {
+                "Provide a valid value for this setting or reset the corrupted setting entry."
             }
             Self::SecondInstance => "Switch to the already-open CHESSLAB window.",
             Self::PathInvalid => {
@@ -238,6 +258,43 @@ impl AppError {
         detail: Option<impl Into<String>>,
     ) -> Self {
         Self::with_default_recovery(ErrorCode::LicenceReadFailed, message, detail)
+    }
+
+    #[must_use]
+    pub fn backup_failed(message: impl Into<String>, detail: Option<impl Into<String>>) -> Self {
+        Self::with_default_recovery(ErrorCode::BackupFailed, message, detail)
+    }
+
+    #[must_use]
+    pub fn backup_verify_failed(
+        message: impl Into<String>,
+        detail: Option<impl Into<String>>,
+    ) -> Self {
+        Self::with_default_recovery(ErrorCode::BackupVerifyFailed, message, detail)
+    }
+
+    #[must_use]
+    pub fn backup_path_invalid(
+        message: impl Into<String>,
+        detail: Option<impl Into<String>>,
+    ) -> Self {
+        Self::with_default_recovery(ErrorCode::BackupPathInvalid, message, detail)
+    }
+
+    #[must_use]
+    pub fn settings_invalid_key(
+        message: impl Into<String>,
+        detail: Option<impl Into<String>>,
+    ) -> Self {
+        Self::with_default_recovery(ErrorCode::SettingsInvalidKey, message, detail)
+    }
+
+    #[must_use]
+    pub fn settings_invalid_value(
+        message: impl Into<String>,
+        detail: Option<impl Into<String>>,
+    ) -> Self {
+        Self::with_default_recovery(ErrorCode::SettingsInvalidValue, message, detail)
     }
 
     #[must_use]

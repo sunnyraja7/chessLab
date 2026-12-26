@@ -481,6 +481,83 @@ pub fn format_utc_rfc3339(time: SystemTime) -> String {
     format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}.{millis:03}Z")
 }
 
+/// Formats a [`SystemTime`] as a filename-safe UTC timestamp (`YYYYMMDDTHHMMSSmmmZ`).
+#[must_use]
+pub fn format_utc_compact(time: SystemTime) -> String {
+    let duration = time.duration_since(UNIX_EPOCH).unwrap_or_default();
+    let total_secs = duration.as_secs();
+    let millis = duration.subsec_millis();
+
+    let days = i64::try_from(total_secs / 86_400).unwrap_or(0);
+    let secs_of_day = total_secs % 86_400;
+    let hour = secs_of_day / 3_600;
+    let minute = (secs_of_day % 3_600) / 60;
+    let second = secs_of_day % 60;
+
+    let (year, month, day) = civil_from_days(days);
+    format!("{year:04}{month:02}{day:02}T{hour:02}{minute:02}{second:02}{millis:03}Z")
+}
+
+/// Parses a UTC RFC 3339 timestamp (`YYYY-MM-DDTHH:MM:SSZ` or with fractional seconds)
+/// into whole Unix seconds. Rejects invalid calendar dates and non-UTC offsets.
+#[must_use]
+pub fn parse_utc_rfc3339_secs(raw: &str) -> Option<i64> {
+    let bytes = raw.as_bytes();
+    if bytes.len() < 20 || !raw.ends_with('Z') {
+        return None;
+    }
+    if bytes[4] != b'-'
+        || bytes[7] != b'-'
+        || (bytes[10] != b'T' && bytes[10] != b't')
+        || bytes[13] != b':'
+        || bytes[16] != b':'
+    {
+        return None;
+    }
+
+    let year: i64 = parse_ascii_digits(&raw[0..4])?;
+    let month: u32 = u32::try_from(parse_ascii_digits(&raw[5..7])?).ok()?;
+    let day: u32 = u32::try_from(parse_ascii_digits(&raw[8..10])?).ok()?;
+    let hour: i64 = parse_ascii_digits(&raw[11..13])?;
+    let minute: i64 = parse_ascii_digits(&raw[14..16])?;
+    let second: i64 = parse_ascii_digits(&raw[17..19])?;
+
+    if !(1..=12).contains(&month)
+        || !(1..=31).contains(&day)
+        || !(0..=23).contains(&hour)
+        || !(0..=59).contains(&minute)
+        || !(0..=59).contains(&second)
+    {
+        return None;
+    }
+
+    let tail = &raw[19..raw.len() - 1];
+    if !tail.is_empty() {
+        let frac = tail.strip_prefix('.')?;
+        if frac.is_empty() || !frac.bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+    }
+
+    let days = days_from_civil(year, month, day);
+    // Reject impossible calendar dates like Feb 30 or Apr 31 via round-trip check.
+    if civil_from_days(days) != (year, month, day) {
+        return None;
+    }
+
+    let secs = days
+        .checked_mul(86_400)?
+        .checked_add(hour * 3_600 + minute * 60 + second)?;
+    Some(secs)
+}
+
+fn parse_ascii_digits(segment: &str) -> Option<i64> {
+    if segment.is_empty() || !segment.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    segment.parse::<i64>().ok()
+}
+
 /// Howard Hinnant's civil-from-days algorithm (days since 1970-01-01).
 fn civil_from_days(days_since_epoch: i64) -> (i64, u32, u32) {
     let z = days_since_epoch + 719_468;
@@ -500,6 +577,19 @@ fn civil_from_days(days_since_epoch: i64) -> (i64, u32, u32) {
         u32::try_from(m).unwrap_or(1),
         u32::try_from(d).unwrap_or(1),
     )
+}
+
+/// Howard Hinnant's inverse days-from-civil algorithm (days since 1970-01-01).
+fn days_from_civil(year: i64, month: u32, day: u32) -> i64 {
+    let m = i64::from(month);
+    let d = i64::from(day);
+    let y = if m <= 2 { year - 1 } else { year };
+    let era = if y >= 0 { y } else { y - 399 } / 400;
+    let yoe = y - era * 400;
+    let mp = if m > 2 { m - 3 } else { m + 9 };
+    let doy = (153 * mp + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146_097 + doe - 719_468
 }
 
 #[cfg(test)]
@@ -538,6 +628,24 @@ mod tests {
         // 2026-12-25T00:00:00.000Z = 1798156800
         let dec = UNIX_EPOCH + Duration::from_secs(1_798_156_800);
         assert_eq!(format_utc_rfc3339(dec), "2026-12-25T00:00:00.000Z");
+        assert_eq!(format_utc_compact(dec), "20261225T000000000Z");
+
+        assert_eq!(parse_utc_rfc3339_secs("1970-01-01T00:00:00Z"), Some(0));
+        assert_eq!(
+            parse_utc_rfc3339_secs("2024-02-29T12:34:56.789Z"),
+            Some(1_709_210_096)
+        );
+        assert_eq!(
+            parse_utc_rfc3339_secs("2026-12-25T00:00:00.000Z"),
+            Some(1_798_156_800)
+        );
+        // Reject impossible dates and non-UTC formats.
+        assert_eq!(parse_utc_rfc3339_secs("2025-02-29T00:00:00Z"), None);
+        assert_eq!(parse_utc_rfc3339_secs("2026-04-31T00:00:00Z"), None);
+        assert_eq!(parse_utc_rfc3339_secs("2026-13-01T00:00:00Z"), None);
+        assert_eq!(parse_utc_rfc3339_secs("2026-12-25T00:00:00+02:00"), None);
+        assert_eq!(parse_utc_rfc3339_secs("2026-12-25T00:00:00.Z"), None);
+        assert_eq!(parse_utc_rfc3339_secs("not-a-timestamp"), None);
     }
 
     #[test]
