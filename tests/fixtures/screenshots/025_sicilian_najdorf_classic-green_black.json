@@ -1,0 +1,39 @@
+{
+  "id": "025_sicilian_najdorf_classic-green_black",
+  "image": "025_sicilian_najdorf_classic-green_black.png",
+  "fen": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
+  "placement": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R",
+  "orientation": "black",
+  "theme": "classic-green",
+  "image_size": [
+    544,
+    544
+  ],
+  "board_bbox": [
+    16,
+    16,
+    512,
+    512
+  ],
+  "square_size": 64,
+  "highlights": [
+    "b2",
+    "e6"
+  ],
+  "selected_square": null,
+  "arrows": [
+    {
+      "from": "d8",
+      "to": "c6"
+    },
+    {
+      "from": "d6",
+      "to": "b6"
+    }
+  ],
+  "coordinates": true,
+  "jpeg_roundtrip_quality": 86,
+  "renderer": "chrome-svg+pil",
+  "piece_set": "cburnett",
+  "seed": 42
+}

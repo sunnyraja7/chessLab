@@ -1,0 +1,39 @@
+{
+  "id": "017_sicilian_najdorf_warm-wood_black",
+  "image": "017_sicilian_najdorf_warm-wood_black.png",
+  "fen": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
+  "placement": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R",
+  "orientation": "black",
+  "theme": "warm-wood",
+  "image_size": [
+    544,
+    544
+  ],
+  "board_bbox": [
+    16,
+    16,
+    512,
+    512
+  ],
+  "square_size": 64,
+  "highlights": [
+    "a1",
+    "d3"
+  ],
+  "selected_square": null,
+  "arrows": [
+    {
+      "from": "a6",
+      "to": "c6"
+    },
+    {
+      "from": "c8",
+      "to": "b3"
+    }
+  ],
+  "coordinates": true,
+  "jpeg_roundtrip_quality": 89,
+  "renderer": "chrome-svg+pil",
+  "piece_set": "cburnett",
+  "seed": 42
+}

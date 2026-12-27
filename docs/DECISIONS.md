@@ -171,3 +171,31 @@ All decisions below apply to `docs/SPEC.md` without modifying `docs/SPEC.md` its
      - `cargo audit` (454 locked crates) reports 0 vulnerabilities and 3 allowed `unmaintained` warnings on Linux D-Bus transitive crates pulled by `tauri-plugin-single-instance 2.5.5` → `zbus 5.19.0`: `zbus_names 4.3.5` (`RUSTSEC-2026-0371`), `zvariant 5.15.1` (`RUSTSEC-2026-0370`), `zvariant_derive 5.15.1` (`RUSTSEC-2026-0372`).
      - `cargo::unused_dependencies` warns on `encoding_rs` and `pgn-reader` while module stubs are placeholders; expected to clear once `pgn/` and `chess/` implementations land.
   6. **Asset preservation (`.gitattributes`):** Added `src/assets/cburnett/*.svg binary`, `tests/fixtures/pgn/windows_1252.pgn -text`, and `tests/fixtures/pgn/utf8_bom.pgn -text` so git blobs match exact SHA-256 hashes of the CRLF Wikimedia Commons SVGs and raw CP1252/UTF-8 BOM fixtures.
+
+## ADR-018: Wave 4 Prep — Phase 6–8 Dependencies, Minimal Features, Offline OCR Staging & CSP Update
+- **Status:** Accepted (2026-12-27) — implements `ADR-008`, `ADR-009`; amends `ADR-012` CSP for local Tesseract WASM
+- **Decision:**
+  1. **Exact Phase 6–8 Rust pins (`src-tauri/Cargo.toml`, all compatible with `shakmaty = 0.30.3` and `rustc 1.100.0`):**
+     - `shakmaty-syzygy = "=0.28.1"` (`GPL-3.0-or-later`, MSRV `1.95`, requires `shakmaty ^0.30`; newer `0.29.0` intentionally deferred).
+     - `image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg", "webp"] }` (`MIT OR Apache-2.0`, MSRV `1.88.0`).
+     - `imageproc = { version = "=0.27.0", default-features = false }` (`MIT`, MSRV `1.87.0`; disabling defaults prevents pulling `image/default` codecs such as `avif`/`exr`/`tiff`/`gif`, plus `ab_glyph`/`rustdct`/`rayon`).
+     - `tract-onnx = { version = "=0.23.12", default-features = false }` (`MIT OR Apache-2.0`, MSRV `1.91`; omits optional `tract-transformers`).
+     - `zip = { version = "=9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }` (`MIT`, MSRV `1.89`; pure-Rust deflate via `zlib-rs` for `.clbackup`, omitting `aes-crypto`/`bzip2`/`lzma`/`ppmd`/`xz`/`zstd`/`time`).
+     - Registered module stubs `pub mod library;` (`src-tauri/src/library/mod.rs`) and `pub mod vision;` (`src-tauri/src/vision/mod.rs`) in `src-tauri/src/lib.rs`.
+  2. **Exact Phase 7–8 npm pins (`package.json`, `--save-exact`):**
+     - `tesseract.js@7.0.0` (`Apache-2.0`; npm blocked `opencollective-postinstall` script — intended).
+     - `tesseract.js-core@7.0.0` (`Apache-2.0`, explicit pin; npm `latest` lags at `6.1.2`).
+     - `pdfmake@0.3.16` (`MIT`, no bundled `.d.ts` in package metadata).
+     - `@types/pdfmake@0.3.6` (`MIT`, `devDependencies`).
+  3. **Offline OCR asset staging (`public/ocr/`, 8.6 MB tracked) & `eng.traineddata` policy:**
+     - Staged verbatim from `node_modules/` with SHA-256 checksums and usage contract in `public/ocr/README.md`: `worker.min.js`, `worker.min.js.LICENSE.txt`, and the three LSTM core pairs (`tesseract-core-lstm.{js,wasm}`, `tesseract-core-simd-lstm.{js,wasm}`, `tesseract-core-relaxedsimd-lstm.{js,wasm}`). Base64-wrapped `*.wasm.js` bundles (~11.4 MB) are omitted; Phase 7.4 must pass an explicit `.js` `corePath` (e.g., `"/ocr/tesseract-core-lstm.js"`), `workerPath: "/ocr/worker.min.js"`, `workerBlobURL: false`, and `gzip: false` (never a directory `corePath`, which triggers `*.wasm.js` lookups).
+     - `src-tauri/resources/ocr/eng.traineddata` (`tessdata_fast`, `Apache-2.0`, 4,113,088 B, SHA-256 `7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2`) remains gitignored via `.gitignore` and must be supplied to Tesseract locally via Rust IPC / local resource path (never CDN).
+  4. **CSP update (`src-tauri/tauri.conf.json`, amends `ADR-012`):**
+     - Updated `script-src 'self'` → `script-src 'self' 'wasm-unsafe-eval'` strictly for local bundled Tesseract WebAssembly execution. `worker-src 'self' blob:;` retained; zero remote origins added (`connect-src ipc: http://ipc.localhost https://ipc.localhost`). Runtime offline verification remains a Phase 7.4 exit gate.
+  5. **Synthetic screenshot fixtures (`tests/fixtures/screenshots/`):**
+     - Generated 52 PNG+JSON pairs + `index.json` (105 files, 5.7 MB) via `python3 tools/generate-synthetic-boards.py --output-dir tests/fixtures/screenshots --count 52 --jpeg-roundtrip` using verified Wikimedia `cburnett` SVGs (`renderer=chrome-svg+pil`, `seed=42`).
+  6. **Audit & warning status:**
+     - `cargo audit` (533 locked crates, up from 454): **0 vulnerabilities**, same 3 pre-existing allowed `unmaintained` warnings from `tauri-plugin-single-instance 2.5.5` → `zbus 5.19.0` (`RUSTSEC-2026-0370`, `RUSTSEC-2026-0371`, `RUSTSEC-2026-0372`).
+     - `npm audit` (168 packages): **0 vulnerabilities**. Non-fatal `EBADENGINE` warning on `@lichess-org/chessground@10.5.0` (Node `>=24` vs dev VM `v22.23.5`) unchanged.
+     - Expected `cargo::unused_dependencies` warnings on `imageproc`, `shakmaty-syzygy`, `tract-onnx`, and `zip` until Wave 4B implements `vision/`, `tablebase/`, and `.clbackup` archive handling.
+

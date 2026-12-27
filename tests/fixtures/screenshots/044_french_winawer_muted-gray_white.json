@@ -1,0 +1,30 @@
+{
+  "id": "044_french_winawer_muted-gray_white",
+  "image": "044_french_winawer_muted-gray_white.png",
+  "fen": "rnbqk1nr/pp3ppp/4p3/2pp4/1bPP4/2N5/PP3PPP/R1BQKBNR w KQkq - 2 5",
+  "placement": "rnbqk1nr/pp3ppp/4p3/2pp4/1bPP4/2N5/PP3PPP/R1BQKBNR",
+  "orientation": "white",
+  "theme": "muted-gray",
+  "image_size": [
+    544,
+    544
+  ],
+  "board_bbox": [
+    16,
+    16,
+    512,
+    512
+  ],
+  "square_size": 64,
+  "highlights": [
+    "b3",
+    "f5"
+  ],
+  "selected_square": "h8",
+  "arrows": [],
+  "coordinates": true,
+  "jpeg_roundtrip_quality": 77,
+  "renderer": "chrome-svg+pil",
+  "piece_set": "cburnett",
+  "seed": 42
+}

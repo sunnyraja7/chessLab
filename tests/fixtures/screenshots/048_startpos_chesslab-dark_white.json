@@ -1,0 +1,27 @@
+{
+  "id": "048_startpos_chesslab-dark_white",
+  "image": "048_startpos_chesslab-dark_white.png",
+  "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "placement": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR",
+  "orientation": "white",
+  "theme": "chesslab-dark",
+  "image_size": [
+    544,
+    544
+  ],
+  "board_bbox": [
+    16,
+    16,
+    512,
+    512
+  ],
+  "square_size": 64,
+  "highlights": [],
+  "selected_square": null,
+  "arrows": [],
+  "coordinates": true,
+  "jpeg_roundtrip_quality": 89,
+  "renderer": "chrome-svg+pil",
+  "piece_set": "cburnett",
+  "seed": 42
+}

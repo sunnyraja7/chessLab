@@ -1,0 +1,32 @@
+{
+  "id": "027_queens_gambit_declined_warm-wood_black",
+  "image": "027_queens_gambit_declined_warm-wood_black.png",
+  "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 4",
+  "placement": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR",
+  "orientation": "black",
+  "theme": "warm-wood",
+  "image_size": [
+    544,
+    544
+  ],
+  "board_bbox": [
+    16,
+    16,
+    512,
+    512
+  ],
+  "square_size": 64,
+  "highlights": [],
+  "selected_square": null,
+  "arrows": [
+    {
+      "from": "h8",
+      "to": "g1"
+    }
+  ],
+  "coordinates": false,
+  "jpeg_roundtrip_quality": 89,
+  "renderer": "chrome-svg+pil",
+  "piece_set": "cburnett",
+  "seed": 42
+}

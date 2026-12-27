@@ -1,0 +1,39 @@
+{
+  "id": "023_middlegame_tactics_chesslab-dark_black",
+  "image": "023_middlegame_tactics_chesslab-dark_black.png",
+  "fen": "r2q1rk1/pp2ppbp/2np1np1/2p5/2PP4/2N1PN2/PP2BPPP/R1BQ1RK1 w - - 0 8",
+  "placement": "r2q1rk1/pp2ppbp/2np1np1/2p5/2PP4/2N1PN2/PP2BPPP/R1BQ1RK1",
+  "orientation": "black",
+  "theme": "chesslab-dark",
+  "image_size": [
+    544,
+    544
+  ],
+  "board_bbox": [
+    16,
+    16,
+    512,
+    512
+  ],
+  "square_size": 64,
+  "highlights": [
+    "b8",
+    "g2"
+  ],
+  "selected_square": null,
+  "arrows": [
+    {
+      "from": "d4",
+      "to": "c8"
+    },
+    {
+      "from": "c3",
+      "to": "h8"
+    }
+  ],
+  "coordinates": false,
+  "jpeg_roundtrip_quality": 90,
+  "renderer": "chrome-svg+pil",
+  "piece_set": "cburnett",
+  "seed": 42
+}

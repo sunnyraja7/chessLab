@@ -1,0 +1,39 @@
+{
+  "id": "019_queens_gambit_declined_muted-gray_black",
+  "image": "019_queens_gambit_declined_muted-gray_black.png",
+  "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 4",
+  "placement": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR",
+  "orientation": "black",
+  "theme": "muted-gray",
+  "image_size": [
+    544,
+    544
+  ],
+  "board_bbox": [
+    16,
+    16,
+    512,
+    512
+  ],
+  "square_size": 64,
+  "highlights": [
+    "d5",
+    "f8"
+  ],
+  "selected_square": null,
+  "arrows": [
+    {
+      "from": "f1",
+      "to": "b7"
+    },
+    {
+      "from": "c4",
+      "to": "b8"
+    }
+  ],
+  "coordinates": false,
+  "jpeg_roundtrip_quality": 87,
+  "renderer": "chrome-svg+pil",
+  "piece_set": "cburnett",
+  "seed": 42
+}

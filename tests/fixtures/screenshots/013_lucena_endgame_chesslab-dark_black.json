@@ -1,0 +1,35 @@
+{
+  "id": "013_lucena_endgame_chesslab-dark_black",
+  "image": "013_lucena_endgame_chesslab-dark_black.png",
+  "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+  "placement": "1K1k4/1P6/8/8/8/8/r7/2R5",
+  "orientation": "black",
+  "theme": "chesslab-dark",
+  "image_size": [
+    544,
+    544
+  ],
+  "board_bbox": [
+    16,
+    16,
+    512,
+    512
+  ],
+  "square_size": 64,
+  "highlights": [
+    "c4",
+    "f2"
+  ],
+  "selected_square": null,
+  "arrows": [
+    {
+      "from": "b7",
+      "to": "f3"
+    }
+  ],
+  "coordinates": true,
+  "jpeg_roundtrip_quality": 79,
+  "renderer": "chrome-svg+pil",
+  "piece_set": "cburnett",
+  "seed": 42
+}

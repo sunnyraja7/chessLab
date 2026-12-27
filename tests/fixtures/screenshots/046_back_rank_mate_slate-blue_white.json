@@ -1,0 +1,30 @@
+{
+  "id": "046_back_rank_mate_slate-blue_white",
+  "image": "046_back_rank_mate_slate-blue_white.png",
+  "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 b - - 0 1",
+  "placement": "6k1/5ppp/8/8/8/8/5PPP/3R2K1",
+  "orientation": "white",
+  "theme": "slate-blue",
+  "image_size": [
+    544,
+    544
+  ],
+  "board_bbox": [
+    16,
+    16,
+    512,
+    512
+  ],
+  "square_size": 64,
+  "highlights": [
+    "b7",
+    "d1"
+  ],
+  "selected_square": null,
+  "arrows": [],
+  "coordinates": true,
+  "jpeg_roundtrip_quality": 79,
+  "renderer": "chrome-svg+pil",
+  "piece_set": "cburnett",
+  "seed": 42
+}

@@ -9,6 +9,7 @@ pub mod db;
 pub mod engine;
 pub mod error;
 pub mod explain;
+pub mod library;
 pub mod logging;
 pub mod motifs;
 pub mod patterns;
@@ -19,6 +20,7 @@ pub mod puzzles;
 pub mod repertoire;
 pub mod stats;
 pub mod tablebase;
+pub mod vision;
 
 use std::sync::Arc;
 

@@ -1,0 +1,35 @@
+{
+  "id": "047_middlegame_tactics_warm-wood_black",
+  "image": "047_middlegame_tactics_warm-wood_black.png",
+  "fen": "r2q1rk1/pp2ppbp/2np1np1/2p5/2PP4/2N1PN2/PP2BPPP/R1BQ1RK1 w - - 0 8",
+  "placement": "r2q1rk1/pp2ppbp/2np1np1/2p5/2PP4/2N1PN2/PP2BPPP/R1BQ1RK1",
+  "orientation": "black",
+  "theme": "warm-wood",
+  "image_size": [
+    544,
+    544
+  ],
+  "board_bbox": [
+    16,
+    16,
+    512,
+    512
+  ],
+  "square_size": 64,
+  "highlights": [
+    "a2",
+    "b4"
+  ],
+  "selected_square": null,
+  "arrows": [
+    {
+      "from": "f8",
+      "to": "h4"
+    }
+  ],
+  "coordinates": false,
+  "jpeg_roundtrip_quality": 82,
+  "renderer": "chrome-svg+pil",
+  "piece_set": "cburnett",
+  "seed": 42
+}

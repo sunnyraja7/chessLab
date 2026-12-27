@@ -1,0 +1,32 @@
+{
+  "id": "033_sicilian_najdorf_chesslab-dark_black",
+  "image": "033_sicilian_najdorf_chesslab-dark_black.png",
+  "fen": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
+  "placement": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R",
+  "orientation": "black",
+  "theme": "chesslab-dark",
+  "image_size": [
+    544,
+    544
+  ],
+  "board_bbox": [
+    16,
+    16,
+    512,
+    512
+  ],
+  "square_size": 64,
+  "highlights": [],
+  "selected_square": null,
+  "arrows": [
+    {
+      "from": "e7",
+      "to": "e6"
+    }
+  ],
+  "coordinates": true,
+  "jpeg_roundtrip_quality": 82,
+  "renderer": "chrome-svg+pil",
+  "piece_set": "cburnett",
+  "seed": 42
+}

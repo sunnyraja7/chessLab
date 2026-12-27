@@ -1,0 +1,39 @@
+{
+  "id": "005_lucena_endgame_classic-green_black",
+  "image": "005_lucena_endgame_classic-green_black.png",
+  "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+  "placement": "1K1k4/1P6/8/8/8/8/r7/2R5",
+  "orientation": "black",
+  "theme": "classic-green",
+  "image_size": [
+    544,
+    544
+  ],
+  "board_bbox": [
+    16,
+    16,
+    512,
+    512
+  ],
+  "square_size": 64,
+  "highlights": [
+    "a8",
+    "c4"
+  ],
+  "selected_square": null,
+  "arrows": [
+    {
+      "from": "b7",
+      "to": "b6"
+    },
+    {
+      "from": "d8",
+      "to": "h2"
+    }
+  ],
+  "coordinates": true,
+  "jpeg_roundtrip_quality": 73,
+  "renderer": "chrome-svg+pil",
+  "piece_set": "cburnett",
+  "seed": 42
+}

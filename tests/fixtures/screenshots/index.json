@@ -1,0 +1,1689 @@
+{
+  "schema_version": 1,
+  "count": 52,
+  "renderer": "chrome-svg+pil",
+  "piece_set": "cburnett",
+  "seed": 42,
+  "fixtures": [
+    {
+      "id": "000_startpos_classic-green_white",
+      "image": "000_startpos_classic-green_white.png",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "placement": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR",
+      "orientation": "white",
+      "theme": "classic-green",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [],
+      "selected_square": null,
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 85,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "001_sicilian_najdorf_slate-blue_black",
+      "image": "001_sicilian_najdorf_slate-blue_black.png",
+      "fen": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
+      "placement": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R",
+      "orientation": "black",
+      "theme": "slate-blue",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "a5",
+        "e5"
+      ],
+      "selected_square": "e8",
+      "arrows": [
+        {
+          "from": "f2",
+          "to": "g8"
+        }
+      ],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 68,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "002_ruy_lopez_warm-wood_white",
+      "image": "002_ruy_lopez_warm-wood_white.png",
+      "fen": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+      "placement": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R",
+      "orientation": "white",
+      "theme": "warm-wood",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "b5",
+        "g2"
+      ],
+      "selected_square": "g8",
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 82,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "003_queens_gambit_declined_chesslab-dark_black",
+      "image": "003_queens_gambit_declined_chesslab-dark_black.png",
+      "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 4",
+      "placement": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR",
+      "orientation": "black",
+      "theme": "chesslab-dark",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "b8",
+          "to": "e4"
+        }
+      ],
+      "coordinates": false,
+      "jpeg_roundtrip_quality": 71,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "004_french_winawer_muted-gray_white",
+      "image": "004_french_winawer_muted-gray_white.png",
+      "fen": "rnbqk1nr/pp3ppp/4p3/2pp4/1bPP4/2N5/PP3PPP/R1BQKBNR w KQkq - 2 5",
+      "placement": "rnbqk1nr/pp3ppp/4p3/2pp4/1bPP4/2N5/PP3PPP/R1BQKBNR",
+      "orientation": "white",
+      "theme": "muted-gray",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "d4",
+        "g3"
+      ],
+      "selected_square": null,
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 71,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "005_lucena_endgame_classic-green_black",
+      "image": "005_lucena_endgame_classic-green_black.png",
+      "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+      "placement": "1K1k4/1P6/8/8/8/8/r7/2R5",
+      "orientation": "black",
+      "theme": "classic-green",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "a8",
+        "c4"
+      ],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "b7",
+          "to": "b6"
+        },
+        {
+          "from": "d8",
+          "to": "h2"
+        }
+      ],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 73,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "006_back_rank_mate_slate-blue_white",
+      "image": "006_back_rank_mate_slate-blue_white.png",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 b - - 0 1",
+      "placement": "6k1/5ppp/8/8/8/8/5PPP/3R2K1",
+      "orientation": "white",
+      "theme": "slate-blue",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [],
+      "selected_square": null,
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 89,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "007_middlegame_tactics_warm-wood_black",
+      "image": "007_middlegame_tactics_warm-wood_black.png",
+      "fen": "r2q1rk1/pp2ppbp/2np1np1/2p5/2PP4/2N1PN2/PP2BPPP/R1BQ1RK1 w - - 0 8",
+      "placement": "r2q1rk1/pp2ppbp/2np1np1/2p5/2PP4/2N1PN2/PP2BPPP/R1BQ1RK1",
+      "orientation": "black",
+      "theme": "warm-wood",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "b3",
+        "b5"
+      ],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "c1",
+          "to": "c2"
+        },
+        {
+          "from": "f3",
+          "to": "c8"
+        }
+      ],
+      "coordinates": false,
+      "jpeg_roundtrip_quality": 75,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "008_startpos_chesslab-dark_white",
+      "image": "008_startpos_chesslab-dark_white.png",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "placement": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR",
+      "orientation": "white",
+      "theme": "chesslab-dark",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "a3",
+        "h6"
+      ],
+      "selected_square": null,
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 90,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "009_sicilian_najdorf_muted-gray_black",
+      "image": "009_sicilian_najdorf_muted-gray_black.png",
+      "fen": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
+      "placement": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R",
+      "orientation": "black",
+      "theme": "muted-gray",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "c3",
+          "to": "c6"
+        }
+      ],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 77,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "010_ruy_lopez_classic-green_white",
+      "image": "010_ruy_lopez_classic-green_white.png",
+      "fen": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+      "placement": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R",
+      "orientation": "white",
+      "theme": "classic-green",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "d8",
+        "f2"
+      ],
+      "selected_square": null,
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 85,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "011_queens_gambit_declined_slate-blue_black",
+      "image": "011_queens_gambit_declined_slate-blue_black.png",
+      "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 4",
+      "placement": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR",
+      "orientation": "black",
+      "theme": "slate-blue",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "d3",
+        "e3"
+      ],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "h8",
+          "to": "d8"
+        }
+      ],
+      "coordinates": false,
+      "jpeg_roundtrip_quality": 66,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "012_french_winawer_warm-wood_white",
+      "image": "012_french_winawer_warm-wood_white.png",
+      "fen": "rnbqk1nr/pp3ppp/4p3/2pp4/1bPP4/2N5/PP3PPP/R1BQKBNR w KQkq - 2 5",
+      "placement": "rnbqk1nr/pp3ppp/4p3/2pp4/1bPP4/2N5/PP3PPP/R1BQKBNR",
+      "orientation": "white",
+      "theme": "warm-wood",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [],
+      "selected_square": null,
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 73,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "013_lucena_endgame_chesslab-dark_black",
+      "image": "013_lucena_endgame_chesslab-dark_black.png",
+      "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+      "placement": "1K1k4/1P6/8/8/8/8/r7/2R5",
+      "orientation": "black",
+      "theme": "chesslab-dark",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "c4",
+        "f2"
+      ],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "b7",
+          "to": "f3"
+        }
+      ],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 79,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "014_back_rank_mate_muted-gray_white",
+      "image": "014_back_rank_mate_muted-gray_white.png",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 b - - 0 1",
+      "placement": "6k1/5ppp/8/8/8/8/5PPP/3R2K1",
+      "orientation": "white",
+      "theme": "muted-gray",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "b7",
+        "c3"
+      ],
+      "selected_square": null,
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 86,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "015_middlegame_tactics_classic-green_black",
+      "image": "015_middlegame_tactics_classic-green_black.png",
+      "fen": "r2q1rk1/pp2ppbp/2np1np1/2p5/2PP4/2N1PN2/PP2BPPP/R1BQ1RK1 w - - 0 8",
+      "placement": "r2q1rk1/pp2ppbp/2np1np1/2p5/2PP4/2N1PN2/PP2BPPP/R1BQ1RK1",
+      "orientation": "black",
+      "theme": "classic-green",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "c5",
+          "to": "d7"
+        }
+      ],
+      "coordinates": false,
+      "jpeg_roundtrip_quality": 72,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "016_startpos_slate-blue_white",
+      "image": "016_startpos_slate-blue_white.png",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "placement": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR",
+      "orientation": "white",
+      "theme": "slate-blue",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "d4",
+        "f7"
+      ],
+      "selected_square": null,
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 73,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "017_sicilian_najdorf_warm-wood_black",
+      "image": "017_sicilian_najdorf_warm-wood_black.png",
+      "fen": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
+      "placement": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R",
+      "orientation": "black",
+      "theme": "warm-wood",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "a1",
+        "d3"
+      ],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "a6",
+          "to": "c6"
+        },
+        {
+          "from": "c8",
+          "to": "b3"
+        }
+      ],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 89,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "018_ruy_lopez_chesslab-dark_white",
+      "image": "018_ruy_lopez_chesslab-dark_white.png",
+      "fen": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+      "placement": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R",
+      "orientation": "white",
+      "theme": "chesslab-dark",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [],
+      "selected_square": null,
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 83,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "019_queens_gambit_declined_muted-gray_black",
+      "image": "019_queens_gambit_declined_muted-gray_black.png",
+      "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 4",
+      "placement": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR",
+      "orientation": "black",
+      "theme": "muted-gray",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "d5",
+        "f8"
+      ],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "f1",
+          "to": "b7"
+        },
+        {
+          "from": "c4",
+          "to": "b8"
+        }
+      ],
+      "coordinates": false,
+      "jpeg_roundtrip_quality": 87,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "020_french_winawer_classic-green_white",
+      "image": "020_french_winawer_classic-green_white.png",
+      "fen": "rnbqk1nr/pp3ppp/4p3/2pp4/1bPP4/2N5/PP3PPP/R1BQKBNR w KQkq - 2 5",
+      "placement": "rnbqk1nr/pp3ppp/4p3/2pp4/1bPP4/2N5/PP3PPP/R1BQKBNR",
+      "orientation": "white",
+      "theme": "classic-green",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "e7",
+        "g2"
+      ],
+      "selected_square": null,
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 72,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "021_lucena_endgame_slate-blue_black",
+      "image": "021_lucena_endgame_slate-blue_black.png",
+      "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+      "placement": "1K1k4/1P6/8/8/8/8/r7/2R5",
+      "orientation": "black",
+      "theme": "slate-blue",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "d8",
+          "to": "b8"
+        },
+        {
+          "from": "c1",
+          "to": "e8"
+        }
+      ],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 77,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "022_back_rank_mate_warm-wood_white",
+      "image": "022_back_rank_mate_warm-wood_white.png",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 b - - 0 1",
+      "placement": "6k1/5ppp/8/8/8/8/5PPP/3R2K1",
+      "orientation": "white",
+      "theme": "warm-wood",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "a2",
+        "b2"
+      ],
+      "selected_square": "g7",
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 67,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "023_middlegame_tactics_chesslab-dark_black",
+      "image": "023_middlegame_tactics_chesslab-dark_black.png",
+      "fen": "r2q1rk1/pp2ppbp/2np1np1/2p5/2PP4/2N1PN2/PP2BPPP/R1BQ1RK1 w - - 0 8",
+      "placement": "r2q1rk1/pp2ppbp/2np1np1/2p5/2PP4/2N1PN2/PP2BPPP/R1BQ1RK1",
+      "orientation": "black",
+      "theme": "chesslab-dark",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "b8",
+        "g2"
+      ],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "d4",
+          "to": "c8"
+        },
+        {
+          "from": "c3",
+          "to": "h8"
+        }
+      ],
+      "coordinates": false,
+      "jpeg_roundtrip_quality": 90,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "024_startpos_muted-gray_white",
+      "image": "024_startpos_muted-gray_white.png",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "placement": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR",
+      "orientation": "white",
+      "theme": "muted-gray",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [],
+      "selected_square": null,
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 65,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "025_sicilian_najdorf_classic-green_black",
+      "image": "025_sicilian_najdorf_classic-green_black.png",
+      "fen": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
+      "placement": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R",
+      "orientation": "black",
+      "theme": "classic-green",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "b2",
+        "e6"
+      ],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "d8",
+          "to": "c6"
+        },
+        {
+          "from": "d6",
+          "to": "b6"
+        }
+      ],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 86,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "026_ruy_lopez_slate-blue_white",
+      "image": "026_ruy_lopez_slate-blue_white.png",
+      "fen": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+      "placement": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R",
+      "orientation": "white",
+      "theme": "slate-blue",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "a8",
+        "e7"
+      ],
+      "selected_square": null,
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 79,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "027_queens_gambit_declined_warm-wood_black",
+      "image": "027_queens_gambit_declined_warm-wood_black.png",
+      "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 4",
+      "placement": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR",
+      "orientation": "black",
+      "theme": "warm-wood",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "h8",
+          "to": "g1"
+        }
+      ],
+      "coordinates": false,
+      "jpeg_roundtrip_quality": 89,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "028_french_winawer_chesslab-dark_white",
+      "image": "028_french_winawer_chesslab-dark_white.png",
+      "fen": "rnbqk1nr/pp3ppp/4p3/2pp4/1bPP4/2N5/PP3PPP/R1BQKBNR w KQkq - 2 5",
+      "placement": "rnbqk1nr/pp3ppp/4p3/2pp4/1bPP4/2N5/PP3PPP/R1BQKBNR",
+      "orientation": "white",
+      "theme": "chesslab-dark",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "d7",
+        "e2"
+      ],
+      "selected_square": "a1",
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 85,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "029_lucena_endgame_muted-gray_black",
+      "image": "029_lucena_endgame_muted-gray_black.png",
+      "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+      "placement": "1K1k4/1P6/8/8/8/8/r7/2R5",
+      "orientation": "black",
+      "theme": "muted-gray",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "a8",
+        "f7"
+      ],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "b7",
+          "to": "h7"
+        }
+      ],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 70,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "030_back_rank_mate_classic-green_white",
+      "image": "030_back_rank_mate_classic-green_white.png",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 b - - 0 1",
+      "placement": "6k1/5ppp/8/8/8/8/5PPP/3R2K1",
+      "orientation": "white",
+      "theme": "classic-green",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [],
+      "selected_square": null,
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 90,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "031_middlegame_tactics_slate-blue_black",
+      "image": "031_middlegame_tactics_slate-blue_black.png",
+      "fen": "r2q1rk1/pp2ppbp/2np1np1/2p5/2PP4/2N1PN2/PP2BPPP/R1BQ1RK1 w - - 0 8",
+      "placement": "r2q1rk1/pp2ppbp/2np1np1/2p5/2PP4/2N1PN2/PP2BPPP/R1BQ1RK1",
+      "orientation": "black",
+      "theme": "slate-blue",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "a1",
+        "d2"
+      ],
+      "selected_square": "e3",
+      "arrows": [
+        {
+          "from": "f8",
+          "to": "f1"
+        }
+      ],
+      "coordinates": false,
+      "jpeg_roundtrip_quality": 74,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "032_startpos_warm-wood_white",
+      "image": "032_startpos_warm-wood_white.png",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "placement": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR",
+      "orientation": "white",
+      "theme": "warm-wood",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "b8",
+        "c8"
+      ],
+      "selected_square": "g1",
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 80,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "033_sicilian_najdorf_chesslab-dark_black",
+      "image": "033_sicilian_najdorf_chesslab-dark_black.png",
+      "fen": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
+      "placement": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R",
+      "orientation": "black",
+      "theme": "chesslab-dark",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "e7",
+          "to": "e6"
+        }
+      ],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 82,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "034_ruy_lopez_muted-gray_white",
+      "image": "034_ruy_lopez_muted-gray_white.png",
+      "fen": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+      "placement": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R",
+      "orientation": "white",
+      "theme": "muted-gray",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "d5",
+        "g2"
+      ],
+      "selected_square": null,
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 84,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "035_queens_gambit_declined_classic-green_black",
+      "image": "035_queens_gambit_declined_classic-green_black.png",
+      "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 4",
+      "placement": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR",
+      "orientation": "black",
+      "theme": "classic-green",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "d7",
+        "e1"
+      ],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "e1",
+          "to": "h6"
+        },
+        {
+          "from": "e1",
+          "to": "a1"
+        }
+      ],
+      "coordinates": false,
+      "jpeg_roundtrip_quality": 89,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "036_french_winawer_slate-blue_white",
+      "image": "036_french_winawer_slate-blue_white.png",
+      "fen": "rnbqk1nr/pp3ppp/4p3/2pp4/1bPP4/2N5/PP3PPP/R1BQKBNR w KQkq - 2 5",
+      "placement": "rnbqk1nr/pp3ppp/4p3/2pp4/1bPP4/2N5/PP3PPP/R1BQKBNR",
+      "orientation": "white",
+      "theme": "slate-blue",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [],
+      "selected_square": null,
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 72,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "037_lucena_endgame_warm-wood_black",
+      "image": "037_lucena_endgame_warm-wood_black.png",
+      "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+      "placement": "1K1k4/1P6/8/8/8/8/r7/2R5",
+      "orientation": "black",
+      "theme": "warm-wood",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "b8",
+        "f5"
+      ],
+      "selected_square": "c1",
+      "arrows": [
+        {
+          "from": "c1",
+          "to": "b2"
+        }
+      ],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 72,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "038_back_rank_mate_chesslab-dark_white",
+      "image": "038_back_rank_mate_chesslab-dark_white.png",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 b - - 0 1",
+      "placement": "6k1/5ppp/8/8/8/8/5PPP/3R2K1",
+      "orientation": "white",
+      "theme": "chesslab-dark",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "a1",
+        "b7"
+      ],
+      "selected_square": "g8",
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 65,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "039_middlegame_tactics_muted-gray_black",
+      "image": "039_middlegame_tactics_muted-gray_black.png",
+      "fen": "r2q1rk1/pp2ppbp/2np1np1/2p5/2PP4/2N1PN2/PP2BPPP/R1BQ1RK1 w - - 0 8",
+      "placement": "r2q1rk1/pp2ppbp/2np1np1/2p5/2PP4/2N1PN2/PP2BPPP/R1BQ1RK1",
+      "orientation": "black",
+      "theme": "muted-gray",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "d4",
+          "to": "b1"
+        }
+      ],
+      "coordinates": false,
+      "jpeg_roundtrip_quality": 75,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "040_startpos_classic-green_white",
+      "image": "040_startpos_classic-green_white.png",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "placement": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR",
+      "orientation": "white",
+      "theme": "classic-green",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "d5",
+        "h2"
+      ],
+      "selected_square": null,
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 73,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "041_sicilian_najdorf_slate-blue_black",
+      "image": "041_sicilian_najdorf_slate-blue_black.png",
+      "fen": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
+      "placement": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R",
+      "orientation": "black",
+      "theme": "slate-blue",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "d1",
+        "h4"
+      ],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "h8",
+          "to": "a2"
+        },
+        {
+          "from": "d8",
+          "to": "f5"
+        }
+      ],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 88,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "042_ruy_lopez_warm-wood_white",
+      "image": "042_ruy_lopez_warm-wood_white.png",
+      "fen": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+      "placement": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R",
+      "orientation": "white",
+      "theme": "warm-wood",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [],
+      "selected_square": null,
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 78,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "043_queens_gambit_declined_chesslab-dark_black",
+      "image": "043_queens_gambit_declined_chesslab-dark_black.png",
+      "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 4",
+      "placement": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR",
+      "orientation": "black",
+      "theme": "chesslab-dark",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "g2",
+        "g4"
+      ],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "h8",
+          "to": "a5"
+        }
+      ],
+      "coordinates": false,
+      "jpeg_roundtrip_quality": 76,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "044_french_winawer_muted-gray_white",
+      "image": "044_french_winawer_muted-gray_white.png",
+      "fen": "rnbqk1nr/pp3ppp/4p3/2pp4/1bPP4/2N5/PP3PPP/R1BQKBNR w KQkq - 2 5",
+      "placement": "rnbqk1nr/pp3ppp/4p3/2pp4/1bPP4/2N5/PP3PPP/R1BQKBNR",
+      "orientation": "white",
+      "theme": "muted-gray",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "b3",
+        "f5"
+      ],
+      "selected_square": "h8",
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 77,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "045_lucena_endgame_classic-green_black",
+      "image": "045_lucena_endgame_classic-green_black.png",
+      "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+      "placement": "1K1k4/1P6/8/8/8/8/r7/2R5",
+      "orientation": "black",
+      "theme": "classic-green",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "d8",
+          "to": "d4"
+        },
+        {
+          "from": "d8",
+          "to": "c7"
+        }
+      ],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 82,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "046_back_rank_mate_slate-blue_white",
+      "image": "046_back_rank_mate_slate-blue_white.png",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 b - - 0 1",
+      "placement": "6k1/5ppp/8/8/8/8/5PPP/3R2K1",
+      "orientation": "white",
+      "theme": "slate-blue",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "b7",
+        "d1"
+      ],
+      "selected_square": null,
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 79,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "047_middlegame_tactics_warm-wood_black",
+      "image": "047_middlegame_tactics_warm-wood_black.png",
+      "fen": "r2q1rk1/pp2ppbp/2np1np1/2p5/2PP4/2N1PN2/PP2BPPP/R1BQ1RK1 w - - 0 8",
+      "placement": "r2q1rk1/pp2ppbp/2np1np1/2p5/2PP4/2N1PN2/PP2BPPP/R1BQ1RK1",
+      "orientation": "black",
+      "theme": "warm-wood",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "a2",
+        "b4"
+      ],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "f8",
+          "to": "h4"
+        }
+      ],
+      "coordinates": false,
+      "jpeg_roundtrip_quality": 82,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "048_startpos_chesslab-dark_white",
+      "image": "048_startpos_chesslab-dark_white.png",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "placement": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR",
+      "orientation": "white",
+      "theme": "chesslab-dark",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [],
+      "selected_square": null,
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 89,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "049_sicilian_najdorf_muted-gray_black",
+      "image": "049_sicilian_najdorf_muted-gray_black.png",
+      "fen": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
+      "placement": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R",
+      "orientation": "black",
+      "theme": "muted-gray",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "c3",
+        "g4"
+      ],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "e1",
+          "to": "d7"
+        }
+      ],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 72,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "050_ruy_lopez_classic-green_white",
+      "image": "050_ruy_lopez_classic-green_white.png",
+      "fen": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+      "placement": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R",
+      "orientation": "white",
+      "theme": "classic-green",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [
+        "c3",
+        "g8"
+      ],
+      "selected_square": "g2",
+      "arrows": [],
+      "coordinates": true,
+      "jpeg_roundtrip_quality": 66,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    },
+    {
+      "id": "051_queens_gambit_declined_slate-blue_black",
+      "image": "051_queens_gambit_declined_slate-blue_black.png",
+      "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 4",
+      "placement": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR",
+      "orientation": "black",
+      "theme": "slate-blue",
+      "image_size": [
+        544,
+        544
+      ],
+      "board_bbox": [
+        16,
+        16,
+        512,
+        512
+      ],
+      "square_size": 64,
+      "highlights": [],
+      "selected_square": null,
+      "arrows": [
+        {
+          "from": "c3",
+          "to": "d4"
+        },
+        {
+          "from": "h1",
+          "to": "b7"
+        }
+      ],
+      "coordinates": false,
+      "jpeg_roundtrip_quality": 73,
+      "renderer": "chrome-svg+pil",
+      "piece_set": "cburnett",
+      "seed": 42
+    }
+  ]
+}

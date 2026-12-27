@@ -30,6 +30,11 @@ uuid = { version = "=1.30.0", features = ["v4"] }
 shakmaty = "=0.30.3"
 pgn-reader = "=0.29.2"
 encoding_rs = "=0.8.44"
+shakmaty-syzygy = "=0.28.1"
+image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg", "webp"] }
+imageproc = { version = "=0.27.0", default-features = false }
+tract-onnx = { version = "=0.23.12", default-features = false }
+zip = { version = "=9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "=0.101.0", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Power", "Win32_System_Threading"] }

@@ -1,0 +1,39 @@
+{
+  "id": "041_sicilian_najdorf_slate-blue_black",
+  "image": "041_sicilian_najdorf_slate-blue_black.png",
+  "fen": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
+  "placement": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R",
+  "orientation": "black",
+  "theme": "slate-blue",
+  "image_size": [
+    544,
+    544
+  ],
+  "board_bbox": [
+    16,
+    16,
+    512,
+    512
+  ],
+  "square_size": 64,
+  "highlights": [
+    "d1",
+    "h4"
+  ],
+  "selected_square": null,
+  "arrows": [
+    {
+      "from": "h8",
+      "to": "a2"
+    },
+    {
+      "from": "d8",
+      "to": "f5"
+    }
+  ],
+  "coordinates": true,
+  "jpeg_roundtrip_quality": 88,
+  "renderer": "chrome-svg+pil",
+  "piece_set": "cburnett",
+  "seed": 42
+}

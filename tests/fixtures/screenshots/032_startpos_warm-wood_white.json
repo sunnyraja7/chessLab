@@ -1,0 +1,30 @@
+{
+  "id": "032_startpos_warm-wood_white",
+  "image": "032_startpos_warm-wood_white.png",
+  "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "placement": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR",
+  "orientation": "white",
+  "theme": "warm-wood",
+  "image_size": [
+    544,
+    544
+  ],
+  "board_bbox": [
+    16,
+    16,
+    512,
+    512
+  ],
+  "square_size": 64,
+  "highlights": [
+    "b8",
+    "c8"
+  ],
+  "selected_square": "g1",
+  "arrows": [],
+  "coordinates": true,
+  "jpeg_roundtrip_quality": 80,
+  "renderer": "chrome-svg+pil",
+  "piece_set": "cburnett",
+  "seed": 42
+}

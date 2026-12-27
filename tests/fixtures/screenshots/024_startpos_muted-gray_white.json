@@ -1,0 +1,27 @@
+{
+  "id": "024_startpos_muted-gray_white",
+  "image": "024_startpos_muted-gray_white.png",
+  "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "placement": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR",
+  "orientation": "white",
+  "theme": "muted-gray",
+  "image_size": [
+    544,
+    544
+  ],
+  "board_bbox": [
+    16,
+    16,
+    512,
+    512
+  ],
+  "square_size": 64,
+  "highlights": [],
+  "selected_square": null,
+  "arrows": [],
+  "coordinates": true,
+  "jpeg_roundtrip_quality": 65,
+  "renderer": "chrome-svg+pil",
+  "piece_set": "cburnett",
+  "seed": 42
+}
