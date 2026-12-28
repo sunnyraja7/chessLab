@@ -20,6 +20,16 @@ use crate::db::error::map_rusqlite_error;
 use crate::error::{AppError, AppResult, ErrorCode};
 use crate::logging::{format_utc_compact, format_utc_rfc3339, parse_utc_rfc3339_secs};
 
+pub mod clbackup;
+
+pub use self::clbackup::{
+    CLBACKUP_ARCHIVE_VERSION, CLBACKUP_DB_ENTRY, CLBACKUP_FORMAT_NAME, CLBACKUP_MANIFEST_ENTRY,
+    CLBACKUP_REPERTOIRES_ENTRY, CLBACKUP_SCREENSHOTS_PREFIX, ClbackupFileEntry, ClbackupManifest,
+    ClbackupOptions, ClbackupRestoreLimits, ClbackupRestoreResult, ClbackupVerifyResult,
+    DEFAULT_MAX_ARCHIVE_ENTRIES, DEFAULT_MAX_ARCHIVE_RATIO, DEFAULT_MAX_ENTRY_BYTES,
+    DEFAULT_MAX_TOTAL_EXTRACTED_BYTES, create_clbackup, restore_clbackup, verify_clbackup,
+};
+
 pub const MAX_AUTO_SNAPSHOTS: usize = 5;
 pub const BACKUP_REMINDER_DAYS: u64 = 14;
 pub const BACKUP_REMINDER_GAMES: u64 = 25;
@@ -154,7 +164,7 @@ impl Drop for TempFileGuard {
     }
 }
 
-fn sidecar_path(base: &Path, suffix: &str) -> PathBuf {
+pub(crate) fn sidecar_path(base: &Path, suffix: &str) -> PathBuf {
     let mut os = base.as_os_str().to_os_string();
     os.push(suffix);
     PathBuf::from(os)
