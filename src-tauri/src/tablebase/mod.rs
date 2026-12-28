@@ -19,6 +19,7 @@ pub mod scan;
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 pub use probe::{
     DtzInfo, TablebaseBestMovesOutcome, TablebaseMoveCandidate, TablebaseProbeOutcome,
@@ -100,7 +101,7 @@ pub const SYZYGY_SIZE_GUIDANCE: [TablebaseSizeGuidance; 3] = [
 ];
 
 /// Provenance tag distinguishing exact tablebase probes from engine estimates.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum EvaluationSource {
     TablebaseExact,

@@ -12,6 +12,7 @@
 //! - Queue order: overdue (most lapses first) -> due -> new (default 10/day).
 
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use super::date::IsoDate;
 
@@ -34,7 +35,7 @@ pub const CLEAN_EASE_DELTA: f64 = 0.05;
 pub const DEFAULT_DAILY_NEW_LIMIT: usize = 10;
 
 /// Stored SM-2 scheduling state for a puzzle.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct Sm2State {
     pub ease: f64,
     pub interval_days: u32,
@@ -57,7 +58,7 @@ impl Default for Sm2State {
 }
 
 /// Effective outcome of an interactive puzzle attempt under Part 10.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum AttemptOutcome {
     /// Failed attempt (wrong move on first try or "Show solution").
@@ -91,7 +92,7 @@ pub struct Sm2Update {
 }
 
 /// Queue priority bucket under Part 10.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum QueueBucket {
     Overdue,

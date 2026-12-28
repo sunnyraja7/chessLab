@@ -7,6 +7,7 @@
 
 use rusqlite::{Connection, params_from_iter};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::db::error::map_rusqlite_error;
 use crate::error::{AppError, AppResult};
@@ -24,7 +25,7 @@ pub const DEFAULT_LONG_THINK_RATIO: f64 = 0.15;
 pub const DAILY_BASE_SECONDS_THRESHOLD: i64 = 86_400;
 
 /// Configurable thresholds for F7 time-trouble analysis (`ADR-013`).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct TimeTroubleConfig {
     /// Fraction of base time defining time trouble (default `0.10`).
     pub threshold_fraction: f64,
@@ -93,7 +94,7 @@ pub enum TimeTroubleScope {
 }
 
 /// Error-rate and accuracy summary for either inside or outside time trouble.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 pub struct TimeTroubleBucket {
     pub all_own_clocked_moves: usize,
     pub scored_own_clocked_moves: usize,
@@ -104,7 +105,7 @@ pub struct TimeTroubleBucket {
 }
 
 /// A blunder made within `very_fast_blunder_ms`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct VeryFastBlunder {
     pub game_id: i64,
     pub ply: i64,
@@ -112,7 +113,7 @@ pub struct VeryFastBlunder {
 }
 
 /// An owner move meeting or exceeding the configured long-think threshold.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct LongThink {
     pub game_id: i64,
     pub ply: i64,
@@ -121,7 +122,7 @@ pub struct LongThink {
 }
 
 /// Total recorded think time (ms) grouped by game phase.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct PhaseTimeSpent {
     pub opening: i64,
     pub middlegame: i64,
@@ -129,7 +130,7 @@ pub struct PhaseTimeSpent {
 }
 
 /// Full F7 time-trouble report for a single game or filtered game set.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 pub struct TimeTroubleReport {
     pub has_clock_data: bool,
     pub has_complete_analysis: bool,

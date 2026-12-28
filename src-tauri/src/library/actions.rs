@@ -10,6 +10,7 @@ use std::time::SystemTime;
 use rusqlite::types::Value;
 use rusqlite::{Connection, OptionalExtension, params, params_from_iter};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::backup::{self, BackupKind, BackupManifest};
 use crate::db::error::map_rusqlite_error;
@@ -28,7 +29,7 @@ pub const RECYCLE_BIN_RETENTION_DAYS: u64 = 30;
 pub const BULK_DELETE_SNAPSHOT_THRESHOLD: usize = 2;
 
 /// Summary returned by soft delete, restore, permanent delete, and recycle-bin purge actions.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct BulkActionResult {
     pub games_affected: u64,
     pub puzzles_affected: u64,
@@ -37,7 +38,7 @@ pub struct BulkActionResult {
 }
 
 /// Complete record for a single game, including moves, current run, annotations, and puzzle count.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct GameDetail {
     pub id: i64,
     pub uuid: String,
@@ -85,7 +86,7 @@ pub struct GameDetail {
     pub linked_puzzles_count: u64,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct GameMoveEntry {
     pub ply: i64,
     pub san: String,
@@ -101,7 +102,7 @@ pub struct GameMoveEntry {
     pub material_black: Option<i64>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct AnalysisRunSummary {
     pub id: i64,
     pub game_id: i64,
@@ -119,7 +120,7 @@ pub struct AnalysisRunSummary {
     pub finished_at: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct MoveAnalysisEntry {
     pub run_id: i64,
     pub ply: i64,
@@ -143,7 +144,7 @@ pub struct MoveAnalysisEntry {
     pub explanation_json: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct MotifEntry {
     pub id: i64,
     pub run_id: i64,

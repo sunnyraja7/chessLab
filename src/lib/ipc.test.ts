@@ -87,4 +87,21 @@ describe("ipc error normalization", () => {
       }
     }
   });
+
+  it("returns IPC_UNAVAILABLE for new domain wrappers outside Tauri runtime", async () => {
+    const mod = await import("./ipc");
+    expect(mod.ENGINE_UPDATE_EVENT).toBe("chesslab://engine-update");
+    expect(mod.ANALYSIS_PROGRESS_EVENT).toBe("chesslab://analysis-progress");
+    const fenRes = await mod.explorerValidateFen("8/8/8/8/8/8/8/8 w - - 0 1");
+    expect(fenRes.ok).toBe(false);
+    if (!fenRes.ok) {
+      expect(fenRes.error.code).toBe("IPC_UNAVAILABLE");
+    }
+    const tbRes = await mod.tablebaseGuidance();
+    expect(tbRes.ok).toBe(false);
+    const unlistenEngine = await mod.listenEngineUpdate(() => {});
+    const unlistenProgress = await mod.listenAnalysisProgress(() => {});
+    expect(unlistenEngine).toBeNull();
+    expect(unlistenProgress).toBeNull();
+  });
 });

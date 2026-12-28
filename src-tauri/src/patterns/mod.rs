@@ -11,6 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::db::error::map_rusqlite_error;
 use crate::error::AppResult;
@@ -27,7 +28,7 @@ pub const MIN_GAMES_PER_SIDE_FOR_TREND: usize = 20;
 pub const DEFAULT_EVIDENCE_LIMIT: usize = 50;
 
 /// Threshold-gated classification for a recurring motif pattern.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum PatternStatus {
     Weakness,
@@ -35,7 +36,7 @@ pub enum PatternStatus {
 }
 
 /// Availability status for a pattern's recent-vs-older trend.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum PatternTrendStatus {
     Available,
@@ -43,7 +44,7 @@ pub enum PatternTrendStatus {
 }
 
 /// Direction of change in occurrences per 100 owner scored moves.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum TrendDirection {
     Improving,
@@ -52,7 +53,7 @@ pub enum TrendDirection {
 }
 
 /// Recent-vs-older trend comparison (requires `>= 20` analysed games on each side).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct PatternTrend {
     pub status: PatternTrendStatus,
     pub recent_games: usize,
@@ -66,7 +67,7 @@ pub struct PatternTrend {
 }
 
 /// Clickable evidence position tied to a confirmed motif occurrence.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct PatternEvidence {
     pub game_id: i64,
     pub run_id: i64,
@@ -85,7 +86,7 @@ pub struct PatternEvidence {
 }
 
 /// Aggregated statistics and evidence for one `(tag, direction)` motif pair.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct PatternEntry {
     pub tag: String,
     pub direction: Option<String>,
@@ -99,7 +100,7 @@ pub struct PatternEntry {
 }
 
 /// Dashboard callout returned only when at least one pattern meets the weakness threshold.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct WeaknessCallout {
     pub tag: String,
     pub direction: Option<String>,
@@ -111,7 +112,7 @@ pub struct WeaknessCallout {
 }
 
 /// Full F2 blunder pattern detector report.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct PatternsReport {
     pub analysed_games: usize,
     pub owner_scored_moves: usize,
@@ -124,7 +125,7 @@ pub struct PatternsReport {
 }
 
 /// Configuration for [`patterns_report`].
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct PatternsConfig {
     /// Maximum evidence positions returned per pattern (`0` means unlimited).
     pub evidence_limit: usize,

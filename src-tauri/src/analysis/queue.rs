@@ -8,6 +8,7 @@ use std::time::SystemTime;
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::db::error::map_rusqlite_error;
 use crate::engine::AnalysisProfile;
@@ -15,7 +16,7 @@ use crate::error::{AppError, AppResult, ErrorCode};
 use crate::logging::format_utc_rfc3339;
 
 /// Persistent lifecycle states matching `analysis_jobs.status`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum JobStatus {
     Queued,
@@ -62,7 +63,7 @@ impl JobStatus {
 }
 
 /// Row from `analysis_jobs`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct AnalysisJob {
     pub id: i64,
     pub game_id: i64,
@@ -92,7 +93,7 @@ impl AnalysisJob {
 }
 
 /// Aggregate job counts across all queue statuses.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct QueueSummary {
     pub queued: u64,
     pub running: u64,
@@ -104,7 +105,7 @@ pub struct QueueSummary {
 }
 
 /// Outcome of batch-enqueueing multiple game IDs.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct BatchEnqueueResult {
     pub enqueued: Vec<AnalysisJob>,
     pub skipped_active: Vec<i64>,
@@ -112,7 +113,7 @@ pub struct BatchEnqueueResult {
 }
 
 /// Single failed entry inside [`BatchEnqueueResult`].
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct BatchEnqueueFailure {
     pub game_id: i64,
     pub error: AppError,

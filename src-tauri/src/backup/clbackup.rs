@@ -14,6 +14,7 @@ use std::time::{Duration, SystemTime};
 use rusqlite::{Connection, OpenFlags};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use ts_rs::TS;
 use uuid::Uuid;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
@@ -75,7 +76,7 @@ impl Default for ClbackupRestoreLimits {
 }
 
 /// Metadata entry for an optional file packaged inside a `.clbackup` archive.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct ClbackupFileEntry {
     pub archive_path: String,
     pub sha256: String,
@@ -83,7 +84,7 @@ pub struct ClbackupFileEntry {
 }
 
 /// Manifest JSON stored at `manifest.json` inside every `.clbackup` archive.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct ClbackupManifest {
     pub format: String,
     pub archive_version: u32,

@@ -8,6 +8,7 @@ use std::collections::BTreeMap;
 use rusqlite::types::Value;
 use rusqlite::{Connection, params_from_iter};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::db::error::map_rusqlite_error;
 use crate::error::{AppError, AppResult};
@@ -28,7 +29,7 @@ use super::{
 const DEFAULT_RECENT_GAMES_LIMIT: usize = 10;
 
 /// Dashboard summary snapshot (Part 3.2 & Part 11).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct DashboardStats {
     /// Non-deleted games imported into the library (`deleted_at IS NULL`).
     pub total_imported: usize,
@@ -43,7 +44,7 @@ pub struct DashboardStats {
 }
 
 /// F5 progress report comparing `current` with an immediately preceding equal window.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct ProgressReport {
     pub window: ProgressWindow,
     pub filters: StatsFilter,
@@ -56,7 +57,7 @@ pub struct ProgressReport {
 }
 
 /// Aggregated statistics for a single ECO/opening bucket.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct OpeningStatRow {
     pub eco: Option<String>,
     pub opening_name: String,
@@ -75,7 +76,7 @@ pub struct OpeningStatRow {
 }
 
 /// Opening statistics summary across matching in-scope games.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct OpeningStatsReport {
     pub openings: Vec<OpeningStatRow>,
     pub sample_size: ScopeCounts,
@@ -83,7 +84,7 @@ pub struct OpeningStatsReport {
 }
 
 /// Per-colour split within [`OpponentAnalysis`].
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 pub struct OpponentColorSplit {
     pub games: usize,
     pub result_games: usize,
@@ -97,7 +98,7 @@ pub struct OpponentColorSplit {
 }
 
 /// Phase 8 H opponent analysis derived strictly from stored in-scope games.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct OpponentAnalysis {
     pub opponent_name: String,
     pub sample_size: ScopeCounts,

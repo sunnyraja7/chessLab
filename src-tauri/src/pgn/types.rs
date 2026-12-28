@@ -5,6 +5,7 @@
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::error::ErrorCode;
 
@@ -24,7 +25,7 @@ pub const DEFAULT_MAX_COMMENT_BYTES: usize = 65_536;
 pub const DEFAULT_MAX_PLIES_PER_GAME: usize = 1_000;
 
 /// Character encoding detected while decoding PGN bytes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum DetectedEncoding {
     Utf8,
@@ -50,7 +51,7 @@ impl fmt::Display for DetectedEncoding {
 }
 
 /// Side to move for a parsed PGN move.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "lowercase")]
 pub enum MoveColor {
     White,
@@ -68,7 +69,7 @@ impl MoveColor {
 }
 
 /// Configurable DoS and memory safety limits (`docs/SPEC.md` Part 15.1).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct ImportLimits {
     pub max_file_bytes: usize,
     pub max_game_bytes: usize,
@@ -94,7 +95,7 @@ impl Default for ImportLimits {
 }
 
 /// Parsed PGN `[TimeControl]` metadata.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct TimeControl {
     pub raw: String,
     pub base_seconds: Option<i64>,
@@ -108,7 +109,7 @@ pub struct TimeControl {
 /// (`P=1, N=3, B=3, R=5, Q=9`) measured **after** this move is played.
 /// Variations attached to a move are alternative continuations starting from
 /// this move's `fen_before` position (matching PGN RAV semantics).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct ParsedMove {
     /// 1-based ply index along this line (mainline ply matches `moves.ply` in SQLite).
     pub ply: u32,
@@ -196,7 +197,7 @@ pub struct ParsedGame {
 }
 
 /// Detailed error report for a single malformed or illegal game in a batch.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct GameParseFailure {
     pub game_number: usize,
     pub move_number: Option<u32>,
@@ -237,7 +238,7 @@ pub struct BatchParseResult {
 }
 
 /// Result of validating a manual SAN or UCI move list (`docs/SPEC.md` Part 3.4).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct ManualMovesResult {
     pub start_fen: String,
     pub final_fen: String,
@@ -249,7 +250,7 @@ pub struct ManualMovesResult {
 }
 
 /// Export formatting mode for stored games.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum ExportMode {
     /// Stored `games.original_pgn` byte-for-byte.

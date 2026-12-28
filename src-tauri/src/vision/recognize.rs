@@ -6,6 +6,7 @@
 use image::RgbImage;
 use serde::{Deserialize, Serialize};
 use shakmaty::{Board, Color, File, Rank, Square};
+use ts_rs::TS;
 
 use super::board_detect::extract_square_crops;
 use super::error::VisionError;
@@ -17,7 +18,7 @@ const FEAT_LEN: usize = FEAT_DIM * FEAT_DIM;
 const INNER_MARGIN: usize = 4;
 
 /// Origin of the active template bank.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum TemplateSource {
     CalibratedStartpos,
@@ -37,7 +38,7 @@ struct CellDescriptor {
 }
 
 /// Per-square prediction returned by the template matcher.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct SquareRecognition {
     /// Visual row index `0..8` (0 = top of screenshot).
     pub visual_row: usize,
@@ -51,7 +52,7 @@ pub struct SquareRecognition {
 }
 
 /// Inferred board orientation. Per `docs/SPEC.md` Parts 8.2/8.3, user confirmation is mandatory.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
 pub struct OrientationEstimate {
     pub white_bottom: bool,
     pub confidence: f64,
@@ -59,7 +60,7 @@ pub struct OrientationEstimate {
 }
 
 /// Full recognition output for one warped chess board image.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct BoardRecognition {
     pub template_source: TemplateSource,
     pub squares: Vec<SquareRecognition>,

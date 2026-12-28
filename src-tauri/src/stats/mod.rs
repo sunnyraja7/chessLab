@@ -12,6 +12,7 @@ pub mod time_trouble;
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 pub use self::aggregate::{
     DashboardStats, OpeningStatRow, OpeningStatsReport, OpponentAnalysis, OpponentColorSplit,
@@ -35,7 +36,7 @@ pub use self::time_trouble::{
 pub const EXPECTED_SCORE_K: f64 = 0.003_682_08;
 
 /// Optional filters shared across dashboard, progress, opening, time-trouble, and pattern reports.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct StatsFilter {
     pub platform: Option<String>,
     pub time_control: Option<String>,
@@ -43,7 +44,7 @@ pub struct StatsFilter {
 }
 
 /// Time or game window selector for F5 progress reports.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum ProgressWindow {
     LastGames(usize),
@@ -52,7 +53,7 @@ pub enum ProgressWindow {
 }
 
 /// Warning surfaced when an aggregate mixes analysis runs with different profiles or classifier versions.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct MixedRunsWarning {
     pub profiles: Vec<String>,
     pub classifier_versions: Vec<i64>,
@@ -60,7 +61,7 @@ pub struct MixedRunsWarning {
 }
 
 /// Sample-size counts accompanying every statistical summary (`docs/METRICS.md`).
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct ScopeCounts {
     pub in_scope_games: usize,
     pub in_scope_game_ids: Vec<i64>,
@@ -73,7 +74,7 @@ pub struct ScopeCounts {
 }
 
 /// Counts for all 11 disjoint move classifications (`docs/SPEC.md` Part 5.4 & `ADR-013`).
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct ClassCounts {
     pub book: usize,
     pub forced: usize,
@@ -126,7 +127,7 @@ impl ClassCounts {
 }
 
 /// Class rates per 100 owner scored (non-book, non-forced) moves; `None` when denominator is 0.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 pub struct ClassRates {
     pub brilliant: Option<f64>,
     pub great: Option<f64>,
@@ -164,7 +165,7 @@ impl ClassRates {
 }
 
 /// Accuracy, ACPL, and error counts for a single game phase.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 pub struct PhaseBucketStats {
     pub scored_move_count: usize,
     pub accuracy: Option<f64>,
@@ -176,7 +177,7 @@ pub struct PhaseBucketStats {
 }
 
 /// Opening, middlegame, and endgame aggregate metrics.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 pub struct PhaseStats {
     pub opening: PhaseBucketStats,
     pub middlegame: PhaseBucketStats,
@@ -184,7 +185,7 @@ pub struct PhaseStats {
 }
 
 /// Compact summary row for recent-game lists on Dashboard and Opponent Analysis views.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct RecentGameSummary {
     pub game_id: i64,
     pub white: Option<String>,
@@ -203,7 +204,7 @@ pub struct RecentGameSummary {
 }
 
 /// Complete aggregate statistics bundle computed strictly per `docs/METRICS.md`.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 pub struct AggregateStats {
     pub sample_sizes: ScopeCounts,
     pub wins: usize,

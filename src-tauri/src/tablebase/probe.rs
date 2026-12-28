@@ -12,6 +12,7 @@ use shakmaty::{CastlingMode, Chess, Position};
 use shakmaty_syzygy::{
     AmbiguousWdl, Dtz, Material, MaybeRounded, Metric, ProbeError, SyzygyError, Tablebase, Wdl,
 };
+use ts_rs::TS;
 
 use crate::error::{AppError, ErrorCode};
 use crate::tablebase::EvaluationSource;
@@ -20,7 +21,7 @@ use crate::tablebase::EvaluationSource;
 ///
 /// Numeric discriminants match both `shakmaty_syzygy::Wdl` and
 /// `crate::motifs::MotifEvidence::{tb_wdl_before, tb_wdl_after}`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 #[repr(i8)]
 pub enum TablebaseWdl {
@@ -113,7 +114,7 @@ impl fmt::Display for TablebaseWdl {
 }
 
 /// Serializable DTZ₅₀′′ value preserving rounding status.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct DtzInfo {
     /// Distance in plies to the next capture, pawn move, or checkmate.
     /// Positive = side to move winning; negative = losing; `0` = draw.
@@ -235,7 +236,7 @@ pub fn resolve_wdl_with_fifty_move_rule(
 }
 
 /// Exact Syzygy probe result for a single legal position.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct TablebaseProbeResult {
     pub source: EvaluationSource,
     pub source_label: String,
@@ -255,7 +256,7 @@ pub struct TablebaseProbeResult {
 }
 
 /// Outcome of calling [`probe_position`].
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(tag = "status", rename_all = "snake_case")]
 pub enum TablebaseProbeOutcome {
     Found(TablebaseProbeResult),
@@ -321,7 +322,7 @@ impl TablebaseProbeOutcome {
 }
 
 /// One legal move ranked by exact WDL and DTZ from the side to move's perspective.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct TablebaseMoveCandidate {
     pub uci: String,
     pub san: String,
@@ -334,7 +335,7 @@ pub struct TablebaseMoveCandidate {
 }
 
 /// Outcome of calling [`probe_best_moves`].
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(tag = "status", rename_all = "snake_case")]
 pub enum TablebaseBestMovesOutcome {
     Found {

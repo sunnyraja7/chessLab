@@ -7,6 +7,7 @@ use std::collections::{HashMap, HashSet};
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use super::{ColorSide, RepertoireMove, get_repertoire, load_repertoire_map};
 use crate::db::error::map_rusqlite_error;
@@ -19,7 +20,7 @@ pub const WEAK_LINE_MIN_GAMES: usize = 5;
 pub const WEAK_LINE_MAX_SCORE_PCT: f64 = 45.0;
 
 /// Who left the prepared repertoire first in a compared game.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum DeviationBy {
     Owner,
@@ -28,7 +29,7 @@ pub enum DeviationBy {
 }
 
 /// Comparison result between a single game and a color-matched repertoire.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct GameRepertoireComparison {
     pub game_id: i64,
     pub repertoire_id: i64,
@@ -49,7 +50,7 @@ pub struct GameRepertoireComparison {
 }
 
 /// Frequency entry for a continuation move played after a repertoire move.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct VariationCount {
     pub position_key: String,
     pub uci: String,
@@ -58,7 +59,7 @@ pub struct VariationCount {
 }
 
 /// Frequency entry for an observed deviation away from a repertoire node.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct DeviationCount {
     pub position_key: String,
     pub played_uci: String,
@@ -69,7 +70,7 @@ pub struct DeviationCount {
 }
 
 /// Per-line statistics for one `(position_key, uci)` repertoire move.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct RepertoireLineStats {
     pub move_id: i64,
     pub position_key: String,
@@ -99,7 +100,7 @@ pub struct RepertoireLineStats {
 }
 
 /// Aggregated statistics for a whole repertoire.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct RepertoireStats {
     pub repertoire_id: i64,
     pub name: String,

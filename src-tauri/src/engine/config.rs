@@ -10,6 +10,7 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use ts_rs::TS;
 
 use crate::error::{AppError, AppResult, ErrorCode};
 
@@ -38,7 +39,7 @@ pub const DEFAULT_MAX_JOB_ATTEMPTS: usize = 2;
 pub const DEFAULT_STDERR_TAIL_LINES: usize = 50;
 
 /// Search termination limit sent to the UCI `go` command.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(tag = "type", content = "value", rename_all = "snake_case")]
 pub enum SearchLimit {
     Nodes(u64),
@@ -100,7 +101,7 @@ impl SearchLimit {
 }
 
 /// Built-in and custom engine analysis profiles (`docs/SPEC.md` Part 4.7).
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(tag = "profile", rename_all = "snake_case")]
 pub enum AnalysisProfile {
     Quick,

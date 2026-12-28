@@ -9,6 +9,7 @@ use std::time::SystemTime;
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 use uuid::Uuid;
 
 use crate::error::{AppError, AppResult, ErrorCode};
@@ -23,7 +24,7 @@ use super::types::{
 
 /// Action taken when an incoming game shares `identity_hash` with an existing active
 /// game but has a different `content_hash` (clocks, comments, NAGs, or variations differ).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum ContentConflictPolicy {
     /// Leave the database unchanged and report `ContentConflictNeedsDecision`.
@@ -35,7 +36,7 @@ pub enum ContentConflictPolicy {
 }
 
 /// Action taken when an incoming game shares only `moves_hash` with an existing active game.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum PossibleDuplicatePolicy {
     #[default]
@@ -45,7 +46,7 @@ pub enum PossibleDuplicatePolicy {
 }
 
 /// Action taken when an incoming game exactly matches a soft-deleted row (`deleted_at IS NOT NULL`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum SoftDeletedPolicy {
     #[default]
@@ -55,7 +56,7 @@ pub enum SoftDeletedPolicy {
 }
 
 /// Options controlling batch import behavior and duplicate policies.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
 pub struct ImportOptions {
     pub source: String,
     pub file_name: Option<String>,
@@ -82,7 +83,7 @@ impl Default for ImportOptions {
 }
 
 /// Per-game outcome recorded during a database import batch.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(tag = "status", rename_all = "snake_case")]
 pub enum ImportItemOutcome {
     Imported {
@@ -137,7 +138,7 @@ pub enum ImportItemOutcome {
 }
 
 /// Summary report persisted to `import_batches` and returned to callers.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct ImportBatchReport {
     pub batch_id: i64,
     pub encoding: DetectedEncoding,

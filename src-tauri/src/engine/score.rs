@@ -10,13 +10,14 @@
 
 use serde::{Deserialize, Serialize};
 use shakmaty::Color;
+use ts_rs::TS;
 
 /// Raw evaluation magnitude in centipawns or forced mate distance in moves.
 ///
 /// Positive values favor whichever perspective owns the wrapper type; negative
 /// values favor the opponent. `Mate(0)` represents a delivered checkmate on the
 /// board (loss for the side to move).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(tag = "kind", content = "value", rename_all = "snake_case")]
 pub enum ScoreValue {
     Cp(i32),
@@ -93,8 +94,9 @@ impl UciScore {
 }
 
 /// Evaluation normalized to White's perspective (positive favors White).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(transparent)]
+#[ts(as = "ScoreValue")]
 pub struct WhiteScore(ScoreValue);
 
 impl WhiteScore {
@@ -200,7 +202,7 @@ impl MoverScore {
 }
 
 /// Per-mille win/draw/loss probabilities reported by `UCI_ShowWDL`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 pub struct Wdl {
     pub win: u32,
     pub draw: u32,

@@ -7,6 +7,7 @@ use std::collections::BTreeMap;
 
 use rusqlite::{Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::db::error::map_rusqlite_error;
 use crate::error::{AppError, AppResult};
@@ -23,7 +24,7 @@ pub const LOSING_BAND_UPPER: f64 = 0.35;
 pub const WINNING_BAND_LOWER: f64 = 0.65;
 
 /// Classification band used to detect critical band-crossing swings (F4).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum EvalBand {
     Losing,
@@ -45,7 +46,7 @@ impl EvalBand {
 }
 
 /// One ply point in the F4 White-perspective winning-chance swing graph.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct SwingPoint {
     pub ply: i64,
     pub san: String,
@@ -66,7 +67,7 @@ pub struct SwingPoint {
 }
 
 /// F4 game swing graph payload.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct SwingGraph {
     pub game_id: i64,
     pub run_id: Option<i64>,
@@ -77,7 +78,7 @@ pub struct SwingGraph {
 }
 
 /// One ply point in the material balance chart (`own - opponent` in `MaterialPoints`).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct MaterialPoint {
     pub ply: i64,
     pub san: String,
@@ -88,7 +89,7 @@ pub struct MaterialPoint {
 }
 
 /// Material balance series for a game.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct MaterialChart {
     pub game_id: i64,
     /// `"white"` or `"black"` when owner colour is known; defaults to White perspective otherwise.
@@ -97,7 +98,7 @@ pub struct MaterialChart {
 }
 
 /// Side-by-side game stats summary for [`compare_two_games`].
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct ComparedGameSummary {
     pub game_id: i64,
     pub white: Option<String>,
@@ -124,7 +125,7 @@ pub struct ComparedGameSummary {
 }
 
 /// Divergence point details when comparing two games.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct DivergenceInfo {
     pub ply: i64,
     pub game_a_uci: Option<String>,
@@ -134,7 +135,7 @@ pub struct DivergenceInfo {
 }
 
 /// Phase 8 C comparison between two stored games.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct GameComparison {
     pub same_start_fen: bool,
     pub shared_opening_plies: usize,
@@ -145,7 +146,7 @@ pub struct GameComparison {
 }
 
 /// Activity totals for a single calendar day.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct TrainingCalendarDay {
     pub date: String,
     pub total_count: u64,
@@ -153,7 +154,7 @@ pub struct TrainingCalendarDay {
 }
 
 /// Phase 8 D training activity calendar summary over an inclusive date range.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct TrainingCalendar {
     pub from_date: String,
     pub to_date: String,

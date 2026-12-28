@@ -19,6 +19,7 @@ use shakmaty::fen::{Epd, Fen};
 use shakmaty::san::SanPlus;
 use shakmaty::uci::UciMove;
 use shakmaty::{CastlingMode, Chess, Color, EnPassantMode, Move, Position};
+use ts_rs::TS;
 
 use crate::db::error::map_rusqlite_error;
 use crate::error::{AppError, AppResult, ErrorCode};
@@ -38,7 +39,7 @@ pub use self::stats::{
 pub const STARTPOS_FEN: &str = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
 /// Repertoire owner side matching `repertoires.color` and `games.user_color`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum ColorSide {
     White,
@@ -78,7 +79,7 @@ impl ColorSide {
 }
 
 /// A saved opening repertoire header row from `repertoires`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct Repertoire {
     pub id: i64,
     pub name: String,
@@ -87,7 +88,7 @@ pub struct Repertoire {
 }
 
 /// A single position-keyed repertoire move row from `repertoire_moves`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct RepertoireMove {
     pub id: i64,
     pub repertoire_id: i64,
@@ -100,7 +101,7 @@ pub struct RepertoireMove {
 }
 
 /// Result of playing a move onto a repertoire tree, including the resulting position.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct PlayedRepertoireMove {
     pub mv: RepertoireMove,
     pub resulting_fen: String,
@@ -108,7 +109,7 @@ pub struct PlayedRepertoireMove {
 }
 
 /// A cycle-safe expanded repertoire tree node.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct RepertoireTreeNode {
     pub position_key: String,
     pub fen: String,
@@ -118,7 +119,7 @@ pub struct RepertoireTreeNode {
 }
 
 /// An outgoing repertoire move edge inside [`RepertoireTreeNode`].
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct RepertoireTreeEdge {
     pub mv: RepertoireMove,
     pub child: RepertoireTreeNode,

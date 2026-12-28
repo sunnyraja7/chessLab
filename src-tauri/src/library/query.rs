@@ -11,6 +11,7 @@ use std::collections::HashMap;
 use rusqlite::types::Value;
 use rusqlite::{Connection, params_from_iter};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::db::error::map_rusqlite_error;
 use crate::error::{AppError, AppResult};
@@ -19,7 +20,7 @@ pub const DEFAULT_PAGE_SIZE: u32 = 50;
 pub const MAX_PAGE_SIZE: u32 = 500;
 
 /// Strict allowlist of sortable game library columns.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum GameSortColumn {
     #[default]
@@ -106,7 +107,7 @@ impl GameSortColumn {
 }
 
 /// Sort direction allowlist.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum SortDirection {
     Asc,
@@ -144,7 +145,7 @@ impl SortDirection {
 /// - Recycle-bin visibility: if `deleted_only` is `true`, only soft-deleted rows
 ///   are returned; else if `include_deleted` is `true`, both active and deleted
 ///   rows are returned; otherwise only active (`deleted_at IS NULL`) rows appear.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct GameFilter {
     /// Substring search across `white`, `black`, `opening_name`, `eco`, and linked `notes.body`.
     pub search: Option<String>,
@@ -182,7 +183,7 @@ pub struct GameFilter {
 }
 
 /// Paginated, sorted, and filtered library query request.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct GameQuery {
     #[serde(default)]
     pub filter: GameFilter,
@@ -219,7 +220,7 @@ impl Default for GameQuery {
 }
 
 /// Compact game summary row returned inside [`GamePage`].
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct GameListItem {
     pub id: i64,
     pub uuid: String,
@@ -253,7 +254,7 @@ pub struct GameListItem {
 }
 
 /// Paginated game library response.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct GamePage {
     pub items: Vec<GameListItem>,
     pub total: u64,

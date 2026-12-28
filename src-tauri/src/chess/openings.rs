@@ -12,6 +12,7 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 use shakmaty::{Chess, Move};
+use ts_rs::TS;
 
 use super::error::ChessError;
 use super::fen::position_key;
@@ -21,7 +22,7 @@ use super::position::{apply_move, parse_san_move, parse_uci_move};
 pub const OPENING_TSV_FILES: [&str; 5] = ["a.tsv", "b.tsv", "c.tsv", "d.tsv", "e.tsv"];
 
 /// Single indexed opening line from the ECO TSV dataset.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct OpeningEntry {
     pub eco: String,
     pub name: String,
@@ -31,7 +32,7 @@ pub struct OpeningEntry {
 }
 
 /// Deepest matching opening found along a game's move sequence.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct OpeningMatch {
     pub eco: String,
     pub name: String,

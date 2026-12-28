@@ -5,6 +5,7 @@
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::engine::config::AnalysisProfile;
 use crate::engine::parser::EngineOption;
@@ -12,7 +13,7 @@ use crate::engine::score::{Wdl, WhiteScore};
 use crate::error::AppError;
 
 /// Engine actor lifecycle state (`docs/SPEC.md` Part 4.3).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum EngineState {
     Stopped,
@@ -25,7 +26,7 @@ pub enum EngineState {
 }
 
 /// Queue scheduling priority (`docs/SPEC.md` Part 4.6).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum JobPriority {
     /// Interactive analysis board requests preempt batch jobs immediately.
@@ -35,7 +36,7 @@ pub enum JobPriority {
 }
 
 /// Metadata collected during the UCI handshake (`uci` -> `uciok`).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct EngineInfo {
     pub id_name: String,
     pub engine_version: String,
@@ -50,7 +51,7 @@ pub struct EngineInfo {
 }
 
 /// One exact, validated MultiPV line stored in White perspective.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct PvLine {
     pub multipv: usize,
     pub depth: u32,
@@ -138,7 +139,7 @@ impl SearchRequest {
 }
 
 /// Completed search output with White-perspective lines and full telemetry.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct SearchResult {
     pub generation: u64,
     pub position_key: String,

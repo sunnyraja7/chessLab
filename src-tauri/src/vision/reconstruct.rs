@@ -7,6 +7,7 @@ use std::collections::{BTreeMap, HashMap};
 
 use serde::{Deserialize, Serialize};
 use shakmaty::{Board, Chess, File, Position, Rank, Square};
+use ts_rs::TS;
 
 use crate::chess::{
     STARTING_FEN, Side, apply_move, format_fen, format_san, format_uci, legal_moves,
@@ -18,7 +19,7 @@ use super::recognize::BoardRecognition;
 use super::types::{BoardDetection, PieceClass, QualityStatus};
 
 /// One candidate move string emitted by OCR for a single ply.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct OcrTokenCandidate {
     pub text: String,
     /// Confidence score in `[0.0, 1.0]`.
@@ -32,7 +33,7 @@ pub struct OcrTokenCandidate {
 }
 
 /// Ordered OCR candidate tokens for one ply in the move list.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct OcrPlyCandidates {
     pub ply_index: usize,
     #[serde(default)]
@@ -43,7 +44,7 @@ pub struct OcrPlyCandidates {
 }
 
 /// Configuration for legal-move beam search reconstruction.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct BeamSearchConfig {
     pub beam_width: usize,
     pub max_candidates_per_ply: usize,
@@ -65,7 +66,7 @@ impl Default for BeamSearchConfig {
 }
 
 /// One reconstructed step along a legal move beam.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct ReconstructedPly {
     pub ply_index: usize,
     pub san: String,
@@ -77,7 +78,7 @@ pub struct ReconstructedPly {
 }
 
 /// One square where the reconstructed board and recognized screenshot board disagree.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct SquareDiff {
     pub square: String,
     pub expected: PieceClass,
@@ -85,7 +86,7 @@ pub struct SquareDiff {
 }
 
 /// Result of comparing the reconstructed final position against the recognized board.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct BoardComparison {
     pub matched: bool,
     pub placement_matched: bool,
@@ -97,7 +98,7 @@ pub struct BoardComparison {
 }
 
 /// Overall status of legal move reconstruction.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum ReconstructionStatus {
     ExactMatch,
@@ -108,7 +109,7 @@ pub enum ReconstructionStatus {
 }
 
 /// One legal candidate sequence surviving beam search.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct ReconstructedLine {
     pub moves: Vec<ReconstructedPly>,
     pub total_score: f64,
@@ -119,7 +120,7 @@ pub struct ReconstructedLine {
 }
 
 /// Explicit ambiguity flagged at a single ply rather than silently resolved.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct PlyAmbiguity {
     pub ply_index: usize,
     pub candidate_sans: Vec<String>,
@@ -127,7 +128,7 @@ pub struct PlyAmbiguity {
 }
 
 /// Complete beam-search reconstruction report.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct ReconstructionResult {
     pub status: ReconstructionStatus,
     pub beams: Vec<ReconstructedLine>,
@@ -138,7 +139,7 @@ pub struct ReconstructionResult {
 }
 
 /// Move fragment extracted from a single screenshot.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct MoveFragment {
     pub source_id: String,
     pub start_move_number: u32,
@@ -147,7 +148,7 @@ pub struct MoveFragment {
 }
 
 /// One aligned ply in a merged multi-screenshot move list.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct MergedPly {
     pub ply_index: usize,
     pub move_number: u32,
@@ -157,7 +158,7 @@ pub struct MergedPly {
 }
 
 /// Missing range of plies between fragments (or before the first fragment).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct MoveGap {
     pub start_ply_index: usize,
     pub end_ply_index: usize,
@@ -168,14 +169,14 @@ pub struct MoveGap {
 }
 
 /// Source entry contributing to a move conflict at an overlapping ply.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct ConflictEntry {
     pub source_id: String,
     pub token: String,
 }
 
 /// Conflicting move tokens observed across overlapping screenshots at the same ply.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct MoveConflict {
     pub ply_index: usize,
     pub move_number: u32,
@@ -184,7 +185,7 @@ pub struct MoveConflict {
 }
 
 /// Result of ordering, aligning, and checking multiple partial move-list screenshots.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct MergedMoveList {
     pub ordered_sources: Vec<String>,
     pub plies: Vec<MergedPly>,
@@ -195,7 +196,7 @@ pub struct MergedMoveList {
 }
 
 /// Mandatory pre-save verification payload produced by the screenshot pipeline.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct VerificationPayload {
     pub board_detection: Option<BoardDetection>,
     pub recognition: Option<BoardRecognition>,
@@ -214,7 +215,7 @@ pub struct VerificationPayload {
 }
 
 /// Explicit user verification choices submitted from the side-by-side verification screen.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct UserConfirmation {
     pub user_confirmed: bool,
     pub orientation_confirmed: bool,
@@ -226,7 +227,7 @@ pub struct UserConfirmation {
 }
 
 /// Validated import record returned only after passing every confirmation & legality gate.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct ConfirmedImport {
     pub fen: String,
     pub position_key: String,

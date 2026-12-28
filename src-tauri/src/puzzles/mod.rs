@@ -12,6 +12,7 @@ use std::time::SystemTime;
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::db::error::map_rusqlite_error;
 use crate::error::{AppError, AppResult, ErrorCode};
@@ -37,7 +38,7 @@ pub use self::validate::{
 pub const ACTIVITY_KIND_PUZZLE_ATTEMPT: &str = "puzzle_attempt";
 
 /// Lifecycle status matching `puzzles.status`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum PuzzleStatus {
     Active,
@@ -71,7 +72,7 @@ impl PuzzleStatus {
 }
 
 /// Full puzzle record persisted in `puzzles`.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct PuzzleRecord {
     pub id: i64,
     pub fen: String,
@@ -119,7 +120,7 @@ pub struct AttemptInput {
 }
 
 /// Outcome persisted by [`record_attempt`].
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct AttemptResult {
     pub attempt_id: i64,
     pub puzzle_id: i64,
@@ -130,14 +131,14 @@ pub struct AttemptResult {
 }
 
 /// An active puzzle bundled with its queue priority bucket.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct QueuedPuzzle {
     pub bucket: QueueBucket,
     pub puzzle: PuzzleRecord,
 }
 
 /// Aggregate puzzle statistics matching `docs/SPEC.md` Part 11.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct PuzzleStats {
     pub active_puzzles: usize,
     pub suspended_puzzles: usize,

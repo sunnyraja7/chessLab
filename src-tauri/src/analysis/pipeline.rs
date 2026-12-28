@@ -15,6 +15,7 @@ use shakmaty::fen::Fen;
 use shakmaty::san::SanPlus;
 use shakmaty::uci::UciMove;
 use shakmaty::{CastlingMode, Chess, Color, EnPassantMode, Move, Position};
+use ts_rs::TS;
 
 use crate::analysis::cache::{
     CacheReuseMode, build_cache_key_for_position, canonical_full_fen, lookup_eval_with_policy,
@@ -146,7 +147,7 @@ impl Default for PipelineOptions {
 }
 
 /// Final outcome returned by [`run_analysis_job`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum PipelineOutcome {
     Completed,
@@ -155,7 +156,7 @@ pub enum PipelineOutcome {
 }
 
 /// Summary returned after running, pausing, or cancelling one game analysis job.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct PipelineRunSummary {
     pub job_id: i64,
     pub run_id: i64,
@@ -175,7 +176,7 @@ pub struct PipelineRunSummary {
 }
 
 /// Summary returned by [`reclassify_run`].
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct ReclassifySummary {
     pub run_id: i64,
     pub game_id: i64,

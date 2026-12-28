@@ -8,6 +8,7 @@ use std::time::SystemTime;
 use rusqlite::types::Value;
 use rusqlite::{Connection, OptionalExtension, params, params_from_iter};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::chess::{apply_uci, parse_fen_strict, validate_fen};
 use crate::db::error::map_rusqlite_error;
@@ -17,7 +18,7 @@ use crate::logging::format_utc_rfc3339;
 use super::query::escape_like_literal;
 
 /// Move or position note (`notes` table, Feature A).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct Note {
     pub id: i64,
     pub game_id: Option<i64>,
@@ -29,7 +30,7 @@ pub struct Note {
 }
 
 /// Critical position bookmark (`bookmarks` table, Feature B).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct Bookmark {
     pub id: i64,
     pub game_id: Option<i64>,
@@ -40,7 +41,7 @@ pub struct Bookmark {
 }
 
 /// Origin of a saved custom variation (`user_variations.origin`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "lowercase")]
 pub enum VariationOrigin {
     User,
@@ -71,7 +72,7 @@ impl VariationOrigin {
 /// Saved custom user or engine variation (`user_variations` table, Feature M).
 ///
 /// `moves_uci` is stored in SQLite as a canonical JSON array of lowercase UCI strings.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct UserVariation {
     pub id: i64,
     pub game_id: i64,
@@ -83,7 +84,7 @@ pub struct UserVariation {
 }
 
 /// Chess journal entry (`journal_entries` table, Feature E).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct JournalEntry {
     pub id: i64,
     pub game_id: Option<i64>,
@@ -92,7 +93,7 @@ pub struct JournalEntry {
 }
 
 /// Owner platform identity (`identities` table, Part 3.1).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct Identity {
     pub id: i64,
     pub platform: String,
@@ -100,7 +101,7 @@ pub struct Identity {
 }
 
 /// Key/value metadata tag attached to a game (`game_tags` table).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct GameTag {
     pub game_id: i64,
     pub name: String,

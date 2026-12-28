@@ -6,12 +6,13 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 use shakmaty::Color;
+use ts_rs::TS;
 
 use crate::engine::score::{UciScore, Wdl};
 use crate::engine::types::PvLine;
 
 /// Metadata advertised by a UCI engine `option name ...` line.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct EngineOption {
     pub name: String,
     pub option_type: String,

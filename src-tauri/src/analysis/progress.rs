@@ -8,12 +8,13 @@
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 /// Minimum interval between consecutive `Running` progress events (4 Hz max).
 pub const DEFAULT_PROGRESS_INTERVAL: Duration = Duration::from_millis(250);
 
 /// Lifecycle stage carried by [`AnalysisProgress`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum ProgressStage {
     Starting,
@@ -33,7 +34,7 @@ impl ProgressStage {
 }
 
 /// Progress snapshot emitted while analysing a game.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct AnalysisProgress {
     pub job_id: i64,
     pub run_id: Option<i64>,

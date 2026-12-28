@@ -14,6 +14,7 @@ use std::time::SystemTime;
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use shakmaty::{EnPassantMode, fen::Fen};
+use ts_rs::TS;
 
 use crate::db::error::map_rusqlite_error;
 use crate::engine::{
@@ -24,7 +25,7 @@ use crate::error::{AppError, AppResult};
 use crate::logging::format_utc_rfc3339;
 
 /// Controls whether cache lookups may offer a stronger cached profile with an explicit label.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum CacheReuseMode {
     /// Default: require an exact `engine_evals.cache_key` match.

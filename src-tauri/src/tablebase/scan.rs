@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use shakmaty::{ByRole, Chess};
 use shakmaty_syzygy::{Syzygy, Tablebase};
+use ts_rs::TS;
 
 use crate::error::{AppError, AppResult, ErrorCode};
 use crate::tablebase::{DTZ_EXTENSION, MAX_TABLE_PIECES, MIN_TABLE_PIECES, WDL_EXTENSION};
@@ -22,7 +23,7 @@ const SYZYGY_SIZE_REMAINDER: u64 = 16;
 const MAGIC_LEN: usize = 4;
 
 /// Metric stored in a Syzygy table file.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum TableFileKind {
     Wdl,
@@ -59,7 +60,7 @@ impl TableFileKind {
 }
 
 /// Availability of DTZ (`.rtbz`) files alongside WDL (`.rtbw`) tables.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum DtzAvailability {
     /// No valid WDL tables exist in the folder.
@@ -83,9 +84,10 @@ pub struct ParsedTableFile {
 }
 
 /// Validated Syzygy table file discovered during directory scan.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct ValidTableFile {
     pub file_name: String,
+    #[ts(type = "string")]
     pub path: PathBuf,
     pub normalized_material: String,
     pub piece_count: u8,
@@ -94,15 +96,16 @@ pub struct ValidTableFile {
 }
 
 /// Invalid or unreadable `.rtbw`/`.rtbz` entry recorded without crashing the app.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct InvalidTableFile {
     pub file_name: String,
+    #[ts(type = "string")]
     pub path: PathBuf,
     pub reason: String,
 }
 
 /// Per-piece-count summary across scanned valid table files (3–7 pieces).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct PieceCountSet {
     pub piece_count: u8,
     pub wdl_files: usize,
@@ -113,9 +116,10 @@ pub struct PieceCountSet {
 }
 
 /// Scan result for a local Syzygy folder (`docs/SPEC.md` Parts 3.8 F6, 4.8, 16).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct TablebaseStatus {
     /// Canonicalized directory path.
+    #[ts(type = "string")]
     pub path: PathBuf,
     /// `true` only when at least one valid WDL table exists and zero files are invalid.
     pub enabled: bool,

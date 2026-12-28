@@ -4,6 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 use shakmaty::{Color, Piece, Role};
+use ts_rs::TS;
 
 /// Canonical warped square board dimension in pixels (`8 * 64`).
 pub const CANONICAL_BOARD_SIZE: u32 = 512;
@@ -21,7 +22,7 @@ pub const QUALITY_TARGET_BOARD_DETECT_RATE: f64 = 0.95;
 pub const QUALITY_TARGET_SQUARE_ACCURACY: f64 = 0.99;
 
 /// Thirteen-class square occupancy label used by both template matching and ONNX CNN.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum PieceClass {
     Empty,
@@ -256,7 +257,7 @@ impl PieceClass {
 }
 
 /// 2D point in image pixel coordinates.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
 pub struct BoardPoint {
     pub x: f64,
     pub y: f64,
@@ -270,7 +271,7 @@ impl BoardPoint {
 }
 
 /// Four corners of a chess board ordered clockwise from the top-left of the rendered image.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
 pub struct BoardQuad {
     pub top_left: BoardPoint,
     pub top_right: BoardPoint,
@@ -303,7 +304,7 @@ impl BoardQuad {
 }
 
 /// How the board quadrilateral was obtained.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum DetectionMethod {
     AutoGrid,
@@ -311,7 +312,7 @@ pub enum DetectionMethod {
 }
 
 /// Result of locating the 8×8 board in a screenshot.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct BoardDetection {
     pub quad: BoardQuad,
     pub confidence: f64,
@@ -322,7 +323,7 @@ pub struct BoardDetection {
 }
 
 /// Feature quality gate status per `docs/SPEC.md` Part 8.4.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum QualityStatus {
     TargetMet,

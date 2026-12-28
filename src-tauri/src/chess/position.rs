@@ -11,12 +11,13 @@ use shakmaty::{
     san::{San, SanError, SanPlus},
     uci::UciMove,
 };
+use ts_rs::TS;
 
 use super::error::{ChessError, FenError};
 use super::fen::{format_fen, parse_fen_strict, position_key};
 
 /// Serializable side-to-move / winner representation (avoids requiring `shakmaty/serde`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum Side {
     White,
@@ -43,7 +44,7 @@ impl From<Color> for Side {
 }
 
 /// Automatic draw reason recognized under FIDE Laws of Chess.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum DrawReason {
     Stalemate,
@@ -53,7 +54,7 @@ pub enum DrawReason {
 }
 
 /// Claimable draw condition (not automatically ending the game).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub enum ClaimableDraw {
     ThreefoldRepetition,
@@ -61,7 +62,7 @@ pub enum ClaimableDraw {
 }
 
 /// Authoritative game status outcome, honoring FIDE Art. 9.6.2 checkmate precedence.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum GameOutcome {
     Checkmate { winner: Side },
@@ -92,7 +93,7 @@ impl GameOutcome {
 }
 
 /// Full serializable snapshot of a position's rule state.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct PositionStatus {
     pub fen: String,
     pub position_key: String,
