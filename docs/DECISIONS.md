@@ -198,4 +198,5 @@ All decisions below apply to `docs/SPEC.md` without modifying `docs/SPEC.md` its
      - `cargo audit` (533 locked crates, up from 454): **0 vulnerabilities**, same 3 pre-existing allowed `unmaintained` warnings from `tauri-plugin-single-instance 2.5.5` → `zbus 5.19.0` (`RUSTSEC-2026-0370`, `RUSTSEC-2026-0371`, `RUSTSEC-2026-0372`).
      - `npm audit` (168 packages): **0 vulnerabilities**. Non-fatal `EBADENGINE` warning on `@lichess-org/chessground@10.5.0` (Node `>=24` vs dev VM `v22.23.5`) unchanged.
      - Expected `cargo::unused_dependencies` warnings on `imageproc`, `shakmaty-syzygy`, `tract-onnx`, and `zip` until Wave 4B implements `vision/`, `tablebase/`, and `.clbackup` archive handling.
+  7. **Wave 5 amendment (2026-12-28):** Removed unused `imageproc = "=0.27.0"` from `src-tauri/Cargo.toml` because Wave 4B's `src-tauri/src/vision/` implements board grid detection and 4-corner homography warping directly on `image = "=0.25.10"`, leaving zero references to `imageproc` and clearing the final `cargo::unused_dependencies` warning.
 

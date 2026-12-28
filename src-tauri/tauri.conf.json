@@ -36,7 +36,10 @@
     "resources": {
       "../LICENSE": "licenses/LICENSE.txt",
       "../THIRD_PARTY_NOTICES.md": "licenses/THIRD_PARTY_NOTICES.md",
-      "resources/licenses/": "licenses/"
+      "resources/licenses/": "licenses/",
+      "resources/openings/": "openings/",
+      "resources/engine/": "engine/",
+      "resources/ocr/": "ocr/"
     },
     "windows": {
       "webviewInstallMode": {
