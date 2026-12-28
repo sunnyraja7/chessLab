@@ -2,9 +2,10 @@
 """Generate a reproducible third-party notices report from lockfiles and manifests.
 
 Reads (offline only — zero network requests):
-  - src-tauri/Cargo.lock (enriched with SPDX license from local CARGO_HOME cache when present)
+  - src-tauri/Cargo.toml & src-tauri/Cargo.lock (enriched with SPDX license from local CARGO_HOME cache when present)
   - package-lock.json (npm lockfile v2/v3)
   - src-tauri/resources/{engine,openings,ocr}/manifest.json
+  - public/ocr/ (staged tesseract.js / tesseract.js-core offline worker & WASM core files)
   - src/assets/cburnett/ATTRIBUTION.md
   - src-tauri/resources/licenses/
 
@@ -30,6 +31,7 @@ FLAG_KEYWORDS = (
     "BUSL",
     "BSL-1.1",
     "GPL-2.0-ONLY",
+    "GPL-3.0-ONLY",
     "CC-BY-NC",
     "UNLICENSED",
     "PROPRIETARY",
@@ -88,10 +90,41 @@ def lookup_crate_metadata(
             repo = pkg.get("repository") or pkg.get("homepage") or ""
             if isinstance(lic, str) and lic.strip():
                 return (lic.strip(), str(repo))
+            if isinstance(lic, dict) and lic.get("workspace") is True:
+                return ("UNKNOWN (workspace-inherited license)", str(repo))
             if isinstance(lic_file, str) and lic_file.strip():
                 return (f"FILE:{lic_file.strip()}", str(repo))
+            if isinstance(lic_file, dict) and lic_file.get("workspace") is True:
+                return ("UNKNOWN (workspace-inherited license-file)", str(repo))
             return ("UNSPECIFIED", str(repo))
     return ("UNKNOWN (not in local cargo cache)", "")
+
+
+def _record_direct_deps(sec: object, direct_specs: dict[str, set[str]]) -> None:
+    if not isinstance(sec, dict):
+        return
+    for dep_key, dep_val in sec.items():
+        pkg_name = dep_key
+        version_req = ""
+        if isinstance(dep_val, str):
+            version_req = dep_val.strip()
+        elif isinstance(dep_val, dict):
+            renamed = dep_val.get("package")
+            if isinstance(renamed, str) and renamed.strip():
+                pkg_name = renamed.strip()
+            raw_ver = dep_val.get("version")
+            if isinstance(raw_ver, str):
+                version_req = raw_ver.strip()
+        pinned = version_req[1:].strip() if version_req.startswith("=") else ""
+        # Empty string means match any version of pkg_name.
+        direct_specs.setdefault(pkg_name, set()).add(pinned)
+
+
+def _is_direct_crate(name: str, version: str, direct_specs: dict[str, set[str]]) -> bool:
+    specs = direct_specs.get(name)
+    if not specs:
+        return False
+    return "" in specs or version in specs
 
 
 def load_rust_crates(repo_root: Path) -> tuple[list[dict[str, str]], list[str]]:
@@ -102,22 +135,18 @@ def load_rust_crates(repo_root: Path) -> tuple[list[dict[str, str]], list[str]]:
     data = tomllib.loads(lock_path.read_text(encoding="utf-8"))
     registry_dirs = find_cargo_registry_dirs()
     cargo_toml_path = repo_root / "src-tauri" / "Cargo.toml"
-    direct_names: set[str] = set()
+    direct_specs: dict[str, set[str]] = {}
     if cargo_toml_path.is_file():
         root_manifest = tomllib.loads(cargo_toml_path.read_text(encoding="utf-8"))
         for section in ("dependencies", "dev-dependencies", "build-dependencies"):
-            sec = root_manifest.get(section, {})
-            if isinstance(sec, dict):
-                direct_names.update(sec.keys())
+            _record_direct_deps(root_manifest.get(section), direct_specs)
         targets = root_manifest.get("target", {})
         if isinstance(targets, dict):
             for target_cfg in targets.values():
                 if not isinstance(target_cfg, dict):
                     continue
                 for section in ("dependencies", "dev-dependencies", "build-dependencies"):
-                    sec = target_cfg.get(section, {})
-                    if isinstance(sec, dict):
-                        direct_names.update(sec.keys())
+                    _record_direct_deps(target_cfg.get(section), direct_specs)
 
     crates: list[dict[str, str]] = []
     for pkg in data.get("package", []):
@@ -135,7 +164,7 @@ def load_rust_crates(repo_root: Path) -> tuple[list[dict[str, str]], list[str]]:
                 "name": name,
                 "version": version,
                 "license": lic,
-                "scope": "direct" if name in direct_names else "transitive",
+                "scope": "direct" if _is_direct_crate(name, version, direct_specs) else "transitive",
                 "repository": repo,
             }
         )
@@ -224,7 +253,93 @@ def needs_review(license_expr: str) -> bool:
     return False
 
 
-def format_asset_section(repo_root: Path) -> list[str]:
+def _extract_worker_license_summaries(path: Path) -> list[str]:
+    """Extract compact one-line notices from webpack/terser *.LICENSE.txt comment blocks."""
+    raw = path.read_text(encoding="utf-8", errors="replace")
+    blocks = re.findall(r"/\*+\*?!?(.*?)\*/", raw, flags=re.DOTALL)
+    summaries: list[str] = []
+    for block in blocks:
+        cleaned = " ".join(
+            re.sub(r"^\s*\*\s?", "", line).strip()
+            for line in block.splitlines()
+            if re.sub(r"^\s*\*\s?", "", line).strip()
+        )
+        if cleaned:
+            summaries.append(cleaned)
+    return summaries
+
+
+def format_public_ocr_section(
+    repo_root: Path,
+    npm_pkgs: list[dict[str, str]],
+) -> tuple[list[str], int]:
+    ocr_dir = repo_root / "public" / "ocr"
+    if not ocr_dir.is_dir():
+        return [], 0
+
+    staged = sorted(
+        p for p in ocr_dir.iterdir() if p.is_file() and p.name != ".gitkeep"
+    )
+    if not staged:
+        return [], 0
+
+    npm_by_name: dict[str, list[dict[str, str]]] = {}
+    for pkg in npm_pkgs:
+        npm_by_name.setdefault(pkg["name"], []).append(pkg)
+
+    pkg_notes: list[str] = []
+    for pkg_name in ("tesseract.js", "tesseract.js-core"):
+        matches = npm_by_name.get(pkg_name, [])
+        if matches:
+            desc = ", ".join(f"`{m['name']}@{m['version']}` (`{m['license']}`)" for m in matches)
+            pkg_notes.append(desc)
+        else:
+            pkg_notes.append(f"`{pkg_name}` (`UNKNOWN — not found in package-lock.json`)")
+
+    lines: list[str] = [
+        f"- **Offline Tesseract OCR Runtime (`public/ocr/`, {len(staged)} files)** — "
+        + "; ".join(pkg_notes)
+    ]
+
+    lic_dir = repo_root / "src-tauri" / "resources" / "licenses"
+    apache_copy = lic_dir / "tesseract-Apache-2.0.txt"
+    if apache_copy.is_file():
+        lines.append(
+            f"  - Full Apache-2.0 text: `src-tauri/resources/licenses/tesseract-Apache-2.0.txt` "
+            f"(SHA-256 `{sha256_file(apache_copy)}`)"
+        )
+
+    worker_lic = ocr_dir / "worker.min.js.LICENSE.txt"
+    if worker_lic.is_file():
+        worker_sha = sha256_file(worker_lic)
+        mirror = lic_dir / "tesseract-worker.min.js.LICENSE.txt"
+        if mirror.is_file():
+            mirror_sha = sha256_file(mirror)
+            status = "matches" if mirror_sha == worker_sha else f"MISMATCH (`{mirror_sha}`)"
+            lines.append(
+                f"  - Worker embedded notices: `public/ocr/worker.min.js.LICENSE.txt` "
+                f"(SHA-256 `{worker_sha}`; `src-tauri/resources/licenses/tesseract-worker.min.js.LICENSE.txt` {status})"
+            )
+        else:
+            lines.append(
+                f"  - Worker embedded notices: `public/ocr/worker.min.js.LICENSE.txt` "
+                f"(SHA-256 `{worker_sha}`; MISSING copy in `src-tauri/resources/licenses/`)"
+            )
+        for notice in _extract_worker_license_summaries(worker_lic):
+            lines.append(f"    - {notice}")
+
+    for path in staged:
+        lines.append(
+            f"  - `{path.name}` (`{path.stat().st_size}` B, SHA-256 `{sha256_file(path)}`)"
+        )
+
+    return lines, len(staged)
+
+
+def format_asset_section(
+    repo_root: Path,
+    npm_pkgs: list[dict[str, str]],
+) -> tuple[list[str], int]:
     lines: list[str] = ["## 1. Bundled Resources & Non-Package Assets", ""]
     resources = repo_root / "src-tauri" / "resources"
 
@@ -249,9 +364,12 @@ def format_asset_section(repo_root: Path) -> list[str]:
                 f"(URL: `{nnue.get('standalone_url')}`, SHA-256: `{nnue.get('sha256')}`)"
             )
         for target_name, meta in sorted((eng.get("binaries") or {}).items()):
+            archive_detail = ""
+            if meta.get("archive_sha256"):
+                archive_detail = f", archive SHA-256 `{meta.get('archive_sha256')}`"
             lines.append(
                 f"  - Binary `{target_name}` (`{meta.get('binary_filename')}`): "
-                f"SHA-256 `{meta.get('binary_sha256')}`"
+                f"binary SHA-256 `{meta.get('binary_sha256')}`{archive_detail}"
             )
 
     openings_manifest = resources / "openings" / "manifest.json"
@@ -277,6 +395,9 @@ def format_asset_section(repo_root: Path) -> list[str]:
                 f"`gitignored={meta.get('gitignored', False)}`)"
             )
 
+    public_ocr_lines, public_ocr_count = format_public_ocr_section(repo_root, npm_pkgs)
+    lines.extend(public_ocr_lines)
+
     attr_path = repo_root / "src" / "assets" / "cburnett" / "ATTRIBUTION.md"
     if attr_path.is_file():
         lines.append(
@@ -300,10 +421,10 @@ def format_asset_section(repo_root: Path) -> list[str]:
             lines.append(f"| `{path.name}` | {path.stat().st_size} | `{sha256_file(path)}` |")
 
     lines.append("")
-    return lines
+    return lines, public_ocr_count
 
 
-def generate_markdown(repo_root: Path, include_date: bool) -> str:
+def _build_report(repo_root: Path, include_date: bool) -> tuple[str, dict[str, int]]:
     crates, registry_dirs = load_rust_crates(repo_root)
     npm_pkgs = load_npm_packages(repo_root)
 
@@ -312,6 +433,10 @@ def generate_markdown(repo_root: Path, include_date: bool) -> str:
 
     flagged_rust = [c for c in crates if needs_review(c["license"])]
     flagged_npm = [p for p in npm_pkgs if needs_review(p["license"])]
+    unknown_rust = [c for c in crates if c["license"].upper().startswith("UNKNOWN")]
+    unknown_npm = [p for p in npm_pkgs if p["license"].upper().startswith("UNKNOWN")]
+    direct_rust = sum(1 for c in crates if c["scope"] == "direct")
+    npm_scopes = Counter(p["scope"] for p in npm_pkgs)
 
     lines: list[str] = [
         "# Third-Party Notices (Generated Report)",
@@ -331,16 +456,29 @@ def generate_markdown(repo_root: Path, include_date: bool) -> str:
         ]
     )
 
-    lines.extend(format_asset_section(repo_root))
+    asset_lines, public_ocr_count = format_asset_section(repo_root, npm_pkgs)
+    lines.extend(asset_lines)
 
     lines.extend(
         [
-            "## 2. Licence Review Flags",
+            "## 2. Inventory Summary & Licence Review Flags",
+            "",
+            "| Category | Total | Scope Breakdown | `UNKNOWN` | Flagged |",
+            "|---|---:|---|---:|---:|",
+            f"| Rust crates (`src-tauri/Cargo.lock`) | {len(crates)} | "
+            f"{direct_rust} direct, {len(crates) - direct_rust} transitive | "
+            f"{len(unknown_rust)} | {len(flagged_rust)} |",
+            f"| npm packages (`package-lock.json`) | {len(npm_pkgs)} | "
+            f"{npm_scopes['direct-prod']} direct-prod, {npm_scopes['direct-dev']} direct-dev, "
+            f"{npm_scopes['transitive-prod']} transitive-prod, {npm_scopes['transitive-dev']} transitive-dev | "
+            f"{len(unknown_npm)} | {len(flagged_npm)} |",
+            f"| Staged OCR runtime (`public/ocr/`) | {public_ocr_count} | "
+            f"files excl. `.gitkeep` (`tesseract.js` / `tesseract.js-core`) | 0 | 0 |",
             "",
         ]
     )
     if not flagged_rust and not flagged_npm:
-        lines.append("No `UNKNOWN`, `UNLICENSED`, `AGPL`, `GPL-2.0-only`, or restricted licence tokens flagged.")
+        lines.append("No `UNKNOWN`, `UNLICENSED`, `AGPL`, `GPL-2.0-only`, `GPL-3.0-only`, or restricted licence tokens flagged.")
     else:
         lines.append(
             f"Flagged entries for manual review: **{len(flagged_rust)}** Rust crate(s), "
@@ -405,7 +543,22 @@ def generate_markdown(repo_root: Path, include_date: bool) -> str:
         lines.append(f"| `{p['name']}` | `{p['version']}` | {p['scope']} | `{p['license']}` |")
 
     lines.append("")
-    return "\n".join(lines)
+    stats = {
+        "rust_total": len(crates),
+        "rust_direct": direct_rust,
+        "rust_unknown": len(unknown_rust),
+        "rust_flagged": len(flagged_rust),
+        "npm_total": len(npm_pkgs),
+        "npm_unknown": len(unknown_npm),
+        "npm_flagged": len(flagged_npm),
+        "public_ocr_files": public_ocr_count,
+    }
+    return "\n".join(lines), stats
+
+
+def generate_markdown(repo_root: Path, include_date: bool) -> str:
+    report, _stats = _build_report(repo_root, include_date=include_date)
+    return report
 
 
 def parse_args() -> argparse.Namespace:
@@ -437,7 +590,7 @@ def main() -> int:
     args = parse_args()
     repo_root = args.repo_root.resolve()
     try:
-        report = generate_markdown(repo_root, include_date=args.include_date)
+        report, stats = _build_report(repo_root, include_date=args.include_date)
     except Exception as exc:  # noqa: BLE001
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
@@ -445,7 +598,12 @@ def main() -> int:
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(report, encoding="utf-8")
-        print(f"Wrote {len(report)} bytes to {args.output}")
+        print(
+            f"Wrote {len(report)} bytes to {args.output} "
+            f"(rust={stats['rust_total']} [direct={stats['rust_direct']}, unknown={stats['rust_unknown']}, flagged={stats['rust_flagged']}], "
+            f"npm={stats['npm_total']} [unknown={stats['npm_unknown']}, flagged={stats['npm_flagged']}], "
+            f"public_ocr_files={stats['public_ocr_files']})"
+        )
     else:
         sys.stdout.write(report)
     return 0

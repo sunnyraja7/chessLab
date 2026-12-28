@@ -7,22 +7,44 @@ on:
     paths:
       - "src/**"
       - "src-tauri/**"
+      - "public/**"
+      - "tools/**"
       - "package.json"
       - "package-lock.json"
+      - "THIRD_PARTY_NOTICES.md"
+      - "LICENSE"
+      - ".gitattributes"
       - ".github/workflows/windows-build.yml"
   pull_request:
     paths:
       - "src/**"
       - "src-tauri/**"
+      - "public/**"
+      - "tools/**"
       - "package.json"
       - "package-lock.json"
+      - "THIRD_PARTY_NOTICES.md"
+      - "LICENSE"
+      - ".gitattributes"
+      - ".github/workflows/windows-build.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   windows-build:
-    name: Build & Test (x86_64-pc-windows-msvc)
+    name: Build, Test & Package NSIS (x86_64-pc-windows-msvc)
     runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -36,24 +58,214 @@ jobs:
           targets: x86_64-pc-windows-msvc
           components: clippy, rustfmt
 
-      - name: Frontend checks & build
-        run: |
-          npm ci
-          npm run lint
-          npm run format:check
-          npm run typecheck
-          npm test
-          npm run build
+      - name: Verify committed & staged offline asset manifests
+        # Run before staging stockfish-windows-x86-64-universal.exe because
+        # engine/manifest.json marks windows binary_sha256 as UNVERIFIED until
+        # the first Windows build records the extracted executable hash.
+        run: python tools/verify-assets.py --allow-missing-gitignored
 
-      - name: Rust checks
-        run: |
-          cargo fmt --manifest-path src-tauri/Cargo.toml --check
-          cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
-          cargo test --manifest-path src-tauri/Cargo.toml
+      - name: Install frontend dependencies
+        run: npm ci
 
-      - name: Build Windows NSIS installer (enabled from Phase 1.6 onward)
-        if: false
+      - name: Frontend lint
+        run: npm run lint
+
+      - name: Frontend format check
+        run: npm run format:check
+
+      - name: Frontend typecheck
+        run: npm run typecheck
+
+      - name: Frontend tests
+        run: npm test
+
+      - name: Frontend build
+        run: npm run build
+
+      - name: Download and verify Stockfish 19 (Windows x86-64 universal)
+        id: stockfish
         run: |
-          # Phase 1.6 enables Stockfish 19 Windows x86-64 universal download + SHA-256
-          # verification against src-tauri/resources/engine/manifest.json and builds:
-          npx tauri build --target x86_64-pc-windows-msvc --bundles nsis
+          $ErrorActionPreference = "Stop"
+          $url = "https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-windows-x86-64-universal.zip"
+          $expectedZipSha256 = "3c8bf1f9ea66a09350a40df4f632288285ac206d99f33ab5842c408fc30b48a7"
+          $expectedExeName = "stockfish-windows-x86-64-universal.exe"
+
+          $tmpDir = Join-Path $env:RUNNER_TEMP "stockfish-sf19"
+          $zipPath = Join-Path $tmpDir "stockfish-windows-x86-64-universal.zip"
+          $extractDir = Join-Path $tmpDir "extracted"
+          $destDir = "src-tauri/resources/engine"
+          $destExe = Join-Path $destDir $expectedExeName
+
+          if (Test-Path $tmpDir) {
+            Remove-Item -Path $tmpDir -Recurse -Force
+          }
+          New-Item -ItemType Directory -Path $extractDir -Force | Out-Null
+          New-Item -ItemType Directory -Path $destDir -Force | Out-Null
+
+          Write-Host "Downloading $url"
+          Invoke-WebRequest -Uri $url -OutFile $zipPath -UseBasicParsing
+
+          $actualZipSha256 = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          $zipBytes = (Get-Item -Path $zipPath).Length
+          Write-Host "Downloaded zip: $zipBytes bytes, SHA-256: $actualZipSha256"
+          if ($actualZipSha256 -ne $expectedZipSha256) {
+            throw "Stockfish zip SHA-256 mismatch! Expected $expectedZipSha256, got $actualZipSha256"
+          }
+
+          Expand-Archive -Path $zipPath -DestinationPath $extractDir -Force
+          $foundExe = Get-ChildItem -Path $extractDir -Filter $expectedExeName -File -Recurse | Select-Object -First 1
+          if (-not $foundExe) {
+            $allFiles = Get-ChildItem -Path $extractDir -Recurse -File | Select-Object -ExpandProperty FullName
+            throw "Expected $expectedExeName not found in archive. Extracted files:`n$($allFiles -join "`n")"
+          }
+
+          Copy-Item -Path $foundExe.FullName -Destination $destExe -Force
+          $exeBytes = (Get-Item -Path $destExe).Length
+          $exeSha256 = (Get-FileHash -Path $destExe -Algorithm SHA256).Hash.ToLowerInvariant()
+          Write-Host "Extracted: $destExe"
+          Write-Host "Extracted size: $exeBytes bytes"
+          Write-Host "Extracted SHA-256: $exeSha256"
+
+          $uciOut = @("uci", "quit") | & $destExe
+          if ($LASTEXITCODE -ne 0) {
+            throw "Stockfish UCI smoke test exited with code $LASTEXITCODE"
+          }
+          if (-not ($uciOut -match "id name Stockfish 19") -or -not ($uciOut -match "uciok")) {
+            throw "Unexpected Stockfish UCI output:`n$($uciOut -join "`n")"
+          }
+          $evalLine = $uciOut | Where-Object { $_ -match "EvalFile" }
+          if ($evalLine) {
+            Write-Host "Stockfish EvalFile: $($evalLine -join '; ')"
+          }
+          Write-Host "Stockfish UCI smoke test passed."
+
+          "exe_bytes=$exeBytes" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "exe_sha256=$exeSha256" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "zip_sha256=$actualZipSha256" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+          Remove-Item -Path $tmpDir -Recurse -Force
+
+      - name: Rust format check
+        run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
+
+      - name: Rust clippy (compiles cfg(windows) Job Object, CREATE_NO_WINDOW & GetSystemPowerStatus)
+        run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+
+      - name: Rust tests (Windows MSVC)
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Build Windows NSIS installer (currentUser + offlineInstaller)
+        run: npx tauri build --target x86_64-pc-windows-msvc --bundles nsis
+
+      - name: Stage installer, notices, Stockfish source notice & SHA-256 checksums
+        env:
+          STOCKFISH_EXE_BYTES: ${{ steps.stockfish.outputs.exe_bytes }}
+          STOCKFISH_EXE_SHA256: ${{ steps.stockfish.outputs.exe_sha256 }}
+          STOCKFISH_ZIP_SHA256: ${{ steps.stockfish.outputs.zip_sha256 }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+          $stageDir = "ci-artifacts"
+          if (Test-Path $stageDir) {
+            Remove-Item -Path $stageDir -Recurse -Force
+          }
+          New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
+
+          $nsisDir = "src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis"
+          $installers = Get-ChildItem -Path $nsisDir -Filter "*-setup.exe" -File -ErrorAction Stop
+          if (-not $installers -or $installers.Count -eq 0) {
+            throw "No NSIS *-setup.exe installer found under $nsisDir"
+          }
+          foreach ($inst in $installers) {
+            Copy-Item -Path $inst.FullName -Destination (Join-Path $stageDir $inst.Name) -Force
+          }
+
+          Copy-Item -Path "THIRD_PARTY_NOTICES.md" -Destination (Join-Path $stageDir "THIRD_PARTY_NOTICES.md") -Force
+          python tools/generate-notices.py --output (Join-Path $stageDir "THIRD_PARTY_NOTICES.generated.md")
+          if ($LASTEXITCODE -ne 0) {
+            throw "tools/generate-notices.py exited with code $LASTEXITCODE"
+          }
+
+          $exeShaContent = "$($env:STOCKFISH_EXE_SHA256)  stockfish-windows-x86-64-universal.exe`n"
+          [System.IO.File]::WriteAllText(
+            (Join-Path (Resolve-Path $stageDir) "stockfish-windows-x86-64-universal.exe.sha256"),
+            $exeShaContent,
+            $utf8NoBom
+          )
+
+          $sourceNotice = @"
+          Stockfish 19 (sf_19) Corresponding Source & Compliance Notice
+          ==============================================================
+
+          Engine: Stockfish 19 (sf_19)
+          License: GNU General Public License v3.0 or later (GPL-3.0-or-later)
+          Release Tag: https://github.com/official-stockfish/Stockfish/releases/tag/sf_19
+
+          Official Source Archive (sf_19.zip):
+            URL: https://github.com/official-stockfish/Stockfish/archive/refs/tags/sf_19.zip
+            Size: 373314 bytes
+            SHA-256: 024a509d7af387218bd59c559473a71a1d6b411885010543891495119a671119
+            Includes NNUE weights: false
+
+          Official Windows Binary Archive:
+            URL: https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-windows-x86-64-universal.zip
+            SHA-256: $($env:STOCKFISH_ZIP_SHA256)
+
+          Extracted Windows Executable:
+            Filename: stockfish-windows-x86-64-universal.exe
+            Size: $($env:STOCKFISH_EXE_BYTES) bytes
+            SHA-256: $($env:STOCKFISH_EXE_SHA256)
+
+          IMPORTANT GPLv3 DISTRIBUTION REMINDERS:
+            1. sf_19.zip does NOT include embedded NNUE weights. Before any external
+               distribution, also supply the exact embedded NNUE network file
+               nn-1a298aa575a0.nnue (standalone URL and SHA-256 are currently marked
+               UNVERIFIED in src-tauri/resources/engine/manifest.json), along with
+               Copying.txt, AUTHORS, and build instructions.
+            2. Stockfish's README notes Lc0 training data under ODbL separately from weights.
+            3. Record the extracted stockfish-windows-x86-64-universal.exe size and SHA-256
+               above in src-tauri/resources/engine/manifest.json once verified on Windows.
+            4. Verify and record exact Microsoft Edge WebView2 Evergreen Standalone Installer
+               (offlineInstaller) version, URL, SHA-256, and EULA before external distribution.
+          "@
+          [System.IO.File]::WriteAllText(
+            (Join-Path (Resolve-Path $stageDir) "STOCKFISH_SOURCE_NOTICE.txt"),
+            ($sourceNotice.Replace("`r`n", "`n") + "`n"),
+            $utf8NoBom
+          )
+
+          $checksumLines = @()
+          $stagedFiles = Get-ChildItem -Path $stageDir -File | Sort-Object Name
+          foreach ($file in $stagedFiles) {
+            $hash = (Get-FileHash -Path $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            $checksumLines += "$hash  $($file.Name)"
+          }
+          $checksumPath = Join-Path (Resolve-Path $stageDir) "SHA256SUMS.txt"
+          [System.IO.File]::WriteAllText(
+            $checksumPath,
+            (($checksumLines -join "`n") + "`n"),
+            $utf8NoBom
+          )
+
+          Write-Host "=== SHA256SUMS.txt ==="
+          $checksumLines | ForEach-Object { Write-Host $_ }
+
+          $summary = @(
+            "## Windows Build Artifacts (x86_64-pc-windows-msvc)",
+            "",
+            "- **Stockfish 19 Windows exe:** ``stockfish-windows-x86-64-universal.exe`` ($($env:STOCKFISH_EXE_BYTES) B, SHA-256 ``$($env:STOCKFISH_EXE_SHA256)``)",
+            "- **Stockfish source archive:** [sf_19.zip](https://github.com/official-stockfish/Stockfish/archive/refs/tags/sf_19.zip) (excludes ``nn-1a298aa575a0.nnue`` — see ``STOCKFISH_SOURCE_NOTICE.txt``)",
+            "",
+            "### Checksums (``SHA256SUMS.txt``)",
+            "",
+            '```text'
+          ) + $checksumLines + @('```')
+          $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+
+      - name: Upload Windows installer & compliance artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: chesslab-windows-x86_64-nsis
+          path: ci-artifacts/
+          if-no-files-found: error
+          retention-days: 30
