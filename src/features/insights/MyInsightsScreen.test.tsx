@@ -816,4 +816,85 @@ describe("MyInsightsScreen", () => {
       expect(screen.getByText("2 total · 1 analysed")).toBeTruthy();
     });
   });
+
+  it("filters Best moments by engine model profile (Quick 300k vs Deep 2M)", async () => {
+    const gQuick = makeListItem({ id: 10, white: "Sunny", black: "QuickOpp" });
+    const gDeep = makeListItem({ id: 20, white: "Sunny", black: "DeepOpp" });
+    const dQuick = makeGameDetail({
+      id: 10,
+      user_color: "white",
+      white: "Sunny",
+      black: "QuickOpp",
+      current_run_id: 100,
+      moves: [makeMove(1, "e4", "e2e4", START_FEN)],
+      move_analyses: [makeAnalysis(100, 1, "brilliant", { best_uci: "e2e4" })],
+      current_run: {
+        id: 100,
+        game_id: 10,
+        profile: "quick",
+        settings_json: "{}",
+        engine_name: "Stockfish 19",
+        classifier_version: 1,
+        status: "complete",
+        white_accuracy: 90,
+        black_accuracy: 70,
+        white_acpl: 15,
+        black_acpl: 45,
+        repertoire_deviation_json: null,
+        started_at: "2026-05-10T00:00:00Z",
+        finished_at: "2026-05-10T00:01:00Z",
+      },
+    });
+    const dDeep = makeGameDetail({
+      id: 20,
+      user_color: "white",
+      white: "Sunny",
+      black: "DeepOpp",
+      current_run_id: 200,
+      moves: [makeMove(1, "d4", "d2d4", START_FEN)],
+      move_analyses: [makeAnalysis(200, 1, "great", { best_uci: "d2d4" })],
+      current_run: {
+        id: 200,
+        game_id: 20,
+        profile: "deep",
+        settings_json: "{}",
+        engine_name: "Stockfish 19",
+        classifier_version: 1,
+        status: "complete",
+        white_accuracy: 92,
+        black_accuracy: 72,
+        white_acpl: 12,
+        black_acpl: 40,
+        repertoire_deviation_json: null,
+        started_at: "2026-05-11T00:00:00Z",
+        finished_at: "2026-05-11T00:02:00Z",
+      },
+    });
+
+    ipcMocks.libraryQueryGames.mockResolvedValue({
+      ok: true,
+      data: {
+        items: [gQuick, gDeep],
+        total: 2,
+        page: 1,
+        page_size: 50,
+      } satisfies GamePage,
+    });
+    ipcMocks.libraryGameDetail.mockImplementation(async (id: number) => ({
+      ok: true,
+      data: id === 10 ? dQuick : dDeep,
+    }));
+
+    render(<MyInsightsScreen initialTab="best-moments" />);
+    expect(await screen.findByText(/QuickOpp/)).toBeTruthy();
+    expect(screen.getByText(/DeepOpp/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Quick (300k)" }));
+    expect(screen.getByText(/QuickOpp/)).toBeTruthy();
+    expect(screen.queryByText(/DeepOpp/)).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Deep (2M)" }));
+    expect(screen.getByText(/DeepOpp/)).toBeTruthy();
+    expect(screen.queryByText(/QuickOpp/)).toBeNull();
+  });
 });

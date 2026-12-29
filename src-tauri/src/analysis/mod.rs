@@ -25,7 +25,7 @@ pub use progress::{
 };
 pub use queue::{
     AnalysisJob, BatchEnqueueFailure, BatchEnqueueResult, JobStatus, QueueSummary, RecoverySummary,
-    cancel_job, claim_next_job, clear_finished_jobs, delete_job, enqueue_batch, enqueue_game,
+    cancel_job, claim_next_job, clear_finished_jobs, clear_queue_jobs, delete_job, enqueue_batch, enqueue_game,
     fail_job, get_job, list_queue_jobs, mark_job_running, pause_job, queue_summary,
     recover_interrupted_jobs, requeue_job_after_cancel, resume_job, retry_job, update_job_priority,
     update_job_progress,

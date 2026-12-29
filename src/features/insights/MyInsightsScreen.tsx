@@ -44,6 +44,31 @@ export type InsightsTab =
 export type BestMomentKind = "brilliant" | "great" | "excellent";
 export type MistakeKind = "blunder" | "mistake" | "missed_win";
 export type PhaseFilter = "all" | "opening" | "middlegame" | "endgame";
+export type ModelProfileFilter =
+  "all" | "quick" | "deep" | "maximum" | "custom";
+
+const MODEL_PROFILE_OPTIONS: ReadonlyArray<{
+  id: ModelProfileFilter;
+  label: string;
+}> = [
+  { id: "all", label: "All models" },
+  { id: "quick", label: "Quick (300k)" },
+  { id: "deep", label: "Deep (2M)" },
+  { id: "maximum", label: "Maximum (12M)" },
+  { id: "custom", label: "Custom" },
+];
+
+function normalizeRunProfile(raw: string | null | undefined): string | null {
+  if (!raw) {
+    return null;
+  }
+  const lower = raw.trim().toLowerCase();
+  if (lower.startsWith("quick")) return "quick";
+  if (lower.startsWith("deep")) return "deep";
+  if (lower.startsWith("maximum") || lower.startsWith("max")) return "maximum";
+  if (lower.startsWith("custom")) return "custom";
+  return lower || null;
+}
 
 export interface PracticeQueueItem {
   fen: string;
@@ -94,6 +119,7 @@ interface InsightMoveRow {
   bestSan: string | null;
   classification: BestMomentKind | MistakeKind;
   phase: "opening" | "middlegame" | "endgame" | null;
+  profile: string | null;
   explanation: string;
   hasExplanation: boolean;
 }
@@ -508,6 +534,7 @@ function extractMovesFromGame(detail: GameDetail): {
       bestSan: uciToSan(fenBefore, analysis.best_uci),
       classification: classification as BestMomentKind | MistakeKind,
       phase: normalizePhase(analysis.phase),
+      profile: normalizeRunProfile(detail.current_run?.profile),
       explanation: explanation.text,
       hasExplanation: explanation.hasExplanation,
     };
@@ -629,6 +656,9 @@ export function MyInsightsScreen({
   const [movesLoading, setMovesLoading] = useState(false);
   const [movesError, setMovesError] = useState<AppError | null>(null);
   const [movesData, setMovesData] = useState<LoadedMovesData | null>(null);
+
+  // Shared Model / Profile filter across Best moments & Mistakes
+  const [modelFilter, setModelFilter] = useState<ModelProfileFilter>("all");
 
   // Best moments filters & pagination
   const [bestTypeFilter, setBestTypeFilter] = useState<"all" | BestMomentKind>(
@@ -799,11 +829,16 @@ export function MyInsightsScreen({
 
   const filteredBestMoments = useMemo(() => {
     const rows = movesData?.bestMoments ?? [];
-    if (bestTypeFilter === "all") {
-      return rows;
-    }
-    return rows.filter((row) => row.classification === bestTypeFilter);
-  }, [movesData, bestTypeFilter]);
+    return rows.filter((row) => {
+      if (modelFilter !== "all" && row.profile !== modelFilter) {
+        return false;
+      }
+      if (bestTypeFilter !== "all" && row.classification !== bestTypeFilter) {
+        return false;
+      }
+      return true;
+    });
+  }, [movesData, modelFilter, bestTypeFilter]);
 
   const bestTotalPages = Math.max(
     1,
@@ -818,6 +853,9 @@ export function MyInsightsScreen({
   const filteredMistakes = useMemo(() => {
     const rows = movesData?.mistakes ?? [];
     return rows.filter((row) => {
+      if (modelFilter !== "all" && row.profile !== modelFilter) {
+        return false;
+      }
       if (
         mistakeTypeFilter !== "all" &&
         row.classification !== mistakeTypeFilter
@@ -837,6 +875,7 @@ export function MyInsightsScreen({
     });
   }, [
     movesData,
+    modelFilter,
     mistakeTypeFilter,
     mistakePhaseFilter,
     mistakeDateFrom,
@@ -1258,6 +1297,45 @@ export function MyInsightsScreen({
               style={{
                 display: "flex",
                 flexWrap: "wrap",
+                alignItems: "center",
+                gap: "8px",
+                margin: "0 0 10px",
+                border: 0,
+                padding: 0,
+                minWidth: 0,
+              }}
+              aria-label="Filter by analysis model"
+            >
+              <span
+                style={{
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  color: "var(--text-secondary)",
+                }}
+              >
+                Model:
+              </span>
+              {MODEL_PROFILE_OPTIONS.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={modelFilter === option.id}
+                  style={chipStyle(modelFilter === option.id)}
+                  onClick={() => {
+                    setModelFilter(option.id);
+                    setBestPage(1);
+                    setMistakePage(1);
+                  }}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </fieldset>
+
+            <fieldset
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
                 gap: "8px",
                 margin: "0 0 10px",
                 border: 0,
@@ -1431,6 +1509,26 @@ export function MyInsightsScreen({
                 marginBottom: "10px",
               }}
             >
+              <label style={labelStyle}>
+                Model
+                <select
+                  aria-label="Model"
+                  style={inputStyle}
+                  value={modelFilter}
+                  onChange={(e) => {
+                    setModelFilter(e.target.value as ModelProfileFilter);
+                    setBestPage(1);
+                    setMistakePage(1);
+                  }}
+                >
+                  {MODEL_PROFILE_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
               <label style={labelStyle}>
                 Move type
                 <select
@@ -1698,19 +1796,14 @@ export function MyInsightsScreen({
                 }}
               >
                 {comparison.mixed_runs_warning && (
-                  <div
-                    className="state-panel state-panel--partial"
-                    role="alert"
-                  >
-                    <div className="state-header">
-                      <span className="state-tag">Different settings</span>
-                      <h3 className="state-title">
-                        These games were analysed with different settings
-                      </h3>
-                    </div>
-                    <p className="state-message">
-                      {comparison.mixed_runs_warning.message}
-                    </p>
+                  <div className="inline-banner" role="status">
+                    <span>
+                      <strong>Note:</strong> These two games were analysed with
+                      different settings (
+                      {comparison.mixed_runs_warning.profiles.join(", ")}). You
+                      can still compare them — or re-analyse one with the same
+                      model if you want an exact apples-to-apples comparison.
+                    </span>
                   </div>
                 )}
 

@@ -14,9 +14,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use chesslab_lib::analysis::progress::compute_measured_eta_seconds;
 use chesslab_lib::analysis::queue::{
-    JobStatus, cancel_job, clear_finished_jobs, enqueue_game, fail_job,
-    format_error_with_recovery, list_queue_jobs, mark_job_running, retry_job,
-    update_job_progress,
+    JobStatus, cancel_job, clear_finished_jobs, clear_queue_jobs, enqueue_game, fail_job,
+    format_error_with_recovery, list_queue_jobs, mark_job_running, retry_job, update_job_progress,
 };
 use chesslab_lib::db::Database;
 use chesslab_lib::engine::AnalysisProfile;
@@ -225,6 +224,79 @@ fn clear_finished_jobs_removes_only_done_and_cancelled_and_preserves_games() {
     assert_eq!(remaining_jobs.len(), 1);
     assert_eq!(remaining_jobs[0].status, JobStatus::Queued);
     assert_eq!(game_count, 3);
+}
+
+#[test]
+fn clear_queue_jobs_supports_cancelled_only_and_optional_delete_analysis() {
+    let dir = TempDir::new("clear-queue-modes");
+    let db = Database::open(dir.path()).expect("open temp db");
+    let pgn = concat!(
+        "[Event \"M1\"]\n[White \"A\"]\n[Black \"B\"]\n[Result \"1-0\"]\n\n1. e4 e5 1-0\n\n",
+        "[Event \"M2\"]\n[White \"C\"]\n[Black \"D\"]\n[Result \"0-1\"]\n\n1. d4 d5 0-1\n"
+    )
+    .as_bytes();
+    let ids: Vec<i64> = db
+        .write(|conn| {
+            let report = import_pgn_bytes_into_db(conn, pgn, &ImportOptions::default())?;
+            Ok(report
+                .items
+                .into_iter()
+                .filter_map(|item| match item {
+                    ImportItemOutcome::Imported { game_id, .. } => Some(game_id),
+                    _ => None,
+                })
+                .collect())
+        })
+        .expect("import 2 games");
+
+    let (rem_cancelled, rem_done, runs_left, status_after, games_left) = db
+        .write(move |conn| {
+            let j_c = enqueue_game(conn, ids[0], AnalysisProfile::Quick, 0)?;
+            let _ = cancel_job(conn, j_c.id)?;
+
+            let j_d = enqueue_game(conn, ids[1], AnalysisProfile::Quick, 0)?;
+            let _ = mark_job_running(conn, j_d.id)?;
+            conn.execute(
+                "UPDATE analysis_jobs SET status = 'done' WHERE id = ?1;",
+                [j_d.id],
+            )
+            .expect("mark done");
+            conn.execute(
+                "INSERT INTO analysis_runs (game_id, profile, settings_json, engine_name, \
+                 classifier_version, status, started_at) VALUES (?1, 'quick', '{}', \
+                 'Stockfish 19', 1, 'complete', '2026-12-30T00:00:00Z');",
+                [ids[1]],
+            )
+            .expect("insert run");
+
+            let rem_cancelled = clear_queue_jobs(conn, "cancelled", false)?;
+            let rem_done = clear_queue_jobs(conn, "done", true)?;
+            let runs_left: i64 = conn
+                .query_row(
+                    "SELECT COUNT(*) FROM analysis_runs WHERE game_id = ?1;",
+                    [ids[1]],
+                    |r| r.get(0),
+                )
+                .expect("count runs");
+            let status_after: String = conn
+                .query_row(
+                    "SELECT analysis_status FROM games WHERE id = ?1;",
+                    [ids[1]],
+                    |r| r.get(0),
+                )
+                .expect("read game status");
+            let games_left: i64 = conn
+                .query_row("SELECT COUNT(*) FROM games;", [], |r| r.get(0))
+                .expect("count games");
+            Ok((rem_cancelled, rem_done, runs_left, status_after, games_left))
+        })
+        .expect("run clear modes");
+
+    assert_eq!(rem_cancelled, 1);
+    assert_eq!(rem_done, 1);
+    assert_eq!(runs_left, 0);
+    assert_eq!(status_after, "none");
+    assert_eq!(games_left, 2);
 }
 
 #[cfg(unix)]

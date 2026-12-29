@@ -19,8 +19,9 @@ import {
   analysisCacheClear,
   analysisCacheStats,
   analysisCancel,
-  analysisClearFinished,
+  analysisClearJobs,
   analysisEnqueueBatch,
+  type ClearQueueJobsMode,
   analysisPause,
   analysisQueueList,
   analysisQueueSummary,
@@ -398,6 +399,10 @@ export function QueueScreen() {
   // Confirmation dialogs
   const [clearCacheConfirm, setClearCacheConfirm] =
     useState<ClearCacheMode>(null);
+  const [clearJobsConfirm, setClearJobsConfirm] = useState<
+    null | "done" | "all"
+  >(null);
+  const stopAutoRunRef = useRef(false);
   const [cancelAllConfirm, setCancelAllConfirm] = useState(false);
 
   const mountedRef = useRef(true);
@@ -556,55 +561,94 @@ export function QueueScreen() {
       ),
     [jobs],
   );
-  const finishedOrCancelledCount = useMemo(
-    () =>
-      jobs.filter((job) => job.status === "done" || job.status === "cancelled")
-        .length,
+  const doneCount = useMemo(
+    () => jobs.filter((job) => job.status === "done").length,
     [jobs],
   );
+  const cancelledCount = useMemo(
+    () => jobs.filter((job) => job.status === "cancelled").length,
+    [jobs],
+  );
+  const finishedOrCancelledCount = doneCount + cancelledCount;
 
-  const handleClearFinished = async () => {
-    setBusyAction("clear-finished");
+  const handleClearJobs = async (
+    mode: ClearQueueJobsMode,
+    deleteAnalysis: boolean,
+  ) => {
+    setBusyAction(`clear-${mode}`);
+    setClearJobsConfirm(null);
     setActionError(null);
     setNotice(null);
-    const res = await analysisClearFinished();
+    const res = await analysisClearJobs(mode, deleteAnalysis);
     setBusyAction(null);
     if (!res.ok) {
       setActionError(res.error);
       return;
     }
+    const what =
+      mode === "cancelled"
+        ? "cancelled"
+        : mode === "done"
+          ? "done"
+          : "done and cancelled";
     setNotice(
       res.data === 0
-        ? "No finished or cancelled jobs to clear."
-        : `Cleared ${res.data} finished/cancelled queue job(s). Your games and analysis results were kept safe.`,
+        ? `No ${what} jobs to clear.`
+        : deleteAnalysis
+          ? `Cleared ${res.data} ${what} queue job(s) and deleted the saved analysis for the done games. Your chess games stay safe in Library.`
+          : `Cleared ${res.data} ${what} queue job(s). Your games and saved analysis were kept safe.`,
     );
     await refreshAll(false);
   };
 
-  const handleRunNext = async () => {
+  const handleRunQueue = async () => {
+    stopAutoRunRef.current = false;
     setBusyAction("run-next");
     setRunInFlight(true);
     setActionError(null);
     setNotice(null);
-    const res = await analysisRunNext();
-    setRunInFlight(false);
-    setBusyAction(null);
-    if (!res.ok) {
-      setActionError(res.error);
-      return;
-    }
-    if (!res.data.ran_job || !res.data.summary) {
-      setNotice("No queued jobs were available to run.");
-    } else {
+
+    let completedCount = 0;
+    let lastSummaryMsg: string | null = null;
+
+    while (!stopAutoRunRef.current && mountedRef.current) {
+      const res = await analysisRunNext();
+      if (!mountedRef.current) {
+        break;
+      }
+      if (!res.ok) {
+        setActionError(res.error);
+        break;
+      }
+      if (!res.data.ran_job || !res.data.summary) {
+        if (completedCount === 0) {
+          setNotice("No queued jobs were available to run.");
+        } else {
+          setNotice(
+            `Finished queue: ${completedCount} job(s) processed.${lastSummaryMsg ? ` Last: ${lastSummaryMsg}` : ""}`,
+          );
+        }
+        break;
+      }
       const s = res.data.summary;
-      setNotice(
-        `Job #${s.job_id} (Game #${s.game_id}) ${s.outcome}: ${s.processed_plies}/${s.total_plies} plies (${s.cache_hits} cache hits, ${s.engine_searches} searches).`,
-      );
+      completedCount += 1;
+      lastSummaryMsg = `Job #${s.job_id} (Game #${s.game_id}) ${s.outcome}: ${s.processed_plies}/${s.total_plies} plies (${s.cache_hits} cache hits, ${s.engine_searches} searches).`;
+      setNotice(lastSummaryMsg);
+      await refreshAll(false);
+      // Stop draining automatically if the job did not complete (e.g. paused, cancelled, failed, requeued).
+      if (s.outcome !== "completed") {
+        break;
+      }
     }
-    await refreshAll(false);
+
+    if (mountedRef.current) {
+      setRunInFlight(false);
+      setBusyAction(null);
+    }
   };
 
   const handlePauseJob = async (jobId: number) => {
+    stopAutoRunRef.current = true;
     setBusyAction(`pause-${jobId}`);
     setActionError(null);
     setNotice(null);
@@ -633,6 +677,7 @@ export function QueueScreen() {
   };
 
   const handleCancelJob = async (jobId: number) => {
+    stopAutoRunRef.current = true;
     setBusyAction(`cancel-${jobId}`);
     setActionError(null);
     setNotice(null);
@@ -647,6 +692,7 @@ export function QueueScreen() {
   };
 
   const handleCancelAllActive = async () => {
+    stopAutoRunRef.current = true;
     setBusyAction("cancel-all");
     setActionError(null);
     setNotice(null);
@@ -780,8 +826,7 @@ export function QueueScreen() {
     );
   };
 
-  const handleBatchEnqueue = async (event: FormEvent) => {
-    event.preventDefault();
+  const enqueueSelectedGames = async (autoStart: boolean) => {
     const ids = Array.from(selectedGameIds);
     if (ids.length === 0) {
       return;
@@ -813,6 +858,14 @@ export function QueueScreen() {
       `Batch enqueue: ${res.data.enqueued.length} enqueued, ${res.data.skipped_active.length} skipped (already active), ${res.data.failed.length} failed.`,
     );
     await refreshAll(false);
+    if (autoStart && res.data.enqueued.length > 0) {
+      await handleRunQueue();
+    }
+  };
+
+  const handleBatchEnqueue = async (event: FormEvent) => {
+    event.preventDefault();
+    await enqueueSelectedGames(false);
   };
 
   const toggleGameSelection = (gameId: number) => {
@@ -990,9 +1043,13 @@ export function QueueScreen() {
                     (summary?.running ?? 0) > 0 ||
                     (summary?.queued ?? 0) === 0
                   }
-                  onClick={() => void handleRunNext()}
+                  onClick={() => void handleRunQueue()}
                 >
-                  {runInFlight ? "Running…" : "Run Next"}
+                  {runInFlight
+                    ? "Running queue…"
+                    : queuedJobs.length > 0
+                      ? `Run queue (${queuedJobs.length})`
+                      : "Run queue"}
                 </button>
                 <button
                   type="button"
@@ -1391,18 +1448,88 @@ export function QueueScreen() {
               <h2 className="card-title" style={{ marginBottom: 0 }}>
                 Jobs ({jobs.length})
               </h2>
-              <button
-                type="button"
-                className="btn btn-compact"
-                disabled={busyAction !== null || finishedOrCancelledCount === 0}
-                title="Removes only done and cancelled rows from this queue list. Never deletes your games, analysis results, or puzzles."
-                onClick={() => void handleClearFinished()}
-              >
-                {busyAction === "clear-finished"
-                  ? "Clearing…"
-                  : `Clear finished & cancelled (${finishedOrCancelledCount})`}
-              </button>
+              <div className="btn-group" style={{ flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  className="btn btn-compact"
+                  disabled={busyAction !== null || cancelledCount === 0}
+                  title="Removes only cancelled rows from this queue list. Never deletes your games or analysis."
+                  onClick={() => void handleClearJobs("cancelled", false)}
+                >
+                  Clear cancelled ({cancelledCount})
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-compact"
+                  disabled={busyAction !== null || doneCount === 0}
+                  title="Removes done rows from this queue list. You can choose whether to keep or delete their saved analysis."
+                  onClick={() => setClearJobsConfirm("done")}
+                >
+                  Clear done ({doneCount})
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-compact"
+                  disabled={
+                    busyAction !== null || finishedOrCancelledCount === 0
+                  }
+                  title="Removes all done and cancelled rows. If done jobs exist, asks whether to keep or delete their saved analysis."
+                  onClick={() => {
+                    if (doneCount > 0) {
+                      setClearJobsConfirm("all");
+                    } else {
+                      void handleClearJobs("all", false);
+                    }
+                  }}
+                >
+                  Clear all ({finishedOrCancelledCount})
+                </button>
+              </div>
             </div>
+
+            {clearJobsConfirm && (
+              <div
+                className="warning-banner"
+                role="alertdialog"
+                aria-label="Clear finished queue jobs"
+                style={{ marginBottom: 12 }}
+              >
+                <strong>
+                  Do you also want to delete the saved analysis for the{" "}
+                  {doneCount} done {doneCount === 1 ? "game" : "games"}?
+                </strong>
+                <span>
+                  Your chess games always stay safe in Library. Choosing{" "}
+                  <strong>Yes, delete analysis &amp; clear</strong> resets those
+                  games to unanalysed so you can re-analyse them fresh.
+                </span>
+                <div className="btn-group" style={{ marginTop: 8 }}>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-compact"
+                    onClick={() =>
+                      void handleClearJobs(clearJobsConfirm, false)
+                    }
+                  >
+                    No, just clear list
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-compact"
+                    onClick={() => void handleClearJobs(clearJobsConfirm, true)}
+                  >
+                    Yes, delete analysis &amp; clear
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-compact"
+                    onClick={() => setClearJobsConfirm(null)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
             {jobs.length === 0 ? (
               <ScreenStateView
                 kind="empty"
@@ -1750,12 +1877,24 @@ export function QueueScreen() {
                     </button>
                     <button
                       type="submit"
-                      className="btn btn-primary btn-compact"
+                      className="btn btn-compact"
                       disabled={
                         selectedGameIds.size === 0 || busyAction !== null
                       }
                     >
                       Enqueue selected ({selectedGameIds.size})
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-compact"
+                      disabled={
+                        selectedGameIds.size === 0 ||
+                        busyAction !== null ||
+                        runInFlight
+                      }
+                      onClick={() => void enqueueSelectedGames(true)}
+                    >
+                      Enqueue &amp; start ({selectedGameIds.size})
                     </button>
                   </div>
 

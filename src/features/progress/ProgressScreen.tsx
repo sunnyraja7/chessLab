@@ -424,30 +424,26 @@ function MixedWarningBanner({
 }) {
   return (
     <div
-      className="state-panel state-panel--partial"
-      role="alert"
+      className="inline-banner"
+      role="status"
       data-testid="mixed-runs-warning"
+      style={{ flexWrap: "wrap", gap: "8px" }}
     >
-      <div className="state-header">
-        <span className="state-tag">Mixed Profiles</span>
-        <h2 className="state-title">Inconsistent analysis settings detected</h2>
+      <div>
+        <strong>Different models used:</strong>{" "}
+        <span>
+          Some games were analysed with different settings (
+          {warning.profiles.length > 0
+            ? warning.profiles.join(", ")
+            : EMPTY_VALUE}
+          ). That&apos;s fine — use the <strong>Model</strong> filter in My
+          Insights to view one model at a time (for example, Quick 300k vs Deep
+          2M), or view all games together.
+        </span>
       </div>
-      <p className="state-message">{warning.message}</p>
-      <p className="state-meta">
-        Profiles:{" "}
-        {warning.profiles.length > 0
-          ? warning.profiles.join(", ")
-          : EMPTY_VALUE}{" "}
-        | Classifier versions:{" "}
-        {warning.classifier_versions.length > 0
-          ? warning.classifier_versions.join(", ")
-          : EMPTY_VALUE}
-      </p>
-      <div className="state-actions">
-        <button type="button" className="btn btn-compact" onClick={onOpenQueue}>
-          Open Queue to re-analyse
-        </button>
-      </div>
+      <button type="button" className="btn btn-compact" onClick={onOpenQueue}>
+        Open Queue
+      </button>
     </div>
   );
 }

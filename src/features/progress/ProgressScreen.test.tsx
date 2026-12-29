@@ -599,9 +599,7 @@ describe("ProgressScreen", () => {
     expect(endgameRow?.textContent).toContain("—");
 
     // Queue button from mixed-profile warning dispatches chesslab:navigate
-    fireEvent.click(
-      screen.getByRole("button", { name: /Open Queue to re-analyse/i }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: /^Open Queue$/i }));
     expect(navSpy).toHaveBeenCalledTimes(1);
     const ev = navSpy.mock.calls[0]?.[0] as CustomEvent<{ screen: string }>;
     expect(ev.detail.screen).toBe("queue");

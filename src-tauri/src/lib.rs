@@ -280,6 +280,7 @@ pub fn run() {
             commands::engine_analysis::analysis_resume,
             commands::engine_analysis::analysis_cancel,
             commands::engine_analysis::analysis_clear_finished,
+            commands::engine_analysis::analysis_clear_jobs,
             commands::engine_analysis::analysis_retry_job,
             commands::engine_analysis::analysis_update_priority,
             commands::engine_analysis::analysis_run_next,

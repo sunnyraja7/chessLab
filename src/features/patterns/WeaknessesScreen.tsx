@@ -631,35 +631,28 @@ export function WeaknessesScreen({ onNavigate }: WeaknessesScreenProps = {}) {
 
           {report.mixed_runs_warning && (
             <div
-              className="state-panel state-panel--partial"
-              role="alert"
+              className="inline-banner"
+              role="status"
               data-testid="weaknesses-mixed-warning"
+              style={{ flexWrap: "wrap", gap: "8px" }}
             >
-              <div className="state-header">
-                <span className="state-tag">Mixed Profiles</span>
-                <h2 className="state-title">
-                  Inconsistent analysis settings detected
-                </h2>
+              <div>
+                <strong>Different models used:</strong>{" "}
+                <span>
+                  Some games were analysed with different settings (
+                  {report.mixed_runs_warning.profiles.join(", ") || EMPTY_VALUE}
+                  ). That&apos;s fine — use the <strong>Model</strong> filter in
+                  My Insights to focus on one model at a time, or view all games
+                  together.
+                </span>
               </div>
-              <p className="state-message">
-                {report.mixed_runs_warning.message}
-              </p>
-              <p className="state-meta">
-                Profiles:{" "}
-                {report.mixed_runs_warning.profiles.join(", ") || EMPTY_VALUE} |
-                Classifier versions:{" "}
-                {report.mixed_runs_warning.classifier_versions.join(", ") ||
-                  EMPTY_VALUE}
-              </p>
-              <div className="state-actions">
-                <button
-                  type="button"
-                  className="btn btn-compact"
-                  onClick={() => navigate({ screen: "queue" })}
-                >
-                  Open Queue to re-analyse
-                </button>
-              </div>
+              <button
+                type="button"
+                className="btn btn-compact"
+                onClick={() => navigate({ screen: "queue" })}
+              >
+                Open Queue
+              </button>
             </div>
           )}
 

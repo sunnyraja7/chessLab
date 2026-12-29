@@ -662,6 +662,18 @@ export function analysisClearFinished(): Promise<IpcResult<number>> {
   return callCommand<number>("analysis_clear_finished");
 }
 
+export type ClearQueueJobsMode = "cancelled" | "done" | "all";
+
+export function analysisClearJobs(
+  mode: ClearQueueJobsMode,
+  deleteAnalysis = false,
+): Promise<IpcResult<number>> {
+  return callCommand<number>("analysis_clear_jobs", {
+    mode,
+    deleteAnalysis,
+  });
+}
+
 export function analysisRetryJob(
   jobId: number,
 ): Promise<IpcResult<AnalysisJob>> {

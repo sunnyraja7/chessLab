@@ -671,41 +671,85 @@ pub fn delete_job(conn: &mut Connection, job_id: i64) -> AppResult<()> {
     Ok(())
 }
 
-/// Removes finished (`done`) and `cancelled` queue history rows without touching
-/// games, analysis runs, move evaluations, or puzzles. Re-syncs parent game status.
-pub fn clear_finished_jobs(conn: &mut Connection) -> AppResult<u64> {
+/// Removes finished (`done`) and/or `cancelled` queue history rows.
+/// - `mode`: `"cancelled"` | `"done"` | `"all"`
+/// - When `delete_analysis` is `true` and `mode` is `"done"` or `"all"`, also deletes
+///   saved `analysis_runs` (cascading `move_analysis`) for those `done` games and resets
+///   their `analysis_status` to `'none'` — **never deleting the chess games themselves**.
+pub fn clear_queue_jobs(
+    conn: &mut Connection,
+    mode: &str,
+    delete_analysis: bool,
+) -> AppResult<u64> {
+    let normalized = mode.trim().to_ascii_lowercase();
+    let where_clause = match normalized.as_str() {
+        "cancelled" => "status = 'cancelled'",
+        "done" => "status = 'done'",
+        "all" => "status IN ('done', 'cancelled')",
+        other => {
+            return Err(AppError::invalid_input(
+                "Invalid queue clear mode.",
+                Some(format!("mode={other}")),
+            ));
+        }
+    };
+
     let now_ts = format_utc_rfc3339(SystemTime::now());
     let tx = conn
         .transaction()
-        .map_err(|err| map_rusqlite_error(err, "begin clear finished jobs tx"))?;
+        .map_err(|err| map_rusqlite_error(err, "begin clear queue jobs tx"))?;
 
     let affected_games: Vec<i64> = {
+        let sql = format!("SELECT DISTINCT game_id FROM analysis_jobs WHERE {where_clause};");
         let mut stmt = tx
-            .prepare(
-                "SELECT DISTINCT game_id FROM analysis_jobs \
-                 WHERE status IN ('done', 'cancelled');",
-            )
-            .map_err(|err| map_rusqlite_error(err, "select games for clear finished jobs"))?;
+            .prepare(&sql)
+            .map_err(|err| map_rusqlite_error(err, "select games for clear queue jobs"))?;
         stmt.query_map([], |row| row.get::<_, i64>(0))
-            .map_err(|err| map_rusqlite_error(err, "query games for clear finished jobs"))?
+            .map_err(|err| map_rusqlite_error(err, "query games for clear queue jobs"))?
             .collect::<Result<Vec<_>, _>>()
-            .map_err(|err| map_rusqlite_error(err, "read affected game_id for clear finished"))?
+            .map_err(|err| map_rusqlite_error(err, "read affected game_id for clear queue"))?
     };
 
+    if delete_analysis && normalized != "cancelled" {
+        let done_games: Vec<i64> = {
+            let mut stmt = tx
+                .prepare("SELECT DISTINCT game_id FROM analysis_jobs WHERE status = 'done';")
+                .map_err(|err| map_rusqlite_error(err, "select done games for delete analysis"))?;
+            stmt.query_map([], |row| row.get::<_, i64>(0))
+                .map_err(|err| map_rusqlite_error(err, "query done games for delete analysis"))?
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(|err| map_rusqlite_error(err, "read done game_id for delete analysis"))?
+        };
+        for gid in done_games {
+            tx.execute(
+                "UPDATE games SET current_run_id = NULL, analysis_status = 'none', \
+                 updated_at = ?1 WHERE id = ?2;",
+                params![&now_ts, gid],
+            )
+            .map_err(|err| map_rusqlite_error(err, "reset game current_run_id"))?;
+            tx.execute("DELETE FROM analysis_runs WHERE game_id = ?1;", params![gid])
+                .map_err(|err| map_rusqlite_error(err, "delete analysis_runs for done game"))?;
+        }
+    }
+
+    let delete_sql = format!("DELETE FROM analysis_jobs WHERE {where_clause};");
     let removed = tx
-        .execute(
-            "DELETE FROM analysis_jobs WHERE status IN ('done', 'cancelled');",
-            [],
-        )
-        .map_err(|err| map_rusqlite_error(err, "delete finished analysis jobs"))? as u64;
+        .execute(&delete_sql, [])
+        .map_err(|err| map_rusqlite_error(err, "delete cleared analysis jobs"))? as u64;
 
     for game_id in affected_games {
         sync_game_analysis_status(&tx, game_id, &now_ts)?;
     }
 
     tx.commit()
-        .map_err(|err| map_rusqlite_error(err, "commit clear finished jobs tx"))?;
+        .map_err(|err| map_rusqlite_error(err, "commit clear queue jobs tx"))?;
     Ok(removed)
+}
+
+/// Removes finished (`done`) and `cancelled` queue history rows without touching
+/// games, analysis runs, move evaluations, or puzzles. Re-syncs parent game status.
+pub fn clear_finished_jobs(conn: &mut Connection) -> AppResult<u64> {
+    clear_queue_jobs(conn, "all", false)
 }
 
 /// Single-transaction recovery for interrupted analysis state (`docs/SPEC.md` Part 6.3, `ADR-013` #5):
