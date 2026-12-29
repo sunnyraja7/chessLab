@@ -118,23 +118,27 @@ fn identity_rematch_updates_existing_games_stats_and_creates_unique_puzzles() {
                 "INSERT INTO analysis_runs (game_id, profile, settings_json, engine_name, classifier_version, status, white_accuracy, black_accuracy, white_acpl, black_acpl, started_at, finished_at) \
                  VALUES (?1, 'deep', '{}', 'Stockfish 19', 1, 'complete', 75.4, 86.1, 102.5, 65.7, '2026-12-29T10:00:00Z', '2026-12-29T10:02:00Z');",
                 params![g1],
-            )?;
+            )
+            .expect("insert r1");
             let r1_id = conn.last_insert_rowid();
             conn.execute(
                 "UPDATE games SET current_run_id = ?1, analysis_status = 'complete' WHERE id = ?2;",
                 params![r1_id, g1],
-            )?;
+            )
+            .expect("update g1");
 
             conn.execute(
                 "INSERT INTO analysis_runs (game_id, profile, settings_json, engine_name, classifier_version, status, white_accuracy, black_accuracy, white_acpl, black_acpl, started_at, finished_at) \
                  VALUES (?1, 'maximum', '{}', 'Stockfish 19', 1, 'complete', 90.5, 80.3, 44.9, 96.5, '2026-12-29T10:05:00Z', '2026-12-29T10:07:00Z');",
                 params![g2],
-            )?;
+            )
+            .expect("insert r2");
             let r2_id = conn.last_insert_rowid();
             conn.execute(
                 "UPDATE games SET current_run_id = ?1, analysis_status = 'complete' WHERE id = ?2;",
                 params![r2_id, g2],
-            )?;
+            )
+            .expect("update g2");
 
             // Ply 3 of g2 (White to move): unique best move (g1f3 +281 vs g2g3 +98, gap ~0.149 > 0.10) -> ACCEPTED puzzle.
             let unique_snap = serde_json::to_string(&MoveAlternativesSnapshot {
@@ -176,7 +180,8 @@ fn identity_rematch_updates_existing_games_stats_and_creates_unique_puzzles() {
                 "INSERT INTO move_analysis (run_id, ply, best_uci, loss, cpl, move_accuracy, classification, phase, is_critical, depth, nodes, alternatives_json, tags_json) \
                  VALUES (?1, 3, 'g1f3', 0.15, 183, 55.0, 'mistake', 'opening', 0, 18, 1000000, ?2, '[]');",
                 params![r2_id, &unique_snap],
-            )?;
+            )
+            .expect("insert unique ply");
 
             // Ply 5 of g2 (White to move): ambiguous (f1c4 +100 vs f1b5 +50, gap < 0.10) -> REJECTED.
             let ambig_snap = serde_json::to_string(&MoveAlternativesSnapshot {
@@ -218,7 +223,8 @@ fn identity_rematch_updates_existing_games_stats_and_creates_unique_puzzles() {
                 "INSERT INTO move_analysis (run_id, ply, best_uci, loss, cpl, move_accuracy, classification, phase, is_critical, depth, nodes, alternatives_json, tags_json) \
                  VALUES (?1, 5, 'f1c4', 0.12, 120, 60.0, 'mistake', 'opening', 0, 18, 1000000, ?2, '[]');",
                 params![r2_id, &ambig_snap],
-            )?;
+            )
+            .expect("insert ambig ply");
 
             Ok((g1, g2))
         })
@@ -417,7 +423,8 @@ fn legacy_cancelled_failed_job_and_requeue_after_cancel_preserve_next_ply() {
                 "INSERT INTO analysis_runs (game_id, profile, settings_json, engine_name, classifier_version, status, started_at) \
                  VALUES (?1, 'maximum', '{}', 'Stockfish 19', 1, 'running', '2026-12-29T11:17:25Z');",
                 params![gid],
-            )?;
+            )
+            .expect("insert running run");
             Ok(job.id)
         })
         .expect("seed running job");
@@ -436,7 +443,8 @@ fn legacy_cancelled_failed_job_and_requeue_after_cancel_preserve_next_ply() {
         conn.execute(
             "UPDATE analysis_jobs SET status = 'failed', next_ply = 42, attempts = 1, last_error = ?1 WHERE id = ?2;",
             params![LEGACY_CANCELLED_ERROR_MSG, job_id],
-        )?;
+        )
+        .expect("simulate legacy failed");
         Ok(())
     })
     .expect("simulate legacy failed job");
