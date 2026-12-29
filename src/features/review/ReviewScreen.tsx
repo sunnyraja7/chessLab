@@ -171,6 +171,29 @@ const CLASS_BADGE_ORDER: readonly MoveClassification[] = [
   "blunder",
 ];
 
+const LAST_REVIEWED_GAME_KEY = "chesslab:lastReviewedGameId";
+
+function readLastReviewedGameId(): number | null {
+  try {
+    const raw = window.localStorage.getItem(LAST_REVIEWED_GAME_KEY);
+    if (!raw) {
+      return null;
+    }
+    const parsed = Number(raw);
+    return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeLastReviewedGameId(gameId: number): void {
+  try {
+    window.localStorage.setItem(LAST_REVIEWED_GAME_KEY, String(gameId));
+  } catch {
+    // Ignore storage unavailability cleanly.
+  }
+}
+
 const PROFILE_OPTIONS: ReadonlyArray<{
   key: LiveProfileKey;
   label: string;
@@ -590,7 +613,9 @@ export function ReviewScreen({
     };
   }, []);
 
-  // Load library game list for the selector.
+  // Load library game list for the selector, and when opened from the sidebar
+  // without an explicit gameId, auto-select the last reviewed or newest game.
+  const autoSelectedRef = useRef(false);
   const loadGameList = useCallback(async () => {
     setListLoading(true);
     setListError(null);
@@ -607,12 +632,28 @@ export function ReviewScreen({
     setListLoading(false);
     if (res.ok) {
       setGameList(res.data.items);
+      if (
+        !autoSelectedRef.current &&
+        (propGameId === undefined || propGameId === null) &&
+        res.data.items.length > 0
+      ) {
+        autoSelectedRef.current = true;
+        const rememberedId = readLastReviewedGameId();
+        const match =
+          rememberedId !== null
+            ? res.data.items.find((g) => g.id === rememberedId)
+            : undefined;
+        const fallbackId = match?.id ?? res.data.items[0]?.id ?? null;
+        if (fallbackId !== null) {
+          setSelectedGameId((prev) => prev ?? fallbackId);
+        }
+      }
     } else if (res.error.code === "IPC_UNAVAILABLE") {
       setGameList([]);
     } else {
       setListError(res.error);
     }
-  }, []);
+  }, [propGameId]);
 
   useEffect(() => {
     void loadGameList();
@@ -675,6 +716,7 @@ export function ReviewScreen({
         return;
       }
       const loaded = detailRes.data;
+      writeLastReviewedGameId(loaded.id);
       setDetail(loaded);
       setNotes(loaded.notes);
       setBookmarks(loaded.bookmarks);
@@ -736,7 +778,20 @@ export function ReviewScreen({
       return;
     }
     void loadGameData(selectedGameId, initialPly ?? 0);
-  }, [selectedGameId, initialPly, loadGameData]);
+    const onIdentitiesChanged = () => {
+      if (mountedRef.current) {
+        void loadGameList();
+        void loadGameData(selectedGameId);
+      }
+    };
+    window.addEventListener("chesslab:identities-changed", onIdentitiesChanged);
+    return () => {
+      window.removeEventListener(
+        "chesslab:identities-changed",
+        onIdentitiesChanged,
+      );
+    };
+  }, [selectedGameId, initialPly, loadGameData, loadGameList]);
 
   // Run repertoire comparison when repertoire selection changes.
   useEffect(() => {

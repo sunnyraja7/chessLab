@@ -49,6 +49,7 @@ import type { GameQuery } from "./generated/GameQuery";
 import type { GameRepertoireComparison } from "./generated/GameRepertoireComparison";
 import type { GameTag } from "./generated/GameTag";
 import type { Identity } from "./generated/Identity";
+import type { IdentityRematchSummary } from "./generated/IdentityRematchSummary";
 import type { ImportBatchDto } from "./generated/ImportBatchDto";
 import type { ImportBatchReport } from "./generated/ImportBatchReport";
 import type { ImportManualMovesRequest } from "./generated/ImportManualMovesRequest";
@@ -165,6 +166,7 @@ export type {
   GameRepertoireComparison,
   GameTag,
   Identity,
+  IdentityRematchSummary,
   ImportBatchDto,
   ImportBatchReport,
   ImportManualMovesRequest,
@@ -532,8 +534,26 @@ export function identitiesAdd(
   return callCommand<Identity>("identities_add", { platform, username });
 }
 
+export function identitiesUpdate(
+  id: number,
+  platform: string,
+  username: string,
+): Promise<IpcResult<Identity>> {
+  return callCommand<Identity>("identities_update", {
+    id,
+    platform,
+    username,
+  });
+}
+
 export function identitiesDelete(id: number): Promise<IpcResult<void>> {
   return callCommand<void>("identities_delete", { id });
+}
+
+export function identitiesRematch(): Promise<
+  IpcResult<IdentityRematchSummary>
+> {
+  return callCommand<IdentityRematchSummary>("identities_rematch");
 }
 
 export function importPgnText(
@@ -662,6 +682,12 @@ export function analysisResume(jobId: number): Promise<IpcResult<AnalysisJob>> {
 
 export function analysisCancel(jobId: number): Promise<IpcResult<AnalysisJob>> {
   return callCommand<AnalysisJob>("analysis_cancel", { jobId });
+}
+
+export function analysisRetryJob(
+  jobId: number,
+): Promise<IpcResult<AnalysisJob>> {
+  return callCommand<AnalysisJob>("analysis_retry_job", { jobId });
 }
 
 export function analysisUpdatePriority(

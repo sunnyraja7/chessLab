@@ -193,7 +193,7 @@ pub struct RecentGameSummary {
     pub played_date: Option<String>,
     pub utc_time: Option<String>,
     pub result: String,
-    pub user_color: String,
+    pub user_color: Option<String>,
     pub platform: Option<String>,
     pub time_control: Option<String>,
     pub eco: Option<String>,

@@ -581,6 +581,18 @@ export function ProgressScreen({ onNavigate }: ProgressScreenProps = {}) {
 
   useEffect(() => {
     void loadData();
+    const onIdentitiesChanged = () => {
+      if (mountedRef.current) {
+        void loadData();
+      }
+    };
+    window.addEventListener("chesslab:identities-changed", onIdentitiesChanged);
+    return () => {
+      window.removeEventListener(
+        "chesslab:identities-changed",
+        onIdentitiesChanged,
+      );
+    };
   }, [loadData]);
 
   const knownPlatforms = useMemo(() => {

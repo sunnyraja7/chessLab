@@ -392,6 +392,8 @@ describe("RepertoireScreen", () => {
             current_run_id: 1,
             owner_accuracy: 85,
             owner_acpl: 25,
+            white_accuracy: 85,
+            black_accuracy: 76,
             blunder_count: 1,
             note_count: 0,
             has_bookmarks: false,

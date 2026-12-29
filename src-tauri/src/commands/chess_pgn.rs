@@ -13,10 +13,14 @@ use crate::chess::{
 };
 use crate::db::error::map_rusqlite_error;
 use crate::error::{AppError, AppResult, ErrorCode};
-use crate::library::{Identity, create_identity, delete_identity, list_identities};
+use crate::library::{
+    Identity, IdentityRematchSummary, create_identity, delete_identity, list_identities,
+    rematch_all_games_and_sync_puzzles, update_identity,
+};
 use crate::pgn::{
-    ExportMode, ImportBatchReport, ImportOptions, ManualMovesResult, import_pgn_bytes_into_db,
-    import_pgn_file_into_db, parse_san_move_list, parse_uci_move_list,
+    ExportMode, ImportBatchReport, ImportOptions, ManualMovesResult,
+    import_pgn_bytes_into_db_with_book, import_pgn_file_into_db_with_book, parse_san_move_list,
+    parse_uci_move_list,
 };
 
 use super::{AppState, require_db, validate_existing_file_path};
@@ -226,12 +230,46 @@ pub fn build_identities_add(
     username: String,
 ) -> AppResult<Identity> {
     let db = require_db(state)?;
-    db.write(move |conn| create_identity(conn, &platform, &username))
+    db.write(move |conn| {
+        let identity = create_identity(conn, &platform, &username)?;
+        let _ = rematch_all_games_and_sync_puzzles(conn)?;
+        Ok(identity)
+    })
+}
+
+pub fn build_identities_update(
+    state: &AppState,
+    id: i64,
+    platform: String,
+    username: String,
+) -> AppResult<Identity> {
+    let db = require_db(state)?;
+    db.write(move |conn| {
+        let identity = update_identity(conn, id, &platform, &username)?;
+        let _ = rematch_all_games_and_sync_puzzles(conn)?;
+        Ok(identity)
+    })
 }
 
 pub fn build_identities_delete(state: &AppState, id: i64) -> AppResult<()> {
     let db = require_db(state)?;
-    db.write(move |conn| delete_identity(conn, id))
+    db.write(move |conn| {
+        delete_identity(conn, id)?;
+        let _ = rematch_all_games_and_sync_puzzles(conn)?;
+        Ok(())
+    })
+}
+
+pub fn build_identities_rematch(state: &AppState) -> AppResult<IdentityRematchSummary> {
+    let db = require_db(state)?;
+    let book = state.opening_book.clone();
+    db.write(move |conn| {
+        let mut summary = rematch_all_games_and_sync_puzzles(conn)?;
+        if let Some(ref b) = book {
+            summary.openings_backfilled = crate::library::backfill_missing_opening_names(conn, b)?;
+        }
+        Ok(summary)
+    })
 }
 
 pub fn build_import_pgn_text(
@@ -240,11 +278,14 @@ pub fn build_import_pgn_text(
     options: Option<ImportOptions>,
 ) -> AppResult<ImportBatchReport> {
     let db = require_db(state)?;
+    let book = state.opening_book.clone();
     let opts = options.unwrap_or_else(|| ImportOptions {
         source: "paste".to_string(),
         ..ImportOptions::default()
     });
-    db.write(move |conn| import_pgn_bytes_into_db(conn, pgn_text.as_bytes(), &opts))
+    db.write(move |conn| {
+        import_pgn_bytes_into_db_with_book(conn, pgn_text.as_bytes(), &opts, book.as_deref())
+    })
 }
 
 pub fn build_import_pgn_file(
@@ -255,14 +296,17 @@ pub fn build_import_pgn_file(
     let canonical = validate_existing_file_path(&file_path, "PGN file")?;
     let file_name = canonical
         .file_name()
-        .and_then(|n| n.to_str())
+        .and_then(|n| n| n.to_str())
         .map(ToString::to_string);
     let mut opts = options.unwrap_or_default();
     if opts.file_name.is_none() {
         opts.file_name = file_name;
     }
     let db = require_db(state)?;
-    db.write(move |conn| import_pgn_file_into_db(conn, &canonical, &opts))
+    let book = state.opening_book.clone();
+    db.write(move |conn| {
+        import_pgn_file_into_db_with_book(conn, &canonical, &opts, book.as_deref())
+    })
 }
 
 pub fn build_import_manual_moves(
@@ -342,7 +386,10 @@ pub fn build_import_manual_moves(
         ..ImportOptions::default()
     };
     let db = require_db(state)?;
-    let report = db.write(move |conn| import_pgn_bytes_into_db(conn, pgn_buf.as_bytes(), &opts))?;
+    let book = state.opening_book.clone();
+    let report = db.write(move |conn| {
+        import_pgn_bytes_into_db_with_book(conn, pgn_buf.as_bytes(), &opts, book.as_deref())
+    })?;
     Ok(ImportManualMovesResultDto {
         parsed,
         import_report: report,
@@ -461,8 +508,23 @@ pub fn identities_add(
 }
 
 #[tauri::command]
+pub fn identities_update(
+    state: tauri::State<'_, AppState>,
+    id: i64,
+    platform: String,
+    username: String,
+) -> AppResult<Identity> {
+    build_identities_update(&state, id, platform, username)
+}
+
+#[tauri::command]
 pub fn identities_delete(state: tauri::State<'_, AppState>, id: i64) -> AppResult<()> {
     build_identities_delete(&state, id)
+}
+
+#[tauri::command]
+pub fn identities_rematch(state: tauri::State<'_, AppState>) -> AppResult<IdentityRematchSummary> {
+    build_identities_rematch(&state)
 }
 
 #[tauri::command]

@@ -33,6 +33,7 @@ const ipcMock = vi.hoisted(() => ({
   analysisPause: vi.fn(),
   analysisResume: vi.fn(),
   analysisCancel: vi.fn(),
+  analysisRetryJob: vi.fn(),
   analysisEnqueue: vi.fn(),
   analysisEnqueueBatch: vi.fn(),
   analysisUpdatePriority: vi.fn(),
@@ -60,6 +61,7 @@ vi.mock("../../lib/ipc", async (importOriginal) => {
     analysisPause: (...args: unknown[]) => ipcMock.analysisPause(...args),
     analysisResume: (...args: unknown[]) => ipcMock.analysisResume(...args),
     analysisCancel: (...args: unknown[]) => ipcMock.analysisCancel(...args),
+    analysisRetryJob: (...args: unknown[]) => ipcMock.analysisRetryJob(...args),
     analysisEnqueue: (...args: unknown[]) => ipcMock.analysisEnqueue(...args),
     analysisEnqueueBatch: (...args: unknown[]) =>
       ipcMock.analysisEnqueueBatch(...args),
@@ -189,6 +191,8 @@ const UNANALYSED_PAGE: GamePage = {
       current_run_id: null,
       owner_accuracy: null,
       owner_acpl: null,
+      white_accuracy: null,
+      black_accuracy: null,
       blunder_count: 0,
       note_count: 0,
       has_bookmarks: false,
@@ -311,9 +315,9 @@ describe("QueueScreen", () => {
       ok: true,
       data: { ...JOBS[1], status: "cancelled" },
     });
-    ipcMock.analysisEnqueue.mockResolvedValue({
+    ipcMock.analysisRetryJob.mockResolvedValue({
       ok: true,
-      data: { ...JOBS[3], id: 5, status: "queued" },
+      data: { ...JOBS[3], status: "queued", last_error: null },
     });
     ipcMock.analysisUpdatePriority.mockResolvedValue({
       ok: true,
@@ -355,11 +359,7 @@ describe("QueueScreen", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Retry failed" }));
     await waitFor(() => {
-      expect(ipcMock.analysisEnqueue).toHaveBeenCalledWith(
-        104,
-        { profile: "deep" },
-        0,
-      );
+      expect(ipcMock.analysisRetryJob).toHaveBeenCalledWith(4);
     });
   });
 

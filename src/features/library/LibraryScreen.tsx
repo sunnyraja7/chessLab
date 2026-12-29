@@ -135,6 +135,41 @@ function formatAccuracy(value: number | null): string {
   return `${value.toFixed(1)}%`;
 }
 
+function formatOpeningLabel(
+  eco: string | null | undefined,
+  openingName: string | null | undefined,
+): string {
+  const cleanEco = eco?.trim() || "";
+  const cleanName = openingName?.trim() || "";
+  if (cleanEco && cleanName) {
+    return `${cleanEco} ${cleanName}`;
+  }
+  return cleanEco || cleanName || "—";
+}
+
+function formatGameAccuracyCell(game: GameListItem): {
+  label: string;
+  title?: string;
+} {
+  if (game.owner_accuracy !== null && Number.isFinite(game.owner_accuracy)) {
+    return { label: `${game.owner_accuracy.toFixed(1)}%` };
+  }
+  if (
+    game.analysis_status === "complete" &&
+    game.white_accuracy !== null &&
+    Number.isFinite(game.white_accuracy) &&
+    game.black_accuracy !== null &&
+    Number.isFinite(game.black_accuracy)
+  ) {
+    return {
+      label: `W ${game.white_accuracy.toFixed(1)}% / B ${game.black_accuracy.toFixed(1)}%`,
+      title:
+        "Add your Chess.com or Lichess username in Settings to highlight your own accuracy.",
+    };
+  }
+  return { label: formatAccuracy(game.owner_accuracy) };
+}
+
 function daysUntilPurge(deletedAt: string | null): string {
   if (!deletedAt) {
     return "—";
@@ -260,8 +295,18 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps = {}) {
   useEffect(() => {
     mountedRef.current = true;
     void fetchGames();
+    const onIdentitiesChanged = () => {
+      if (mountedRef.current) {
+        void fetchGames();
+      }
+    };
+    window.addEventListener("chesslab:identities-changed", onIdentitiesChanged);
     return () => {
       mountedRef.current = false;
+      window.removeEventListener(
+        "chesslab:identities-changed",
+        onIdentitiesChanged,
+      );
     };
   }, [fetchGames]);
 
@@ -1551,10 +1596,9 @@ function LibraryRow({
           whiteSpace: "nowrap",
           color: "var(--text-secondary)",
         }}
-        title={[game.eco, game.opening_name].filter(Boolean).join(" ")}
+        title={formatOpeningLabel(game.eco, game.opening_name)}
       >
-        {game.eco ? `${game.eco} ` : ""}
-        {game.opening_name ?? "—"}
+        {formatOpeningLabel(game.eco, game.opening_name)}
       </td>
       <td
         className="mono"
@@ -1598,8 +1642,16 @@ function LibraryRow({
           {game.analysis_status}
         </span>
       </td>
-      <td className="mono" style={{ padding: "8px 10px", textAlign: "right" }}>
-        {formatAccuracy(game.owner_accuracy)}
+      <td
+        className="mono"
+        style={{
+          padding: "8px 10px",
+          textAlign: "right",
+          whiteSpace: "nowrap",
+        }}
+        title={formatGameAccuracyCell(game).title}
+      >
+        {formatGameAccuracyCell(game).label}
       </td>
       <td className="mono" style={{ padding: "8px 10px", textAlign: "right" }}>
         {game.analysis_status === "complete" ? game.blunder_count : "—"}

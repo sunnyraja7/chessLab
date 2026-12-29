@@ -14,6 +14,7 @@ import { ErrorBoundary } from "../components/ErrorBoundary";
 import { ScreenStateView } from "../components/ScreenStateView";
 import { StatusBar } from "../components/StatusBar";
 import { DbRecoveryScreen } from "../features/settings/DbRecoveryScreen";
+import { IdentitySetupModal } from "../features/settings/IdentitySetupPrompt";
 import {
   type AppHealth,
   type AppInfo,
@@ -21,6 +22,7 @@ import {
   fetchAppHealth,
   fetchAppInfo,
   fetchDbStatus,
+  identitiesList,
   listenSingleInstance,
 } from "../lib/ipc";
 import { ShortcutProvider, useShortcut } from "../lib/shortcuts";
@@ -166,8 +168,37 @@ function AppShell({ initialScreen = "dashboard" }: AppShellProps) {
   const [dbStatus, setDbStatus] = useState<DbStatusDto | null>(null);
   const [retryingDb, setRetryingDb] = useState(false);
   const [instanceNotice, setInstanceNotice] = useState<string | null>(null);
+  const [identitiesEmpty, setIdentitiesEmpty] = useState(false);
+  const [identityModalOpen, setIdentityModalOpen] = useState(false);
+  const [identitySavedNotice, setIdentitySavedNotice] = useState<string | null>(
+    null,
+  );
   const mountedRef = useRef(true);
   const statusReqRef = useRef(0);
+  const identityPromptShownRef = useRef(false);
+
+  const checkIdentities = useCallback(async (allowAutoModal: boolean) => {
+    const res = await identitiesList();
+    if (!mountedRef.current || !res.ok) {
+      return;
+    }
+    const empty = res.data.length === 0;
+    setIdentitiesEmpty(empty);
+    if (empty && allowAutoModal && !identityPromptShownRef.current) {
+      let dismissed = false;
+      try {
+        dismissed =
+          window.sessionStorage.getItem("chesslab:identityPromptDismissed") ===
+          "1";
+      } catch {
+        dismissed = false;
+      }
+      if (!dismissed) {
+        identityPromptShownRef.current = true;
+        setIdentityModalOpen(true);
+      }
+    }
+  }, []);
 
   useShortcut(
     "escape",
@@ -177,34 +208,55 @@ function AppShell({ initialScreen = "dashboard" }: AppShellProps) {
     instanceNotice !== null,
   );
 
-  const loadStartupStatus = useCallback(async (isRetry: boolean) => {
-    const reqId = ++statusReqRef.current;
-    if (isRetry) {
-      setRetryingDb(true);
-    }
-    const [infoRes, healthRes, dbRes] = await Promise.all([
-      fetchAppInfo(),
-      fetchAppHealth(),
-      fetchDbStatus(),
-    ]);
-    if (!mountedRef.current || reqId !== statusReqRef.current) {
-      return;
-    }
-    if (infoRes.ok) {
-      setAppInfo(infoRes.data);
-    }
-    if (healthRes.ok) {
-      setHealth(healthRes.data);
-    }
-    if (dbRes.ok) {
-      setDbStatus(dbRes.data);
-    } else if (dbRes.error.code !== "IPC_UNAVAILABLE") {
-      setDbStatus(null);
-    }
-    if (isRetry) {
-      setRetryingDb(false);
-    }
-  }, []);
+  const loadStartupStatus = useCallback(
+    async (isRetry: boolean) => {
+      const reqId = ++statusReqRef.current;
+      if (isRetry) {
+        setRetryingDb(true);
+      }
+      const [infoRes, healthRes, dbRes] = await Promise.all([
+        fetchAppInfo(),
+        fetchAppHealth(),
+        fetchDbStatus(),
+      ]);
+      if (!mountedRef.current || reqId !== statusReqRef.current) {
+        return;
+      }
+      if (infoRes.ok) {
+        setAppInfo(infoRes.data);
+      }
+      if (healthRes.ok) {
+        setHealth(healthRes.data);
+      }
+      if (dbRes.ok) {
+        setDbStatus(dbRes.data);
+        if (dbRes.data.state === "ready") {
+          void checkIdentities(true);
+        }
+      } else if (dbRes.error.code !== "IPC_UNAVAILABLE") {
+        setDbStatus(null);
+      }
+      if (isRetry) {
+        setRetryingDb(false);
+      }
+    },
+    [checkIdentities],
+  );
+
+  useEffect(() => {
+    const onIdentitiesChanged = () => {
+      if (mountedRef.current) {
+        void checkIdentities(false);
+      }
+    };
+    window.addEventListener("chesslab:identities-changed", onIdentitiesChanged);
+    return () => {
+      window.removeEventListener(
+        "chesslab:identities-changed",
+        onIdentitiesChanged,
+      );
+    };
+  }, [checkIdentities]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -395,6 +447,38 @@ function AppShell({ initialScreen = "dashboard" }: AppShellProps) {
         </aside>
 
         <main className="main-content">
+          {identitySavedNotice && (
+            <div className="inline-banner" role="status">
+              <span>{identitySavedNotice}</span>
+              <button
+                type="button"
+                className="btn btn-compact"
+                onClick={() => setIdentitySavedNotice(null)}
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
+          {identitiesEmpty && (
+            <section
+              className="inline-banner"
+              aria-label="Set up your chess usernames"
+            >
+              <span>
+                Add your Chess.com or Lichess username so CHESSLAB knows which
+                colour you played and can compute personal stats and puzzles.
+              </span>
+              <button
+                type="button"
+                className="btn btn-compact btn-primary"
+                onClick={() => setIdentityModalOpen(true)}
+              >
+                Set up usernames
+              </button>
+            </section>
+          )}
+
           {instanceNotice && (
             <div className="inline-banner" role="status">
               <span>{instanceNotice}</span>
@@ -429,6 +513,32 @@ function AppShell({ initialScreen = "dashboard" }: AppShellProps) {
         health={health}
         backupReminder={dbStatus?.backup_reminder ?? null}
       />
+
+      {identityModalOpen && (
+        <IdentitySetupModal
+          onSaved={(summary, savedNames) => {
+            setIdentityModalOpen(false);
+            setIdentitiesEmpty(false);
+            const extra = summary
+              ? ` Re-matched ${summary.games_updated} game(s) and created ${summary.puzzles_created} puzzle(s).`
+              : "";
+            setIdentitySavedNotice(
+              `Saved ${savedNames.join(" and ")}.${extra}`,
+            );
+          }}
+          onDismiss={() => {
+            try {
+              window.sessionStorage.setItem(
+                "chesslab:identityPromptDismissed",
+                "1",
+              );
+            } catch {
+              // Ignore storage errors cleanly.
+            }
+            setIdentityModalOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 }

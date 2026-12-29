@@ -304,6 +304,7 @@ impl JobDedupKey {
 
 struct Waiter {
     ticket_id: u64,
+    priority: JobPriority,
     tx: oneshot::Sender<AppResult<SearchOutcome>>,
 }
 
@@ -314,6 +315,7 @@ struct QueuedJob {
     dedup_key: JobDedupKey,
     waiters: Vec<Waiter>,
     attempts: usize,
+    has_batch_waiter: bool,
 }
 
 impl QueuedJob {
@@ -721,8 +723,12 @@ impl EngineActor {
             .iter_mut()
             .find(|job| job.dedup_key == dedup_key)
         {
+            if request.priority == JobPriority::Batch {
+                existing.has_batch_waiter = true;
+            }
             existing.waiters.push(Waiter {
                 ticket_id,
+                priority: request.priority,
                 tx: outcome_tx,
             });
             return Ok(SubmitAck {
@@ -743,8 +749,10 @@ impl EngineActor {
                 if let Some(mut promoted) = self.batch_queue.remove(idx) {
                     let generation = promoted.generation;
                     promoted.request.priority = JobPriority::Interactive;
+                    promoted.has_batch_waiter = true;
                     promoted.waiters.push(Waiter {
                         ticket_id,
+                        priority: request.priority,
                         tx: outcome_tx,
                     });
                     self.interactive_queue.push_back(promoted);
@@ -756,8 +764,10 @@ impl EngineActor {
                     });
                 }
             } else if let Some(existing) = self.batch_queue.get_mut(idx) {
+                existing.has_batch_waiter = true;
                 existing.waiters.push(Waiter {
                     ticket_id,
+                    priority: request.priority,
                     tx: outcome_tx,
                 });
                 return Ok(SubmitAck {
@@ -770,6 +780,7 @@ impl EngineActor {
         }
 
         let generation = self.alloc_generation();
+        let is_batch = request.priority == JobPriority::Batch;
         let job = QueuedJob {
             generation,
             request,
@@ -777,9 +788,15 @@ impl EngineActor {
             dedup_key,
             waiters: vec![Waiter {
                 ticket_id,
+                priority: if is_batch {
+                    JobPriority::Batch
+                } else {
+                    JobPriority::Interactive
+                },
                 tx: outcome_tx,
             }],
             attempts: 0,
+            has_batch_waiter: is_batch,
         };
         self.enqueue_job(job);
 
@@ -1594,7 +1611,14 @@ impl EngineActor {
                         if incoming_dedup == job.dedup_key {
                             let (tx, rx) = oneshot::channel();
                             let ticket_id = self.alloc_ticket_id();
-                            job.waiters.push(Waiter { ticket_id, tx });
+                            if request.priority == JobPriority::Batch {
+                                job.has_batch_waiter = true;
+                            }
+                            job.waiters.push(Waiter {
+                                ticket_id,
+                                priority: request.priority,
+                                tx,
+                            });
                             if request.priority == JobPriority::Interactive {
                                 job.request.priority = JobPriority::Interactive;
                             }
@@ -1609,7 +1633,20 @@ impl EngineActor {
                             let ack = self.handle_submit_queued(request, validated);
                             let _ = reply.send(ack);
                             if incoming_priority == JobPriority::Interactive {
-                                if job.request.priority == JobPriority::Batch {
+                                if job.request.priority == JobPriority::Batch
+                                    || job.has_batch_waiter
+                                {
+                                    // Preserve batch waiter(s) by requeueing instead of cancelling them.
+                                    job.request.priority = JobPriority::Batch;
+                                    let mut remaining = Vec::with_capacity(job.waiters.len());
+                                    for waiter in job.waiters {
+                                        if waiter.priority == JobPriority::Interactive {
+                                            let _ = waiter.tx.send(Ok(SearchOutcome::Cancelled));
+                                        } else {
+                                            remaining.push(waiter);
+                                        }
+                                    }
+                                    job.waiters = remaining;
                                     return SearchLoopExit::PreemptedByInteractive {
                                         job: Box::new(job),
                                     };
@@ -1621,6 +1658,28 @@ impl EngineActor {
                     ActorCommand::CancelGeneration { generation, reply } => {
                         if generation == job.generation {
                             let _ = reply.send(Ok(true));
+                            // If a merged interactive caller cancels a shared generation that still
+                            // has batch waiters, only cancel the interactive waiters so background
+                            // analysis continues uninterrupted.
+                            if job.has_batch_waiter
+                                && job
+                                    .waiters
+                                    .iter()
+                                    .any(|w| w.priority == JobPriority::Interactive)
+                                && job.waiters.iter().any(|w| w.priority == JobPriority::Batch)
+                            {
+                                let mut remaining = Vec::with_capacity(job.waiters.len());
+                                for waiter in job.waiters {
+                                    if waiter.priority == JobPriority::Interactive {
+                                        let _ = waiter.tx.send(Ok(SearchOutcome::Cancelled));
+                                    } else {
+                                        remaining.push(waiter);
+                                    }
+                                }
+                                job.waiters = remaining;
+                                job.request.priority = JobPriority::Batch;
+                                continue;
+                            }
                             return SearchLoopExit::Cancelled { job: Box::new(job) };
                         }
                         let found = self.cancel_queued_generation(generation);

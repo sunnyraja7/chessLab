@@ -370,4 +370,61 @@ describe("DashboardScreen", () => {
 
     window.removeEventListener("chesslab:navigate", listener);
   });
+
+  it("shows imported games in Recent games even when owner color is unknown and formats ECO cleanly", async () => {
+    const unmatched: DashboardStats = {
+      ...emptyDashboard(),
+      total_imported: 2,
+      in_scope: 0,
+      recent_games: [
+        {
+          game_id: 1,
+          white: "4roti",
+          black: "Imchassxxs",
+          played_date: "2026-12-29",
+          utc_time: null,
+          result: "0-1",
+          user_color: null,
+          platform: "chess.com",
+          time_control: "600",
+          eco: "C20",
+          opening_name: null,
+          analysis_status: "complete",
+          is_partial: false,
+          owner_accuracy: null,
+        },
+        {
+          game_id: 2,
+          white: "4roti",
+          black: "DefensibleComp",
+          played_date: "2026-12-29",
+          utc_time: null,
+          result: "1-0",
+          user_color: null,
+          platform: "chess.com",
+          time_control: "600",
+          eco: "C25",
+          opening_name: "Vienna Game",
+          analysis_status: "complete",
+          is_partial: false,
+          owner_accuracy: null,
+        },
+      ],
+    };
+
+    statsDashboardMock.mockResolvedValue({ ok: true, data: unmatched });
+    render(<DashboardScreen />);
+
+    expect(
+      await screen.findByRole("button", { name: "4roti vs Imchassxxs" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "4roti vs DefensibleComp" }),
+    ).toBeTruthy();
+    expect(screen.queryByText("No games imported yet.")).toBeNull();
+    expect(screen.getAllByText("Unknown").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("C20")).toBeTruthy();
+    expect(screen.queryByText(/C20\s*—/)).toBeNull();
+    expect(screen.getByText("C25 Vienna Game")).toBeTruthy();
+  });
 });

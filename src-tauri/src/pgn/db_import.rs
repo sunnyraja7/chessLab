@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use uuid::Uuid;
 
+use crate::chess::OpeningBook;
 use crate::error::{AppError, AppResult, ErrorCode};
 use crate::logging::format_utc_rfc3339;
 
@@ -175,8 +176,18 @@ pub fn import_pgn_file_into_db(
     path: &Path,
     options: &ImportOptions,
 ) -> AppResult<ImportBatchReport> {
+    import_pgn_file_into_db_with_book(conn, path, options, None)
+}
+
+/// Imports a PGN file into SQLite, resolving missing opening names via `opening_book`.
+pub fn import_pgn_file_into_db_with_book(
+    conn: &mut Connection,
+    path: &Path,
+    options: &ImportOptions,
+    opening_book: Option<&OpeningBook>,
+) -> AppResult<ImportBatchReport> {
     let file = std::fs::File::open(path).map_err(AppError::from)?;
-    import_pgn_reader_into_db(conn, file, options)
+    import_pgn_reader_into_db_with_book(conn, file, options, opening_book)
 }
 
 /// Imports PGN bytes into SQLite using one transaction per game.
@@ -185,7 +196,17 @@ pub fn import_pgn_bytes_into_db(
     bytes: &[u8],
     options: &ImportOptions,
 ) -> AppResult<ImportBatchReport> {
-    import_pgn_reader_into_db(conn, Cursor::new(bytes), options)
+    import_pgn_bytes_into_db_with_book(conn, bytes, options, None)
+}
+
+/// Imports PGN bytes into SQLite, resolving missing opening names via `opening_book`.
+pub fn import_pgn_bytes_into_db_with_book(
+    conn: &mut Connection,
+    bytes: &[u8],
+    options: &ImportOptions,
+    opening_book: Option<&OpeningBook>,
+) -> AppResult<ImportBatchReport> {
+    import_pgn_reader_into_db_with_book(conn, Cursor::new(bytes), options, opening_book)
 }
 
 /// Streams games from any `std::io::Read` and imports each game in its own SQLite transaction.
@@ -194,6 +215,16 @@ pub fn import_pgn_reader_into_db<R: Read>(
     conn: &mut Connection,
     reader: R,
     options: &ImportOptions,
+) -> AppResult<ImportBatchReport> {
+    import_pgn_reader_into_db_with_book(conn, reader, options, None)
+}
+
+/// Streams games from any `std::io::Read`, resolving missing opening names via `opening_book`.
+pub fn import_pgn_reader_into_db_with_book<R: Read>(
+    conn: &mut Connection,
+    reader: R,
+    options: &ImportOptions,
+    opening_book: Option<&OpeningBook>,
 ) -> AppResult<ImportBatchReport> {
     let now = format_utc_rfc3339(SystemTime::now());
     let batch_id = create_import_batch(conn, &options.source, options.file_name.as_deref(), &now)?;
@@ -259,7 +290,15 @@ pub fn import_pgn_reader_into_db<R: Read>(
             }
             GameOutcome::Parsed(game) => {
                 let item_now = format_utc_rfc3339(SystemTime::now());
-                match import_single_game_tx(conn, batch_id, &game, &identities, options, &item_now)
+                match import_single_game_tx(
+                    conn,
+                    batch_id,
+                    &game,
+                    &identities,
+                    options,
+                    opening_book,
+                    &item_now,
+                )
                 {
                     Ok(item) => {
                         match &item {
@@ -450,12 +489,14 @@ fn load_identities(conn: &Connection) -> AppResult<Vec<IdentityRow>> {
     Ok(rows)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn import_single_game_tx(
     conn: &mut Connection,
     batch_id: i64,
     game: &ParsedGame,
     identities: &[IdentityRow],
     options: &ImportOptions,
+    opening_book: Option<&OpeningBook>,
     now: &str,
 ) -> AppResult<ImportItemOutcome> {
     let tx = conn.transaction().map_err(|e| {
@@ -617,6 +658,7 @@ fn import_single_game_tx(
                     user_color.as_deref(),
                     Some(&group_id),
                     false,
+                    opening_book,
                     now,
                 )?;
                 tx.commit().map_err(|e| {
@@ -680,6 +722,7 @@ fn import_single_game_tx(
         user_color.as_deref(),
         None,
         true,
+        opening_book,
         now,
     )?;
 
@@ -702,6 +745,7 @@ fn insert_game_rows(
     user_color: Option<&str>,
     version_group_id: Option<&str>,
     is_primary: bool,
+    opening_book: Option<&OpeningBook>,
     now: &str,
 ) -> AppResult<i64> {
     let game_uuid = Uuid::new_v4().to_string();
@@ -711,6 +755,41 @@ fn insert_game_rows(
         .time_control
         .as_ref()
         .and_then(|tc| tc.increment_seconds);
+
+    // Resolve missing opening name (and ECO if absent) via the deepest match
+    // in the bundled CC0 opening book (docs/SPEC.md Part 6.2).
+    let (resolved_eco, resolved_opening_name) = match (
+        game.eco.as_deref().map(str::trim).filter(|s| !s.is_empty()),
+        game.opening_name
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty()),
+        opening_book,
+    ) {
+        (Some(eco), Some(name), _) => (Some(eco.to_owned()), Some(name.to_owned())),
+        (eco_opt, name_opt, Some(book)) => {
+            let book_hit = game
+                .start_fen
+                .parse::<shakmaty::fen::Fen>()
+                .ok()
+                .and_then(|f| {
+                    f.into_position::<shakmaty::Chess>(shakmaty::CastlingMode::Standard)
+                        .ok()
+                })
+                .and_then(|start_pos| {
+                    let refs: Vec<&str> = game.moves.iter().map(|m| m.uci.as_str()).collect();
+                    book.deepest_match_uci(&start_pos, &refs).ok().flatten()
+                });
+            let final_eco = eco_opt
+                .map(str::to_owned)
+                .or_else(|| book_hit.as_ref().map(|h| h.eco.clone()));
+            let final_name = name_opt
+                .map(str::to_owned)
+                .or_else(|| book_hit.map(|h| h.name));
+            (final_eco, final_name)
+        }
+        (eco_opt, name_opt, None) => (eco_opt.map(str::to_owned), name_opt.map(str::to_owned)),
+    };
 
     tx.execute(
         "INSERT INTO games (
@@ -755,8 +834,8 @@ fn insert_game_rows(
             tc_raw,
             base_secs,
             inc_secs,
-            &game.eco,
-            &game.opening_name,
+            &resolved_eco,
+            &resolved_opening_name,
             game.ply_count as i64,
             import_source,
             batch_id,

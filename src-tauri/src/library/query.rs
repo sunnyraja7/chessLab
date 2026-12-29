@@ -243,6 +243,8 @@ pub struct GameListItem {
     pub current_run_id: Option<i64>,
     pub owner_accuracy: Option<f64>,
     pub owner_acpl: Option<f64>,
+    pub white_accuracy: Option<f64>,
+    pub black_accuracy: Option<f64>,
     pub blunder_count: i64,
     pub note_count: i64,
     pub has_bookmarks: bool,
@@ -503,6 +505,7 @@ pub fn query_games(conn: &Connection, query: &GameQuery) -> AppResult<GamePage> 
                   WHEN 'black' THEN r.black_acpl \
                   ELSE NULL \
                 END AS owner_acpl, \
+                r.white_accuracy, r.black_accuracy, \
                 g.version_group_id, g.is_primary, g.created_at, g.updated_at, g.deleted_at \
          FROM games g \
          LEFT JOIN analysis_runs r ON r.id = g.current_run_id{blunder_join}{where_sql} \
@@ -537,14 +540,16 @@ pub fn query_games(conn: &Connection, query: &GameQuery) -> AppResult<GamePage> 
                 current_run_id: row.get(18)?,
                 owner_accuracy: row.get(19)?,
                 owner_acpl: row.get(20)?,
+                white_accuracy: row.get(21)?,
+                black_accuracy: row.get(22)?,
                 blunder_count: 0,
                 note_count: 0,
                 has_bookmarks: false,
-                version_group_id: row.get(21)?,
-                is_primary: row.get::<_, i64>(22)? != 0,
-                created_at: row.get(23)?,
-                updated_at: row.get(24)?,
-                deleted_at: row.get(25)?,
+                version_group_id: row.get(23)?,
+                is_primary: row.get::<_, i64>(24)? != 0,
+                created_at: row.get(25)?,
+                updated_at: row.get(26)?,
+                deleted_at: row.get(27)?,
             })
         })
         .map_err(|err| map_rusqlite_error(err, "execute library game query"))?

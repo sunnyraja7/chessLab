@@ -25,8 +25,8 @@ use crate::analysis::progress::{
     AnalysisProgress, ProgressEmitter, ProgressStage, ThrottledProgressEmitter,
 };
 use crate::analysis::queue::{
-    JobStatus, claim_next_job, fail_job, get_job, mark_job_running, sync_game_analysis_status,
-    update_job_progress,
+    JobStatus, claim_next_job, fail_job, get_job, mark_job_running, requeue_job_after_cancel,
+    sync_game_analysis_status, update_job_progress,
 };
 use crate::chess::{OpeningBook, STARTING_FEN, position_key};
 use crate::classify::{
@@ -38,8 +38,8 @@ use crate::db::Database;
 use crate::db::error::map_rusqlite_error;
 use crate::engine::score::ScoreValue as EngineScoreValue;
 use crate::engine::{
-    AnalysisProfile, EngineHandle, EngineInfo, JobPriority, PvLine, SearchLimit, SearchRequest,
-    SearchResult, ValidatedPosition,
+    AnalysisProfile, EngineHandle, EngineInfo, JobPriority, PvLine, SearchLimit, SearchOutcome,
+    SearchRequest, SearchResult, ValidatedPosition,
 };
 use crate::error::{AppError, AppResult, ErrorCode};
 use crate::explain::{
@@ -153,6 +153,7 @@ pub enum PipelineOutcome {
     Completed,
     Paused,
     Cancelled,
+    Requeued,
 }
 
 /// Summary returned after running, pausing, or cancelling one game analysis job.
@@ -550,7 +551,7 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
         let mover = step.pos_before.turn();
         let ply_is_white = mover == Color::White;
 
-        let eval_before = match fetch_or_search(
+        let eval_before = match fetch_or_search_cancellable(
             &db,
             engine,
             &engine_info,
@@ -564,7 +565,37 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
         )
         .await
         {
-            Ok(fetch) => fetch,
+            Ok(FetchOutcome::Eval(fetch)) => fetch,
+            Ok(FetchOutcome::Cancelled) => {
+                let outcome = handle_search_cancelled(
+                    &db,
+                    control,
+                    &mut throttled,
+                    job_id,
+                    run_id,
+                    game_id,
+                    processed_plies,
+                    total_plies,
+                    Some(step.ply),
+                );
+                return Ok(PipelineRunSummary {
+                    job_id,
+                    run_id,
+                    game_id,
+                    outcome,
+                    processed_plies,
+                    total_plies,
+                    cache_hits,
+                    engine_searches,
+                    brilliant_verifications,
+                    puzzles_created: 0,
+                    repertoire_compared: false,
+                    white_accuracy: None,
+                    black_accuracy: None,
+                    white_acpl: None,
+                    black_acpl: None,
+                });
+            }
             Err(err) => {
                 record_pipeline_failure(&db, job_id, run_id, game_id, processed_plies, &err).await;
                 throttled.emit(AnalysisProgress {
@@ -663,7 +694,7 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
                 limit: profile.limit(),
                 multipv: 1,
             };
-            let sm_fetch = match fetch_or_search(
+            let sm_fetch = match fetch_or_search_cancellable(
                 &db,
                 engine,
                 &engine_info,
@@ -677,7 +708,37 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
             )
             .await
             {
-                Ok(fetch) => fetch,
+                Ok(FetchOutcome::Eval(fetch)) => fetch,
+                Ok(FetchOutcome::Cancelled) => {
+                    let outcome = handle_search_cancelled(
+                        &db,
+                        control,
+                        &mut throttled,
+                        job_id,
+                        run_id,
+                        game_id,
+                        processed_plies,
+                        total_plies,
+                        Some(step.ply),
+                    );
+                    return Ok(PipelineRunSummary {
+                        job_id,
+                        run_id,
+                        game_id,
+                        outcome,
+                        processed_plies,
+                        total_plies,
+                        cache_hits,
+                        engine_searches,
+                        brilliant_verifications,
+                        puzzles_created: 0,
+                        repertoire_compared: false,
+                        white_accuracy: None,
+                        black_accuracy: None,
+                        white_acpl: None,
+                        black_acpl: None,
+                    });
+                }
                 Err(err) => {
                     record_pipeline_failure(&db, job_id, run_id, game_id, processed_plies, &err)
                         .await;
@@ -1493,6 +1554,89 @@ pub fn reclassify_run(
     })
 }
 
+enum FetchOutcome {
+    Eval(EvalFetch),
+    Cancelled,
+}
+
+#[allow(clippy::too_many_arguments)]
+fn handle_search_cancelled<E: ProgressEmitter>(
+    db: &Arc<Database>,
+    control: &PipelineControl,
+    throttled: &mut ThrottledProgressEmitter<'_, E>,
+    job_id: i64,
+    run_id: i64,
+    game_id: i64,
+    processed_plies: usize,
+    total_plies: usize,
+    current_ply: Option<u32>,
+) -> PipelineOutcome {
+    match control.signal() {
+        PipelineSignal::Pause => {
+            let _ = db.write(move |conn| {
+                pause_run_and_job(conn, job_id, run_id, game_id, processed_plies)
+            });
+            throttled.emit(AnalysisProgress {
+                job_id,
+                run_id: Some(run_id),
+                game_id,
+                stage: ProgressStage::Paused,
+                done_plies: processed_plies,
+                total_plies,
+                current_ply,
+                depth: 0,
+                nodes: 0,
+                nps: 0,
+                cache_hit: false,
+                message: Some("Analysis paused.".to_string()),
+            });
+            PipelineOutcome::Paused
+        }
+        PipelineSignal::Cancel => {
+            let _ = db.write(move |conn| cancel_run_and_job(conn, job_id, run_id, game_id));
+            throttled.emit(AnalysisProgress {
+                job_id,
+                run_id: Some(run_id),
+                game_id,
+                stage: ProgressStage::Cancelled,
+                done_plies: processed_plies,
+                total_plies,
+                current_ply,
+                depth: 0,
+                nodes: 0,
+                nps: 0,
+                cache_hit: false,
+                message: Some("Analysis cancelled.".to_string()),
+            });
+            PipelineOutcome::Cancelled
+        }
+        PipelineSignal::Continue => {
+            // Engine search was cancelled or preempted externally: requeue cleanly,
+            // preserving `next_ply` instead of marking the job failed.
+            let _ = db.write(move |conn| {
+                requeue_job_after_cancel(conn, job_id, processed_plies).map(|_| ())
+            });
+            throttled.emit(AnalysisProgress {
+                job_id,
+                run_id: Some(run_id),
+                game_id,
+                stage: ProgressStage::Paused,
+                done_plies: processed_plies,
+                total_plies,
+                current_ply,
+                depth: 0,
+                nodes: 0,
+                nps: 0,
+                cache_hit: false,
+                message: Some(
+                    "Analysis requeued after engine cancellation or preemption.".to_string(),
+                ),
+            });
+            PipelineOutcome::Requeued
+        }
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 async fn fetch_or_search(
     db: &Arc<Database>,
@@ -1506,6 +1650,41 @@ async fn fetch_or_search(
     force_new_game: bool,
     options: &PipelineOptions,
 ) -> AppResult<EvalFetch> {
+    match fetch_or_search_cancellable(
+        db,
+        engine,
+        engine_info,
+        start_fen,
+        history_uci,
+        searchmoves,
+        profile,
+        game_key,
+        force_new_game,
+        options,
+    )
+    .await?
+    {
+        FetchOutcome::Eval(fetch) => Ok(fetch),
+        FetchOutcome::Cancelled => Err(AppError::invalid_input(
+            "The engine search was cancelled before finishing.",
+            None::<String>,
+        )),
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn fetch_or_search_cancellable(
+    db: &Arc<Database>,
+    engine: &EngineHandle,
+    engine_info: &EngineInfo,
+    start_fen: Option<&str>,
+    history_uci: &[String],
+    searchmoves: &[String],
+    profile: AnalysisProfile,
+    game_key: &str,
+    force_new_game: bool,
+    options: &PipelineOptions,
+) -> AppResult<FetchOutcome> {
     let validated = ValidatedPosition::validate(start_fen, history_uci, searchmoves)?;
     let full_fen = canonical_full_fen(&validated);
     let (cache_input, exact_key) =
@@ -1517,7 +1696,7 @@ async fn fetch_or_search(
     if let Some(hit) = db.read(move |conn| {
         lookup_eval_with_policy(conn, &full_fen_lookup, &lookup_input, reuse_mode)
     })? {
-        return Ok(EvalFetch {
+        return Ok(FetchOutcome::Eval(EvalFetch {
             cache_key: hit.eval.cache_key,
             depth: hit.eval.depth.unwrap_or(0),
             nodes: hit.eval.nodes.unwrap_or(0),
@@ -1525,7 +1704,7 @@ async fn fetch_or_search(
             lines: hit.eval.lines,
             cache_hit: true,
             reused_label: hit.reused_settings_label,
-        });
+        }));
     }
 
     let mut req = SearchRequest::new(
@@ -1544,7 +1723,11 @@ async fn fetch_or_search(
         req = req.with_timeout(timeout);
     }
 
-    let result: SearchResult = engine.search(req).await?;
+    let ticket = engine.submit(req).await?;
+    let result: SearchResult = match ticket.wait().await? {
+        SearchOutcome::Completed(r) => *r,
+        SearchOutcome::Cancelled => return Ok(FetchOutcome::Cancelled),
+    };
     let store_input = cache_input;
     let store_fen = full_fen;
     let result_for_store = result.clone();
@@ -1556,7 +1739,7 @@ async fn fetch_or_search(
         exact_key
     };
 
-    Ok(EvalFetch {
+    Ok(FetchOutcome::Eval(EvalFetch {
         cache_key: stored_key,
         lines: result.lines,
         depth: result.depth,
@@ -1564,7 +1747,7 @@ async fn fetch_or_search(
         nps: result.nps,
         cache_hit: false,
         reused_label: None,
-    })
+    }))
 }
 
 #[allow(clippy::too_many_arguments)]

@@ -220,6 +220,8 @@ function makeSampleGame(
     current_run_id: id * 10,
     owner_accuracy: 84.5,
     owner_acpl: 28.0,
+    white_accuracy: 84.5,
+    black_accuracy: 78.2,
     blunder_count: 1,
     note_count: 0,
     has_bookmarks: false,

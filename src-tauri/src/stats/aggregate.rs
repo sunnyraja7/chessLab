@@ -571,7 +571,7 @@ fn build_recent_games(
             played_date: g.played_date.clone(),
             utc_time: g.utc_time.clone(),
             result: g.result.clone(),
-            user_color: g.user_color.clone(),
+            user_color: Some(g.user_color.clone()),
             platform: g.platform.clone(),
             time_control: g.time_control.clone(),
             eco: g.eco.clone(),
@@ -581,6 +581,93 @@ fn build_recent_games(
             owner_accuracy: per_game_accuracy.get(&g.id).copied(),
         })
         .collect()
+}
+
+/// Loads recent non-deleted primary standard-chess games regardless of whether
+/// `user_color` is known yet, so Dashboard Recent Games never falsely reports
+/// "No games imported yet" when games exist awaiting identity matching.
+fn load_recent_games_any_owner(
+    conn: &Connection,
+    filters: &StatsFilter,
+    per_game_accuracy: &BTreeMap<i64, f64>,
+    limit: usize,
+) -> AppResult<Vec<RecentGameSummary>> {
+    let mut sql = "SELECT g.id, g.white, g.black, g.played_date, g.utc_time,
+                          g.result, g.user_color, g.platform, g.time_control,
+                          g.eco, g.opening_name, g.analysis_status, r.status
+                   FROM games g
+                   LEFT JOIN analysis_runs r
+                     ON r.id = g.current_run_id AND r.game_id = g.id
+                   WHERE g.deleted_at IS NULL
+                     AND g.is_primary = 1
+                     AND NOT EXISTS (
+                       SELECT 1 FROM game_tags gt
+                       WHERE gt.game_id = g.id
+                         AND LOWER(gt.name) = 'variant'
+                         AND LOWER(TRIM(gt.value)) NOT IN ('', 'standard')
+                     )"
+    .to_string();
+    let mut params = Vec::new();
+    if let Some(ref platform) = filters.platform {
+        let idx = params.len() + 1;
+        sql.push_str(&format!(
+            " AND LOWER(TRIM(COALESCE(g.platform, ''))) = LOWER(TRIM(?{idx}))"
+        ));
+        params.push(Value::Text(platform.clone()));
+    }
+    if let Some(ref time_control) = filters.time_control {
+        let idx = params.len() + 1;
+        sql.push_str(&format!(
+            " AND LOWER(TRIM(COALESCE(g.time_control, ''))) = LOWER(TRIM(?{idx}))"
+        ));
+        params.push(Value::Text(time_control.clone()));
+    }
+    if let Some(ref color) = filters.color {
+        let idx = params.len() + 1;
+        sql.push_str(&format!(
+            " AND LOWER(TRIM(COALESCE(g.user_color, ''))) = LOWER(TRIM(?{idx}))"
+        ));
+        params.push(Value::Text(color.clone()));
+    }
+    let limit_idx = params.len() + 1;
+    sql.push_str(&format!(
+        " ORDER BY (g.played_date IS NULL) ASC, g.played_date DESC,
+                   (g.utc_time IS NULL) ASC, g.utc_time DESC, g.id DESC
+          LIMIT ?{limit_idx}"
+    ));
+    params.push(Value::Integer(i64::try_from(limit).unwrap_or(10)));
+
+    let mut stmt = conn
+        .prepare(&sql)
+        .map_err(|err| map_rusqlite_error(err, "prepare recent games query"))?;
+    let rows = stmt
+        .query_map(params_from_iter(params), |r| {
+            let game_id: i64 = r.get(0)?;
+            let analysis_status: String = r.get(11)?;
+            let run_status: Option<String> = r.get(12)?;
+            let is_partial = run_status.as_deref() == Some("partial")
+                || (run_status.as_deref() != Some("complete") && analysis_status == "partial");
+            Ok(RecentGameSummary {
+                game_id,
+                white: r.get(1)?,
+                black: r.get(2)?,
+                played_date: r.get(3)?,
+                utc_time: r.get(4)?,
+                result: r.get(5)?,
+                user_color: r.get(6)?,
+                platform: r.get(7)?,
+                time_control: r.get(8)?,
+                eco: r.get(9)?,
+                opening_name: r.get(10)?,
+                analysis_status,
+                is_partial,
+                owner_accuracy: per_game_accuracy.get(&game_id).copied(),
+            })
+        })
+        .map_err(|err| map_rusqlite_error(err, "query recent games"))?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|err| map_rusqlite_error(err, "read recent game row"))?;
+    Ok(rows)
 }
 
 /// Computes dashboard summary statistics matching `docs/METRICS.md` and Part 3.2.
@@ -595,8 +682,12 @@ pub fn dashboard_stats(conn: &Connection, filters: &StatsFilter) -> AppResult<Da
 
     let games = load_in_scope_games(conn, filters)?;
     let stats = compute_aggregate_for_games(conn, &games, &TimeTroubleConfig::default())?;
-    let recent_games =
-        build_recent_games(&games, &stats.per_game_accuracy, DEFAULT_RECENT_GAMES_LIMIT);
+    let recent_games = load_recent_games_any_owner(
+        conn,
+        filters,
+        &stats.per_game_accuracy,
+        DEFAULT_RECENT_GAMES_LIMIT,
+    )?;
     let callout = weakness_callout(conn, filters)?;
 
     let in_scope = stats.sample_sizes.in_scope_games;

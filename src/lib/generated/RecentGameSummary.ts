@@ -3,4 +3,4 @@
 /**
  * Compact summary row for recent-game lists on Dashboard and Opponent Analysis views.
  */
-export type RecentGameSummary = { game_id: number, white: string | null, black: string | null, played_date: string | null, utc_time: string | null, result: string, user_color: string, platform: string | null, time_control: string | null, eco: string | null, opening_name: string | null, analysis_status: string, is_partial: boolean, owner_accuracy: number | null, };
+export type RecentGameSummary = { game_id: number, white: string | null, black: string | null, played_date: string | null, utc_time: string | null, result: string, user_color: string | null, platform: string | null, time_control: string | null, eco: string | null, opening_name: string | null, analysis_status: string, is_partial: boolean, owner_accuracy: number | null, };

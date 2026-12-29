@@ -81,6 +81,21 @@ fn initialize_app_state(resource_dir: Option<&Path>) -> commands::AppState {
 
             let db_state = match db::Database::open(&dir) {
                 Ok(database) => {
+                    // Safe, idempotent startup repairs:
+                    // 1. Requeue jobs left failed solely by the legacy cancellation error string.
+                    // 2. Backfill missing opening names from the bundled CC0 opening book.
+                    // 3. Fill NULL user_color where identities already match & create missing puzzles.
+                    let book_for_backfill = opening_book.clone();
+                    let _ = database.write(move |conn| {
+                        let requeued = library::requeue_cancelled_failed_jobs(conn)?;
+                        let openings = if let Some(ref b) = book_for_backfill {
+                            library::backfill_missing_opening_names(conn, b)?
+                        } else {
+                            0
+                        };
+                        let sync = library::startup_backfill_identities_and_puzzles(conn)?;
+                        Ok((requeued, openings, sync))
+                    });
                     if let Some(log) = &logger {
                         let recovery = database.startup_recovery();
                         if recovery.jobs_requeued > 0
@@ -241,7 +256,9 @@ pub fn run() {
             commands::chess_pgn::explorer_material_phase,
             commands::chess_pgn::identities_list,
             commands::chess_pgn::identities_add,
+            commands::chess_pgn::identities_update,
             commands::chess_pgn::identities_delete,
+            commands::chess_pgn::identities_rematch,
             commands::chess_pgn::import_pgn_text,
             commands::chess_pgn::import_pgn_file,
             commands::chess_pgn::import_manual_moves,
@@ -261,6 +278,7 @@ pub fn run() {
             commands::engine_analysis::analysis_pause,
             commands::engine_analysis::analysis_resume,
             commands::engine_analysis::analysis_cancel,
+            commands::engine_analysis::analysis_retry_job,
             commands::engine_analysis::analysis_update_priority,
             commands::engine_analysis::analysis_run_next,
             commands::engine_analysis::analysis_reclassify_run,

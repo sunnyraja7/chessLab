@@ -39,6 +39,8 @@ import {
   identitiesAdd,
   identitiesDelete,
   identitiesList,
+  identitiesRematch,
+  identitiesUpdate,
   isTauriRuntimeAvailable,
   type LicencesBundle,
   libraryExportJson,
@@ -170,6 +172,11 @@ export function SettingsScreen() {
   const [pendingDeleteIdentityId, setPendingDeleteIdentityId] = useState<
     number | null
   >(null);
+  const [editingIdentityId, setEditingIdentityId] = useState<number | null>(
+    null,
+  );
+  const [editIdentityPlatform, setEditIdentityPlatform] = useState("chess.com");
+  const [editIdentityUsername, setEditIdentityUsername] = useState("");
 
   // Engine tab state
   const [engineInfo, setEngineInfo] =
@@ -490,11 +497,53 @@ export function SettingsScreen() {
       return;
     }
     setNewUsername("");
+    const rematchRes = await identitiesRematch();
+    const extra = rematchRes.ok
+      ? ` Re-matched ${rematchRes.data.games_updated} game(s) and created ${rematchRes.data.puzzles_created} puzzle(s).`
+      : "";
     setIdentityNotice(
-      `Added identity ${res.data.username} (${res.data.platform}).`,
+      `Added identity ${res.data.username} (${res.data.platform}).${extra}`,
     );
+    window.dispatchEvent(new CustomEvent("chesslab:identities-changed"));
     void loadIdentities();
   }, [newPlatform, newUsername, loadIdentities]);
+
+  const handleSaveIdentityEdit = useCallback(
+    async (id: number) => {
+      const trimmedUser = editIdentityUsername.trim();
+      const trimmedPlat = editIdentityPlatform.trim();
+      if (!trimmedPlat || !trimmedUser) {
+        setIdentityError({
+          code: "INVALID_INPUT",
+          message: "Enter both a platform and a username.",
+          detail: null,
+          recovery: "Select a platform and enter your account username.",
+        });
+        return;
+      }
+      setIdentityError(null);
+      setIdentityNotice(null);
+      const res = await identitiesUpdate(id, trimmedPlat, trimmedUser);
+      if (!mountedRef.current) {
+        return;
+      }
+      if (!res.ok) {
+        setIdentityError(res.error);
+        return;
+      }
+      setEditingIdentityId(null);
+      const rematchRes = await identitiesRematch();
+      const extra = rematchRes.ok
+        ? ` Re-matched ${rematchRes.data.games_updated} game(s) and created ${rematchRes.data.puzzles_created} puzzle(s).`
+        : "";
+      setIdentityNotice(
+        `Updated identity to ${res.data.username} (${res.data.platform}).${extra}`,
+      );
+      window.dispatchEvent(new CustomEvent("chesslab:identities-changed"));
+      void loadIdentities();
+    },
+    [editIdentityPlatform, editIdentityUsername, loadIdentities],
+  );
 
   const handleDeleteIdentity = useCallback(
     async (id: number) => {
@@ -509,7 +558,8 @@ export function SettingsScreen() {
         setIdentityError(res.error);
         return;
       }
-      setIdentityNotice("Identity removed.");
+      setIdentityNotice("Identity removed and existing games re-matched.");
+      window.dispatchEvent(new CustomEvent("chesslab:identities-changed"));
       void loadIdentities();
     },
     [loadIdentities],
@@ -1638,12 +1688,61 @@ export function SettingsScreen() {
                 <tbody>
                   {identities.data.map((ident) => (
                     <tr key={ident.id}>
-                      <td className="mono">{ident.platform}</td>
-                      <td>
-                        <strong>{ident.username}</strong>
+                      <td className="mono">
+                        {editingIdentityId === ident.id ? (
+                          <select
+                            className="select"
+                            aria-label="Edit identity platform"
+                            value={editIdentityPlatform}
+                            onChange={(e) =>
+                              setEditIdentityPlatform(e.target.value)
+                            }
+                          >
+                            <option value="chess.com">Chess.com</option>
+                            <option value="lichess">Lichess</option>
+                            <option value="otb">Over the board</option>
+                            <option value="other">Other</option>
+                          </select>
+                        ) : (
+                          ident.platform
+                        )}
                       </td>
                       <td>
-                        {pendingDeleteIdentityId === ident.id ? (
+                        {editingIdentityId === ident.id ? (
+                          <input
+                            type="text"
+                            className="input"
+                            aria-label="Edit identity username"
+                            value={editIdentityUsername}
+                            onChange={(e) =>
+                              setEditIdentityUsername(e.target.value)
+                            }
+                          />
+                        ) : (
+                          <strong>{ident.username}</strong>
+                        )}
+                      </td>
+                      <td>
+                        {editingIdentityId === ident.id ? (
+                          <div className="btn-group">
+                            <button
+                              type="button"
+                              className="btn btn-compact btn-primary"
+                              onClick={() =>
+                                void handleSaveIdentityEdit(ident.id)
+                              }
+                            >
+                              Save
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-compact"
+                              onClick={() => setEditingIdentityId(null)}
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : pendingDeleteIdentityId === ident.id ? (
                           <div className="btn-group">
                             <button
                               type="button"
@@ -1663,13 +1762,28 @@ export function SettingsScreen() {
                             </button>
                           </div>
                         ) : (
-                          <button
-                            type="button"
-                            className="btn btn-compact btn-danger"
-                            onClick={() => setPendingDeleteIdentityId(ident.id)}
-                          >
-                            Delete
-                          </button>
+                          <div className="btn-group">
+                            <button
+                              type="button"
+                              className="btn btn-compact"
+                              onClick={() => {
+                                setEditingIdentityId(ident.id);
+                                setEditIdentityPlatform(ident.platform);
+                                setEditIdentityUsername(ident.username);
+                              }}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-compact btn-danger"
+                              onClick={() =>
+                                setPendingDeleteIdentityId(ident.id)
+                              }
+                            >
+                              Delete
+                            </button>
+                          </div>
                         )}
                       </td>
                     </tr>

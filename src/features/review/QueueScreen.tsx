@@ -19,12 +19,12 @@ import {
   analysisCacheClear,
   analysisCacheStats,
   analysisCancel,
-  analysisEnqueue,
   analysisEnqueueBatch,
   analysisPause,
   analysisQueueList,
   analysisQueueSummary,
   analysisResume,
+  analysisRetryJob,
   analysisRunNext,
   analysisUpdatePriority,
   type EngineStatusDto,
@@ -593,14 +593,15 @@ export function QueueScreen() {
     setBusyAction(`retry-${job.id}`);
     setActionError(null);
     setNotice(null);
-    const profile = parseProfileJson(job.profile_json) ?? { profile: "deep" };
-    const res = await analysisEnqueue(job.game_id, profile, job.priority);
+    const res = await analysisRetryJob(job.id);
     setBusyAction(null);
     if (!res.ok) {
       setActionError(res.error);
       return;
     }
-    setNotice(`Re-queued Game #${job.game_id} as job #${res.data.id}.`);
+    setNotice(
+      `Re-queued job #${res.data.id} (Game #${job.game_id}) at ply ${res.data.next_ply}.`,
+    );
     await refreshAll(false);
   };
 
@@ -610,8 +611,7 @@ export function QueueScreen() {
     setNotice(null);
     let retried = 0;
     for (const job of failedJobs) {
-      const profile = parseProfileJson(job.profile_json) ?? { profile: "deep" };
-      const res = await analysisEnqueue(job.game_id, profile, job.priority);
+      const res = await analysisRetryJob(job.id);
       if (res.ok) {
         retried += 1;
       } else {

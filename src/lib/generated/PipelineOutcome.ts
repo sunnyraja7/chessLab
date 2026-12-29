@@ -3,4 +3,4 @@
 /**
  * Final outcome returned by [`run_analysis_job`].
  */
-export type PipelineOutcome = "completed" | "paused" | "cancelled";
+export type PipelineOutcome = "completed" | "paused" | "cancelled" | "requeued";

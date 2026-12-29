@@ -556,6 +556,49 @@ pub fn fail_job(conn: &mut Connection, job_id: i64, error_message: &str) -> AppR
     Ok(updated)
 }
 
+/// Re-queues a job after an engine cancellation or preemption without marking
+/// it failed, preserving `next_ply` and clearing `last_error`.
+/// If the user explicitly paused or cancelled the job in SQLite, that status is kept.
+pub fn requeue_job_after_cancel(
+    conn: &mut Connection,
+    job_id: i64,
+    next_ply: usize,
+) -> AppResult<AnalysisJob> {
+    let now_ts = format_utc_rfc3339(SystemTime::now());
+    let tx = conn
+        .transaction()
+        .map_err(|err| map_rusqlite_error(err, "begin requeue cancelled job tx"))?;
+    let job = get_job(&tx, job_id)?;
+
+    if job.status == JobStatus::Running {
+        let next_attempts = job.attempts.saturating_sub(1);
+        tx.execute(
+            "UPDATE analysis_jobs \
+             SET status = 'queued', next_ply = ?1, attempts = ?2, last_error = NULL, updated_at = ?3 \
+             WHERE id = ?4;",
+            params![
+                i64::try_from(next_ply).unwrap_or(i64::MAX),
+                i64::from(next_attempts),
+                &now_ts,
+                job_id,
+            ],
+        )
+        .map_err(|err| map_rusqlite_error(err, "requeue job after engine cancellation"))?;
+        tx.execute(
+            "UPDATE analysis_runs SET status = 'partial' \
+             WHERE game_id = ?1 AND status = 'running';",
+            params![job.game_id],
+        )
+        .map_err(|err| map_rusqlite_error(err, "mark run partial on requeue"))?;
+        sync_game_analysis_status(&tx, job.game_id, &now_ts)?;
+    }
+
+    let updated = get_job(&tx, job_id)?;
+    tx.commit()
+        .map_err(|err| map_rusqlite_error(err, "commit requeue cancelled job tx"))?;
+    Ok(updated)
+}
+
 /// Re-queues a `failed` job preserving `next_ply` and cumulative `attempts`.
 /// Respects `one_active_job` if another active job already exists for the game.
 pub fn retry_job(conn: &mut Connection, job_id: i64) -> AppResult<AnalysisJob> {

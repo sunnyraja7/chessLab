@@ -358,6 +358,8 @@ beforeEach(() => {
           current_run_id: 11,
           owner_accuracy: 82.4,
           owner_acpl: 28.5,
+          white_accuracy: 82.4,
+          black_accuracy: 79.1,
           blunder_count: 0,
           note_count: 0,
           has_bookmarks: false,
@@ -963,5 +965,105 @@ describe("ReviewScreen", () => {
         lines: [],
       });
     });
+  });
+
+  it("auto-loads newest game when opened from sidebar and prefers lastReviewedGameId from localStorage", async () => {
+    window.localStorage.clear();
+    const listItems = [
+      {
+        id: 10,
+        uuid: "u10",
+        white: "NewestW",
+        black: "NewestB",
+        white_elo: null,
+        black_elo: null,
+        played_date: "2026-12-29",
+        utc_time: null,
+        result: "1-0",
+        user_color: "white",
+        platform: "chess.com",
+        time_control: "600",
+        base_seconds: 600,
+        increment_seconds: 0,
+        eco: "C25",
+        opening_name: "Vienna Game",
+        ply_count: 2,
+        analysis_status: "complete",
+        current_run_id: 11,
+        owner_accuracy: 90.5,
+        owner_acpl: 44.9,
+        white_accuracy: 90.5,
+        black_accuracy: 80.3,
+        blunder_count: 0,
+        note_count: 0,
+        has_bookmarks: false,
+        version_group_id: null,
+        is_primary: true,
+        created_at: "2026-12-29T10:00:00Z",
+        updated_at: "2026-12-29T10:00:00Z",
+        deleted_at: null,
+      },
+      {
+        id: 7,
+        uuid: "u7",
+        white: "RememberedW",
+        black: "RememberedB",
+        white_elo: null,
+        black_elo: null,
+        played_date: "2026-12-28",
+        utc_time: null,
+        result: "0-1",
+        user_color: "white",
+        platform: "chess.com",
+        time_control: "600",
+        base_seconds: 600,
+        increment_seconds: 0,
+        eco: "C20",
+        opening_name: "King's Pawn Game",
+        ply_count: 2,
+        analysis_status: "complete",
+        current_run_id: 12,
+        owner_accuracy: 75.4,
+        owner_acpl: 102.5,
+        white_accuracy: 75.4,
+        black_accuracy: 86.1,
+        blunder_count: 0,
+        note_count: 0,
+        has_bookmarks: false,
+        version_group_id: null,
+        is_primary: true,
+        created_at: "2026-12-28T10:00:00Z",
+        updated_at: "2026-12-28T10:00:00Z",
+        deleted_at: null,
+      },
+    ];
+    ipcMock.libraryQueryGames.mockResolvedValue({
+      ok: true,
+      data: { items: listItems, total: 2, page: 1, page_size: 100 },
+    });
+    ipcMock.libraryGameDetail.mockImplementation(async (id: number) => ({
+      ok: true,
+      data: makeSampleGameDetail({
+        id,
+        white: id === 10 ? "NewestW" : "RememberedW",
+        black: id === 10 ? "NewestB" : "RememberedB",
+      }),
+    }));
+
+    // No localStorage entry -> auto-loads newest game (id 10).
+    const first = render(<ReviewScreen />);
+    await waitFor(() => {
+      expect(ipcMock.libraryGameDetail).toHaveBeenCalledWith(10);
+    });
+    first.unmount();
+
+    // Remembered game id 7 -> auto-loads game 7 instead of newest.
+    ipcMock.libraryGameDetail.mockClear();
+    window.localStorage.setItem("chesslab:lastReviewedGameId", "7");
+    render(<ReviewScreen />);
+    await waitFor(() => {
+      expect(ipcMock.libraryGameDetail).toHaveBeenCalledWith(7);
+    });
+    window.localStorage.clear();
   });
 });

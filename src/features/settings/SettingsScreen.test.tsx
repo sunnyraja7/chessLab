@@ -585,6 +585,23 @@ describe("SettingsScreen", () => {
             rows = [...rows, added];
             return added;
           }
+          case "identities_update": {
+            const id = Number(args?.id);
+            const updated = {
+              id,
+              platform: String(args?.platform),
+              username: String(args?.username),
+            };
+            rows = rows.map((r) => (r.id === id ? updated : r));
+            return updated;
+          }
+          case "identities_rematch":
+            return {
+              games_checked: 2,
+              games_updated: 2,
+              puzzles_created: 1,
+              openings_backfilled: 0,
+            };
           case "identities_delete":
             rows = rows.filter((r) => r.id !== Number(args?.id));
             return null;
@@ -609,10 +626,28 @@ describe("SettingsScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Add identity" }));
     expect(await screen.findByText("Bob")).toBeTruthy();
 
+    // Edit identity and verify rematch summary notice appears.
+    const editButtons = screen.getAllByRole("button", { name: "Edit" });
+    fireEvent.click(editButtons[1] as HTMLElement);
+    fireEvent.change(screen.getByLabelText("Edit identity username"), {
+      target: { value: "Bobby" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Bobby")).toBeTruthy();
+    expect(
+      await screen.findByText(
+        /Re-matched 2 game\(s\) and created 1 puzzle\(s\)\./,
+      ),
+    ).toBeTruthy();
+
     const deleteButtons = screen.getAllByRole("button", { name: "Delete" });
     fireEvent.click(deleteButtons[0] as HTMLElement);
     fireEvent.click(screen.getByRole("button", { name: "Confirm delete" }));
-    expect(await screen.findByText("Identity removed.")).toBeTruthy();
+    expect(
+      await screen.findByText(
+        "Identity removed and existing games re-matched.",
+      ),
+    ).toBeTruthy();
   });
 
   it("configures Engine, scans Syzygy tablebases, handles threshold SETTINGS_INVALID_KEY, and verifies/restores .clbackup", async () => {

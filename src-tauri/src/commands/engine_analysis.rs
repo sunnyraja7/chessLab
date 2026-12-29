@@ -16,7 +16,7 @@ use crate::analysis::{
     PipelineRunSummary, ProgressEmitter, QueueSummary, ReclassifySummary, cancel_job,
     clear_all_engine_evals, clear_unreferenced_engine_evals, engine_eval_count, enqueue_batch,
     enqueue_game, list_queue_jobs, pause_job, queue_summary, reclassify_run, resume_job,
-    run_next_queued_job, update_job_priority,
+    retry_job, run_next_queued_job, update_job_priority,
 };
 use crate::classify::ClassificationConfig;
 use crate::engine::{
@@ -307,7 +307,8 @@ pub async fn engine_start(
 pub async fn engine_stop(state: tauri::State<'_, AppState>) -> AppResult<()> {
     let handle = state.engine.lock().await.take();
     if let Some(h) = handle {
-        state.pipeline_control.request_cancel();
+        // Pause rather than cancel so any in-flight batch analysis job keeps its progress.
+        state.pipeline_control.request_pause();
         h.shutdown().await?;
     }
     Ok(())
@@ -484,6 +485,15 @@ pub fn analysis_cancel(state: tauri::State<'_, AppState>, job_id: i64) -> AppRes
     state.pipeline_control.request_cancel();
     let db = require_db(&state)?;
     db.write(move |conn| cancel_job(conn, job_id))
+}
+
+#[tauri::command]
+pub fn analysis_retry_job(
+    state: tauri::State<'_, AppState>,
+    job_id: i64,
+) -> AppResult<AnalysisJob> {
+    let db = require_db(&state)?;
+    db.write(move |conn| retry_job(conn, job_id))
 }
 
 #[tauri::command]

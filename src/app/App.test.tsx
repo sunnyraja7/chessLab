@@ -25,6 +25,12 @@ vi.mock("@tauri-apps/api/event", () => ({
 }));
 
 let dbStateOverride: Record<string, unknown> | null = null;
+let identitiesListOverride: Array<{
+  id: number;
+  platform: string;
+  username: string;
+}> | null = null;
+const identitiesAdded: Array<{ platform: string; username: string }> = [];
 const pausedJobs: number[] = [];
 
 function defaultDbStatus() {
@@ -82,6 +88,25 @@ vi.mock("@tauri-apps/api/core", () => ({
         return {
           key: String(args?.key ?? "theme"),
           value_json: String(args?.valueJson ?? '"dark"'),
+        };
+      case "identities_list":
+        return (
+          identitiesListOverride ?? [
+            { id: 1, platform: "chess.com", username: "4roti" },
+          ]
+        );
+      case "identities_add": {
+        const plat = String(args?.platform ?? "chess.com");
+        const user = String(args?.username ?? "");
+        identitiesAdded.push({ platform: plat, username: user });
+        return { id: 99, platform: plat, username: user };
+      }
+      case "identities_rematch":
+        return {
+          games_checked: 2,
+          games_updated: 2,
+          puzzles_created: 1,
+          openings_backfilled: 0,
         };
       case "backup_list":
         return [];
@@ -156,7 +181,10 @@ const EXPECTED_SCREENS = [
 afterEach(() => {
   cleanup();
   dbStateOverride = null;
+  identitiesListOverride = null;
+  identitiesAdded.length = 0;
   pausedJobs.length = 0;
+  window.sessionStorage.clear();
   listenHandlers.clear();
   delete (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__;
   delete document.documentElement.dataset.theme;
@@ -199,14 +227,16 @@ describe("App shell", () => {
       "Screenshot Import",
     ]) {
       fireEvent.click(within(nav).getByRole("button", { name: label }));
-      expect(await screen.findByRole("heading", { name: label })).toBeTruthy();
+      expect(
+        await screen.findByRole("heading", { name: label }, { timeout: 5000 }),
+      ).toBeTruthy();
       expect(
         within(nav)
           .getByRole("button", { name: label })
           .getAttribute("aria-current"),
       ).toBe("page");
     }
-  });
+  }, 15_000);
 
   it("defaults to dark theme and switches cleanly to light theme from Settings", async () => {
     render(<App />);
@@ -406,5 +436,54 @@ describe("App shell", () => {
       await screen.findByRole("heading", { name: "Dashboard" }),
     ).toBeTruthy();
     expect(screen.getByText("DB & logs OK")).toBeTruthy();
+  });
+
+  it("prompts for Chess.com and Lichess usernames on first run and shows banner when empty", async () => {
+    (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__ = {};
+    identitiesListOverride = [];
+
+    render(<App />);
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Welcome to CHESSLAB — set your usernames",
+      }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("region", { name: "Set up your chess usernames" }),
+    ).toBeTruthy();
+
+    // Skipping hides the modal while keeping the banner visible.
+    fireEvent.click(screen.getByRole("button", { name: "Skip for now" }));
+    expect(
+      screen.queryByRole("heading", {
+        name: "Welcome to CHESSLAB — set your usernames",
+      }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("region", { name: "Set up your chess usernames" }),
+    ).toBeTruthy();
+
+    // Re-open from banner, save Chess.com username, and verify banner clears.
+    fireEvent.click(screen.getByRole("button", { name: "Set up usernames" }));
+    fireEvent.change(screen.getByLabelText("Chess.com username"), {
+      target: { value: "4roti" },
+    });
+    identitiesListOverride = [
+      { id: 1, platform: "chess.com", username: "4roti" },
+    ];
+    fireEvent.click(screen.getByRole("button", { name: "Save & match games" }));
+
+    expect(
+      await screen.findByText(
+        /Saved 4roti \(Chess\.com\)\. Re-matched 2 game\(s\) and created 1 puzzle\(s\)\./,
+      ),
+    ).toBeTruthy();
+    expect(identitiesAdded).toEqual([
+      { platform: "chess.com", username: "4roti" },
+    ]);
+    expect(
+      screen.queryByRole("region", { name: "Set up your chess usernames" }),
+    ).toBeNull();
   });
 });

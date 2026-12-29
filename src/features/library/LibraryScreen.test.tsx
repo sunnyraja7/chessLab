@@ -68,6 +68,8 @@ function sampleGame(overrides: Partial<GameListItem> = {}): GameListItem {
     current_run_id: 10,
     owner_accuracy: 82.5,
     owner_acpl: 34.0,
+    white_accuracy: 82.5,
+    black_accuracy: 77.1,
     blunder_count: 1,
     note_count: 2,
     has_bookmarks: true,
@@ -327,5 +329,29 @@ describe("LibraryScreen", () => {
     await waitFor(() => {
       expect(libraryPurgeExpiredMock).toHaveBeenCalledWith(false);
     });
+  });
+
+  it("displays W/B accuracy for complete games with unknown owner color and never renders 'C25 —'", async () => {
+    const g = sampleGame({
+      id: 2,
+      white: "4roti",
+      black: "DefensibleComp",
+      user_color: null,
+      eco: "C25",
+      opening_name: null,
+      analysis_status: "complete",
+      owner_accuracy: null,
+      white_accuracy: 90.5,
+      black_accuracy: 80.3,
+    });
+    libraryQueryGamesMock.mockResolvedValue({
+      ok: true,
+      data: { items: [g], total: 1, page: 1, page_size: 50 },
+    });
+
+    render(<LibraryScreen />);
+    expect(await screen.findByText("W 90.5% / B 80.3%")).toBeTruthy();
+    expect(screen.getByText("C25")).toBeTruthy();
+    expect(screen.queryByText(/C25\s*—/)).toBeNull();
   });
 });

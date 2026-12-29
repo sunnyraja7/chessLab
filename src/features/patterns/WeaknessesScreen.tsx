@@ -368,6 +368,18 @@ export function WeaknessesScreen({ onNavigate }: WeaknessesScreenProps = {}) {
 
   useEffect(() => {
     void loadReport();
+    const onIdentitiesChanged = () => {
+      if (mountedRef.current) {
+        void loadReport();
+      }
+    };
+    window.addEventListener("chesslab:identities-changed", onIdentitiesChanged);
+    return () => {
+      window.removeEventListener(
+        "chesslab:identities-changed",
+        onIdentitiesChanged,
+      );
+    };
   }, [loadReport]);
 
   const handleApplyFilters = (event: React.FormEvent) => {

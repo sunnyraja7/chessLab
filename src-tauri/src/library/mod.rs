@@ -7,6 +7,7 @@
 pub mod actions;
 pub mod annotations;
 pub mod export;
+pub mod identity_sync;
 pub mod query;
 
 pub use self::actions::{
@@ -35,6 +36,11 @@ pub use self::export::{
     RepertoireExportRow, RepertoireMoveExportRow, ScreenshotSessionExportRow, SettingExportRow,
     UserVariationExportRow, export_collection_pgn, export_database_json,
     export_database_json_string, parse_database_json, parse_database_json_with_limit,
+};
+pub use self::identity_sync::{
+    IdentityRematchSummary, LEGACY_CANCELLED_ERROR_MSG, backfill_missing_opening_names,
+    create_missing_puzzles_from_stored_analysis, rematch_all_games_and_sync_puzzles,
+    requeue_cancelled_failed_jobs, resolve_user_color, startup_backfill_identities_and_puzzles,
 };
 pub use self::query::{
     DEFAULT_PAGE_SIZE, GameFilter, GameListItem, GamePage, GameQuery, GameSortColumn,

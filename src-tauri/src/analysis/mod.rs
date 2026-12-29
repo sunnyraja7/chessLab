@@ -27,5 +27,5 @@ pub use queue::{
     AnalysisJob, BatchEnqueueFailure, BatchEnqueueResult, JobStatus, QueueSummary, RecoverySummary,
     cancel_job, claim_next_job, delete_job, enqueue_batch, enqueue_game, fail_job, get_job,
     list_queue_jobs, mark_job_running, pause_job, queue_summary, recover_interrupted_jobs,
-    resume_job, retry_job, update_job_priority, update_job_progress,
+    requeue_job_after_cancel, resume_job, retry_job, update_job_priority, update_job_progress,
 };

@@ -62,6 +62,18 @@ function fmtCount(value: number | null | undefined): string {
   return String(value);
 }
 
+function formatOpeningLabel(
+  eco: string | null | undefined,
+  openingName: string | null | undefined,
+): string {
+  const cleanEco = eco?.trim() || "";
+  const cleanName = openingName?.trim() || "";
+  if (cleanEco && cleanName) {
+    return `${cleanEco} ${cleanName}`;
+  }
+  return cleanEco || cleanName || "—";
+}
+
 function formatTagLabel(tag: string): string {
   const cleaned = tag.replace(/_/g, " ").trim();
   if (!cleaned) {
@@ -178,8 +190,18 @@ export function DashboardScreen({ onNavigate }: DashboardScreenProps = {}) {
   useEffect(() => {
     mountedRef.current = true;
     void loadDashboard(appliedFilter);
+    const onIdentitiesChanged = () => {
+      if (mountedRef.current) {
+        void loadDashboard(appliedFilter);
+      }
+    };
+    window.addEventListener("chesslab:identities-changed", onIdentitiesChanged);
     return () => {
       mountedRef.current = false;
+      window.removeEventListener(
+        "chesslab:identities-changed",
+        onIdentitiesChanged,
+      );
     };
   }, [appliedFilter, loadDashboard]);
 
@@ -1030,7 +1052,11 @@ export function DashboardScreen({ onNavigate }: DashboardScreenProps = {}) {
             </div>
 
             {data.recent_games.length === 0 ? (
-              <p className="card-text">No games imported yet.</p>
+              <p className="card-text">
+                {data.total_imported === 0
+                  ? "No games imported yet."
+                  : "No games match the current filters."}
+              </p>
             ) : (
               <div style={{ overflowX: "auto" }}>
                 <table
@@ -1109,10 +1135,15 @@ export function DashboardScreen({ onNavigate }: DashboardScreenProps = {}) {
                         <td
                           style={{
                             padding: "8px 10px",
-                            textTransform: "capitalize",
+                            textTransform: game.user_color
+                              ? "capitalize"
+                              : "none",
+                            color: game.user_color
+                              ? undefined
+                              : "var(--text-muted)",
                           }}
                         >
-                          {game.user_color}
+                          {game.user_color ?? "Unknown"}
                         </td>
                         <td
                           style={{
@@ -1124,8 +1155,7 @@ export function DashboardScreen({ onNavigate }: DashboardScreenProps = {}) {
                             whiteSpace: "nowrap",
                           }}
                         >
-                          {game.eco ? `${game.eco} ` : ""}
-                          {game.opening_name ?? "—"}
+                          {formatOpeningLabel(game.eco, game.opening_name)}
                         </td>
                         <td style={{ padding: "8px 10px" }}>
                           <span
