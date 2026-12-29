@@ -946,10 +946,7 @@ impl EngineActor {
     fn cancel_queued_interactive(&mut self) -> usize {
         let mut cancelled = 0usize;
         while let Some(mut job) = self.interactive_queue.pop_front() {
-            let has_batch = job
-                .waiters
-                .iter()
-                .any(|w| w.priority == JobPriority::Batch);
+            let has_batch = job.waiters.iter().any(|w| w.priority == JobPriority::Batch);
             if job.has_batch_waiter && has_batch {
                 let mut remaining = Vec::with_capacity(job.waiters.len());
                 for waiter in job.waiters {
@@ -1635,11 +1632,8 @@ impl EngineActor {
                         false,
                     ),
                 };
-                let err = AppError::with_default_recovery(
-                    ErrorCode::EngineTimeout,
-                    msg,
-                    Some(detail),
-                );
+                let err =
+                    AppError::with_default_recovery(ErrorCode::EngineTimeout, msg, Some(detail));
                 let outcome = self.stop_and_drain().await;
                 match outcome {
                     StopOutcome::Clean => {
@@ -1987,10 +1981,7 @@ impl EngineActor {
                             .any(|w| w.priority == JobPriority::Interactive);
                         let has_batch = job.has_batch_waiter
                             || job.request.priority == JobPriority::Batch
-                            || job
-                                .waiters
-                                .iter()
-                                .any(|w| w.priority == JobPriority::Batch);
+                            || job.waiters.iter().any(|w| w.priority == JobPriority::Batch);
                         if has_interactive {
                             if has_batch {
                                 let mut remaining = Vec::with_capacity(job.waiters.len());
@@ -2021,10 +2012,7 @@ impl EngineActor {
                         let mut count = self.cancel_queued_batch();
                         let has_batch = job.has_batch_waiter
                             || job.request.priority == JobPriority::Batch
-                            || job
-                                .waiters
-                                .iter()
-                                .any(|w| w.priority == JobPriority::Batch);
+                            || job.waiters.iter().any(|w| w.priority == JobPriority::Batch);
                         let has_interactive = job
                             .waiters
                             .iter()

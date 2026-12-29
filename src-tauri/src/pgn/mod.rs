@@ -15,9 +15,8 @@ pub mod types;
 pub use db_import::{
     ContentConflictPolicy, ImportBatchReport, ImportItemOutcome, ImportOptions,
     PossibleDuplicatePolicy, SoftDeletedPolicy, import_pgn_bytes_into_db,
-    import_pgn_bytes_into_db_with_book, import_pgn_file_into_db,
-    import_pgn_file_into_db_with_book, import_pgn_reader_into_db,
-    import_pgn_reader_into_db_with_book, match_user_color,
+    import_pgn_bytes_into_db_with_book, import_pgn_file_into_db, import_pgn_file_into_db_with_book,
+    import_pgn_reader_into_db, import_pgn_reader_into_db_with_book, match_user_color,
 };
 pub use encoding::{UTF8_BOM, decode_pgn_bytes, strip_utf8_bom};
 pub use format::{

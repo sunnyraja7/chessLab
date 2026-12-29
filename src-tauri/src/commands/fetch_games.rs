@@ -40,12 +40,14 @@ pub async fn fetch_games(
 
     if let Ok(db) = require_db(&state) {
         let mut games = result.games;
-        let _ = db.read(move |conn| {
-            let _ = check_already_imported(conn, &mut games)?;
-            Ok(games)
-        }).map(|updated| {
-            result.games = updated;
-        });
+        let _ = db
+            .read(move |conn| {
+                let _ = check_already_imported(conn, &mut games)?;
+                Ok(games)
+            })
+            .map(|updated| {
+                result.games = updated;
+            });
     }
 
     Ok(result)

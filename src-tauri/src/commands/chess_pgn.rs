@@ -296,7 +296,7 @@ pub fn build_import_pgn_file(
     let canonical = validate_existing_file_path(&file_path, "PGN file")?;
     let file_name = canonical
         .file_name()
-        .and_then(|n| n| n.to_str())
+        .and_then(|n| n.to_str())
         .map(ToString::to_string);
     let mut opts = options.unwrap_or_default();
     if opts.file_name.is_none() {

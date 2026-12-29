@@ -13,10 +13,10 @@ use crate::pgn::{normalize_result, parse_pgn_date, unsupported_variant_name};
 
 use super::{
     FETCH_USER_AGENT, FetchGamesRequest, FetchGamesResult, FetchPlatform, FetchProgress,
-    FetchedGamePreview, date_in_range, detect_my_color, ensure_body_within_limit,
-    extract_pgn_tag, fetch_cancelled_error, http_status_error, iso_date_to_unix_ms_end,
-    iso_date_to_unix_ms_start, map_reqwest_error, rate_limit_error, sleep_cancellable,
-    time_class_matches_filter, unknown_user_error, validate_allowed_url, validate_username,
+    FetchedGamePreview, date_in_range, detect_my_color, ensure_body_within_limit, extract_pgn_tag,
+    fetch_cancelled_error, http_status_error, iso_date_to_unix_ms_end, iso_date_to_unix_ms_start,
+    map_reqwest_error, rate_limit_error, sleep_cancellable, time_class_matches_filter,
+    unknown_user_error, validate_allowed_url, validate_username,
 };
 
 const LICHESS_HOST: &str = "lichess.org";
@@ -159,7 +159,10 @@ fn infer_time_class(event_tag: Option<&str>, speed_tag: Option<&str>, tc: &str) 
         return "daily".to_owned();
     }
     if let Some((base_str, inc_str)) = trimmed.split_once('+')
-        && let (Ok(base), Ok(inc)) = (base_str.trim().parse::<u64>(), inc_str.trim().parse::<u64>())
+        && let (Ok(base), Ok(inc)) = (
+            base_str.trim().parse::<u64>(),
+            inc_str.trim().parse::<u64>(),
+        )
     {
         let est = base.saturating_add(inc.saturating_mul(40));
         return if est < 180 {
@@ -197,8 +200,8 @@ pub fn parse_lichess_pgn_stream(
             continue;
         }
 
-        let date_raw = extract_pgn_tag(&block, "UTCDate")
-            .or_else(|| extract_pgn_tag(&block, "Date"));
+        let date_raw =
+            extract_pgn_tag(&block, "UTCDate").or_else(|| extract_pgn_tag(&block, "Date"));
         let played_date = date_raw.as_deref().and_then(parse_pgn_date);
         if !date_in_range(played_date.as_deref(), since_date, until_date) {
             continue;
@@ -207,11 +210,8 @@ pub fn parse_lichess_pgn_stream(
         let time_control = extract_pgn_tag(&block, "TimeControl").unwrap_or_default();
         let event_tag = extract_pgn_tag(&block, "Event");
         let speed_tag = extract_pgn_tag(&block, "Speed");
-        let time_class = infer_time_class(
-            event_tag.as_deref(),
-            speed_tag.as_deref(),
-            &time_control,
-        );
+        let time_class =
+            infer_time_class(event_tag.as_deref(), speed_tag.as_deref(), &time_control);
         if !time_class_matches_filter(&time_class, time_control_filter) {
             continue;
         }
@@ -465,13 +465,8 @@ mod tests {
 
     #[test]
     fn filters_lichess_stream_by_time_control() {
-        let res = parse_lichess_pgn_stream(
-            SAMPLE_LICHESS_PGN,
-            "sunnyraja",
-            None,
-            None,
-            Some("blitz"),
-        );
+        let res =
+            parse_lichess_pgn_stream(SAMPLE_LICHESS_PGN, "sunnyraja", None, None, Some("blitz"));
         assert_eq!(res.total_found, 1);
         assert_eq!(res.games[0].time_class, "blitz");
     }

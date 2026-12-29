@@ -20,8 +20,8 @@ use chesslab_lib::db::Database;
 use chesslab_lib::engine::{AnalysisProfile, PvLine, WhiteScore};
 use chesslab_lib::library::{
     GameQuery, LEGACY_CANCELLED_ERROR_MSG, backfill_missing_opening_names, create_identity,
-    delete_identity, query_games, rematch_all_games_and_sync_puzzles, requeue_cancelled_failed_jobs,
-    update_identity,
+    delete_identity, query_games, rematch_all_games_and_sync_puzzles,
+    requeue_cancelled_failed_jobs, update_identity,
 };
 use chesslab_lib::pgn::{ImportOptions, import_pgn_bytes_into_db_with_book};
 use chesslab_lib::stats::{StatsFilter, dashboard_stats};

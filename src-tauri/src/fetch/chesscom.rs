@@ -17,7 +17,7 @@ use super::{
     FetchGamesResult, FetchPlatform, FetchProgress, FetchedGamePreview, date_in_range,
     detect_my_color, ensure_body_within_limit, extract_pgn_tag, fetch_cancelled_error,
     http_status_error, map_reqwest_error, parse_iso_date, rate_limit_error, sleep_cancellable,
-    time_class_matches_filter, unknown_user_error, unix_secs_to_iso_date, validate_allowed_url,
+    time_class_matches_filter, unix_secs_to_iso_date, unknown_user_error, validate_allowed_url,
     validate_username,
 };
 
@@ -161,11 +161,7 @@ pub fn etag_matches(cached_etag: &str, response_etag: Option<&str>) -> bool {
     !a.is_empty() && a == b
 }
 
-fn derive_result(
-    white_res: Option<&str>,
-    black_res: Option<&str>,
-    pgn: &str,
-) -> &'static str {
+fn derive_result(white_res: Option<&str>, black_res: Option<&str>, pgn: &str) -> &'static str {
     let is_draw = |r: &str| {
         matches!(
             r,
@@ -359,8 +355,8 @@ async fn get_json_with_etag(
                 .headers()
                 .get(RETRY_AFTER)
                 .and_then(|v| v.to_str().ok());
-            let wait_secs = parse_retry_after_secs(retry_after)
-                .unwrap_or_else(|| backoff_delay_secs(attempt));
+            let wait_secs =
+                parse_retry_after_secs(retry_after).unwrap_or_else(|| backoff_delay_secs(attempt));
             if sleep_cancellable(Duration::from_secs(wait_secs), cancel).await {
                 return Err(fetch_cancelled_error());
             }
@@ -606,7 +602,10 @@ mod tests {
     fn retry_after_backoff_and_etag_matching_behave_politely() {
         assert_eq!(parse_retry_after_secs(Some("7")), Some(7));
         assert_eq!(parse_retry_after_secs(Some("999")), Some(60));
-        assert_eq!(parse_retry_after_secs(Some("Wed, 21 Oct 2026 07:28:00 GMT")), None);
+        assert_eq!(
+            parse_retry_after_secs(Some("Wed, 21 Oct 2026 07:28:00 GMT")),
+            None
+        );
         assert_eq!(backoff_delay_secs(0), 2);
         assert_eq!(backoff_delay_secs(1), 4);
         assert_eq!(backoff_delay_secs(10), 60);

@@ -298,8 +298,7 @@ pub fn import_pgn_reader_into_db_with_book<R: Read>(
                     options,
                     opening_book,
                     &item_now,
-                )
-                {
+                ) {
                     Ok(item) => {
                         match &item {
                             ImportItemOutcome::Imported { .. }

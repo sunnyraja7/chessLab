@@ -33,8 +33,7 @@ pub const FETCH_USER_AGENT: &str =
 pub const MAX_BODY_BYTES: usize = 64 * 1024 * 1024;
 
 /// Freshness notice shown for Chess.com game fetches.
-pub const CHESSCOM_FRESHNESS_NOTE: &str =
-    "New Chess.com games can take a few hours to appear.";
+pub const CHESSCOM_FRESHNESS_NOTE: &str = "New Chess.com games can take a few hours to appear.";
 
 /// Maximum HTTP redirects followed per request.
 const MAX_REDIRECT_HOPS: usize = 5;
@@ -603,12 +602,12 @@ mod tests {
 
     #[test]
     fn host_allowlist_accepts_only_official_https_endpoints() {
-        assert!(validate_allowed_url(
-            "https://api.chess.com/pub/player/hikaru/games/archives"
-        )
-        .is_ok());
-        assert!(validate_allowed_url("https://api.chess.com:443/pub/player/a/games/2026/01")
-            .is_ok());
+        assert!(
+            validate_allowed_url("https://api.chess.com/pub/player/hikaru/games/archives").is_ok()
+        );
+        assert!(
+            validate_allowed_url("https://api.chess.com:443/pub/player/a/games/2026/01").is_ok()
+        );
         assert!(validate_allowed_url("https://lichess.org/api/games/user/drnykterstein").is_ok());
 
         // Reject HTTP, foreign hosts, subdomains, userinfo, custom ports, and backslashes.

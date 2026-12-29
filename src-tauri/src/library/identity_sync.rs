@@ -190,7 +190,9 @@ pub fn backfill_missing_opening_names(
         let uci_moves: Vec<String> = {
             let mut stmt = tx
                 .prepare("SELECT uci FROM moves WHERE game_id = ?1 ORDER BY ply ASC;")
-                .map_err(|err| map_rusqlite_error(err, "prepare game moves for opening backfill"))?;
+                .map_err(|err| {
+                    map_rusqlite_error(err, "prepare game moves for opening backfill")
+                })?;
             stmt.query_map(params![game_id], |r| r.get::<_, String>(0))
                 .map_err(|err| map_rusqlite_error(err, "query game moves for opening backfill"))?
                 .collect::<Result<Vec<_>, _>>()
@@ -273,9 +275,7 @@ fn load_identity_pairs(conn: &Connection) -> AppResult<Vec<(String, String)>> {
         .prepare("SELECT platform, username FROM identities;")
         .map_err(|err| map_rusqlite_error(err, "prepare load identities for rematch"))?;
     let rows = stmt
-        .query_map([], |r| {
-            Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
-        })
+        .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))
         .map_err(|err| map_rusqlite_error(err, "query identities for rematch"))?
         .collect::<Result<Vec<_>, _>>()
         .map_err(|err| map_rusqlite_error(err, "read identity pair for rematch"))?;
@@ -296,7 +296,13 @@ fn rematch_games_tx(
          WHERE deleted_at IS NULL;"
     };
 
-    let games: Vec<(i64, Option<String>, Option<String>, Option<String>, Option<String>)> = {
+    let games: Vec<(
+        i64,
+        Option<String>,
+        Option<String>,
+        Option<String>,
+        Option<String>,
+    )> = {
         let mut stmt = conn
             .prepare(sql)
             .map_err(|err| map_rusqlite_error(err, "prepare games query for rematch"))?;

@@ -780,15 +780,7 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
             resume_state.all_previous_moves_book = false;
             resume_state.opponent_prev_loss = None;
             let next_ply_done = idx + 1;
-            record_skipped_error_ply(
-                &db,
-                job_id,
-                run_id,
-                step.ply,
-                phase,
-                next_ply_done,
-                &reason,
-            )?;
+            record_skipped_error_ply(&db, job_id, run_id, step.ply, phase, next_ply_done, &reason)?;
             processed_plies = next_ply_done;
             session_completed_plies += 1;
             let elapsed_ms = elapsed_ms_since(run_started_at);

@@ -91,7 +91,11 @@ fn retry_job_clears_last_error_and_preserves_next_ply() {
             let queued = enqueue_game(conn, game_id, AnalysisProfile::Quick, 0)?;
             let _ = mark_job_running(conn, queued.id)?;
             update_job_progress(conn, queued.id, 4)?;
-            let failed = fail_job(conn, queued.id, "Engine stalled. Next step: Retry analysis.")?;
+            let failed = fail_job(
+                conn,
+                queued.id,
+                "Engine stalled. Next step: Retry analysis.",
+            )?;
             let retried = retry_job(conn, queued.id)?;
             Ok((queued.id, failed, retried))
         })
