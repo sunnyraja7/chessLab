@@ -33,6 +33,7 @@ const ipcMock = vi.hoisted(() => ({
   analysisPause: vi.fn(),
   analysisResume: vi.fn(),
   analysisCancel: vi.fn(),
+  analysisClearFinished: vi.fn(),
   analysisRetryJob: vi.fn(),
   analysisEnqueue: vi.fn(),
   analysisEnqueueBatch: vi.fn(),
@@ -61,6 +62,8 @@ vi.mock("../../lib/ipc", async (importOriginal) => {
     analysisPause: (...args: unknown[]) => ipcMock.analysisPause(...args),
     analysisResume: (...args: unknown[]) => ipcMock.analysisResume(...args),
     analysisCancel: (...args: unknown[]) => ipcMock.analysisCancel(...args),
+    analysisClearFinished: (...args: unknown[]) =>
+      ipcMock.analysisClearFinished(...args),
     analysisRetryJob: (...args: unknown[]) => ipcMock.analysisRetryJob(...args),
     analysisEnqueue: (...args: unknown[]) => ipcMock.analysisEnqueue(...args),
     analysisEnqueueBatch: (...args: unknown[]) =>
@@ -639,6 +642,67 @@ describe("QueueScreen", () => {
     });
     expect(
       await screen.findByText(/Job #2 \(Game #102\) completed/),
+    ).toBeTruthy();
+  });
+
+  it("clears finished and cancelled queue jobs without deleting games", async () => {
+    setupDefaultMocks();
+    const doneJob: AnalysisJob = {
+      id: 10,
+      game_id: 201,
+      profile_json: JSON.stringify({ profile: "quick" }),
+      priority: 0,
+      status: "done",
+      next_ply: 40,
+      attempts: 1,
+      last_error: null,
+      created_at: "2026-12-30T00:00:00Z",
+      updated_at: "2026-12-30T00:01:00Z",
+    };
+    const cancelledJob: AnalysisJob = {
+      id: 11,
+      game_id: 202,
+      profile_json: JSON.stringify({ profile: "deep" }),
+      priority: 0,
+      status: "cancelled",
+      next_ply: 0,
+      attempts: 0,
+      last_error: null,
+      created_at: "2026-12-30T00:00:00Z",
+      updated_at: "2026-12-30T00:02:00Z",
+    };
+    ipcMock.analysisQueueList.mockResolvedValue({
+      ok: true,
+      data: [doneJob, cancelledJob],
+    });
+    ipcMock.analysisQueueSummary.mockResolvedValue({
+      ok: true,
+      data: {
+        queued: 0,
+        running: 0,
+        paused: 0,
+        done: 1,
+        failed: 0,
+        cancelled: 1,
+        total: 2,
+      },
+    });
+    ipcMock.analysisClearFinished.mockResolvedValueOnce({ ok: true, data: 2 });
+
+    render(<QueueScreen />);
+    const clearBtn = await screen.findByRole("button", {
+      name: "Clear finished & cancelled (2)",
+    });
+    expect((clearBtn as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(clearBtn);
+
+    await waitFor(() => {
+      expect(ipcMock.analysisClearFinished).toHaveBeenCalledTimes(1);
+    });
+    expect(
+      await screen.findByText(
+        /Cleared 2 finished\/cancelled queue job\(s\)\. Your games and analysis results were kept safe\./,
+      ),
     ).toBeTruthy();
   });
 });

@@ -671,6 +671,43 @@ pub fn delete_job(conn: &mut Connection, job_id: i64) -> AppResult<()> {
     Ok(())
 }
 
+/// Removes finished (`done`) and `cancelled` queue history rows without touching
+/// games, analysis runs, move evaluations, or puzzles. Re-syncs parent game status.
+pub fn clear_finished_jobs(conn: &mut Connection) -> AppResult<u64> {
+    let now_ts = format_utc_rfc3339(SystemTime::now());
+    let tx = conn
+        .transaction()
+        .map_err(|err| map_rusqlite_error(err, "begin clear finished jobs tx"))?;
+
+    let affected_games: Vec<i64> = {
+        let mut stmt = tx
+            .prepare(
+                "SELECT DISTINCT game_id FROM analysis_jobs \
+                 WHERE status IN ('done', 'cancelled');",
+            )
+            .map_err(|err| map_rusqlite_error(err, "select games for clear finished jobs"))?;
+        stmt.query_map([], |row| row.get::<_, i64>(0))
+            .map_err(|err| map_rusqlite_error(err, "query games for clear finished jobs"))?
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|err| map_rusqlite_error(err, "read affected game_id for clear finished"))?
+    };
+
+    let removed = tx
+        .execute(
+            "DELETE FROM analysis_jobs WHERE status IN ('done', 'cancelled');",
+            [],
+        )
+        .map_err(|err| map_rusqlite_error(err, "delete finished analysis jobs"))? as u64;
+
+    for game_id in affected_games {
+        sync_game_analysis_status(&tx, game_id, &now_ts)?;
+    }
+
+    tx.commit()
+        .map_err(|err| map_rusqlite_error(err, "commit clear finished jobs tx"))?;
+    Ok(removed)
+}
+
 /// Single-transaction recovery for interrupted analysis state (`docs/SPEC.md` Part 6.3, `ADR-013` #5):
 /// - `analysis_jobs`: `running` -> `queued` (preserving `next_ply`)
 /// - `analysis_runs`: `running` -> `partial` (leaving `finished_at` untouched)

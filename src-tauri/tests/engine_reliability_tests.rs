@@ -14,7 +14,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use chesslab_lib::analysis::progress::compute_measured_eta_seconds;
 use chesslab_lib::analysis::queue::{
-    JobStatus, enqueue_game, fail_job, format_error_with_recovery, mark_job_running, retry_job,
+    JobStatus, cancel_job, clear_finished_jobs, enqueue_game, fail_job,
+    format_error_with_recovery, list_queue_jobs, mark_job_running, retry_job,
     update_job_progress,
 };
 use chesslab_lib::db::Database;
@@ -169,6 +170,61 @@ fn format_error_with_recovery_includes_reason_and_next_step() {
     );
     let dedup = format_error_with_recovery(&already);
     assert_eq!(dedup, "Timed out. Check settings.");
+}
+
+#[test]
+fn clear_finished_jobs_removes_only_done_and_cancelled_and_preserves_games() {
+    let dir = TempDir::new("clear-finished");
+    let db = Database::open(dir.path()).expect("open temp db");
+    let pgn = concat!(
+        "[Event \"Test\"]\n[White \"A\"]\n[Black \"B\"]\n[Result \"1-0\"]\n\n1. e4 e5 1-0\n\n",
+        "[Event \"Test2\"]\n[White \"C\"]\n[Black \"D\"]\n[Result \"0-1\"]\n\n1. d4 d5 0-1\n\n",
+        "[Event \"Test3\"]\n[White \"E\"]\n[Black \"F\"]\n[Result \"1/2-1/2\"]\n\n1. c4 e5 1/2-1/2\n"
+    )
+    .as_bytes();
+    let ids: Vec<i64> = db
+        .write(|conn| {
+            let report = import_pgn_bytes_into_db(conn, pgn, &ImportOptions::default())?;
+            Ok(report
+                .items
+                .into_iter()
+                .filter_map(|item| match item {
+                    ImportItemOutcome::Imported { game_id, .. } => Some(game_id),
+                    _ => None,
+                })
+                .collect())
+        })
+        .expect("import 3 games");
+    assert_eq!(ids.len(), 3);
+
+    let (removed, remaining_jobs, game_count) = db
+        .write(move |conn| {
+            let j_cancel = enqueue_game(conn, ids[0], AnalysisProfile::Quick, 0)?;
+            let _ = cancel_job(conn, j_cancel.id)?;
+
+            let j_done = enqueue_game(conn, ids[1], AnalysisProfile::Quick, 0)?;
+            let _ = mark_job_running(conn, j_done.id)?;
+            conn.execute(
+                "UPDATE analysis_jobs SET status = 'done' WHERE id = ?1;",
+                [j_done.id],
+            )
+            .expect("mark done");
+
+            let _j_queued = enqueue_game(conn, ids[2], AnalysisProfile::Quick, 0)?;
+
+            let removed = clear_finished_jobs(conn)?;
+            let remaining = list_queue_jobs(conn)?;
+            let games: i64 = conn
+                .query_row("SELECT COUNT(*) FROM games;", [], |r| r.get(0))
+                .expect("count games");
+            Ok((removed, remaining, games))
+        })
+        .expect("clear finished jobs");
+
+    assert_eq!(removed, 2);
+    assert_eq!(remaining_jobs.len(), 1);
+    assert_eq!(remaining_jobs[0].status, JobStatus::Queued);
+    assert_eq!(game_count, 3);
 }
 
 #[cfg(unix)]

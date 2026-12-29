@@ -14,9 +14,9 @@ use ts_rs::TS;
 use crate::analysis::{
     AnalysisJob, AnalysisProgress, BatchEnqueueResult, CacheReuseMode, JobStatus, PipelineOptions,
     PipelineRunSummary, ProgressEmitter, QueueSummary, ReclassifySummary, cancel_job,
-    clear_all_engine_evals, clear_unreferenced_engine_evals, engine_eval_count, enqueue_batch,
-    enqueue_game, get_job, list_queue_jobs, pause_job, queue_summary, reclassify_run, resume_job,
-    retry_job, run_next_queued_job, update_job_priority,
+    clear_all_engine_evals, clear_finished_jobs, clear_unreferenced_engine_evals,
+    engine_eval_count, enqueue_batch, enqueue_game, get_job, list_queue_jobs, pause_job,
+    queue_summary, reclassify_run, resume_job, retry_job, run_next_queued_job, update_job_priority,
 };
 use crate::classify::ClassificationConfig;
 use crate::db::settings::{KEY_ENGINE_HASH_MB, KEY_ENGINE_THREADS, KEY_SYZYGY_PATH, get_setting};
@@ -576,6 +576,12 @@ pub async fn analysis_cancel(
         }
     }
     Ok(updated)
+}
+
+#[tauri::command]
+pub fn analysis_clear_finished(state: tauri::State<'_, AppState>) -> AppResult<u64> {
+    let db = require_db(&state)?;
+    db.write(clear_finished_jobs)
 }
 
 #[tauri::command]

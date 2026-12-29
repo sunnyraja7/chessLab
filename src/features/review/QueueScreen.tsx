@@ -19,6 +19,7 @@ import {
   analysisCacheClear,
   analysisCacheStats,
   analysisCancel,
+  analysisClearFinished,
   analysisEnqueueBatch,
   analysisPause,
   analysisQueueList,
@@ -555,6 +556,30 @@ export function QueueScreen() {
       ),
     [jobs],
   );
+  const finishedOrCancelledCount = useMemo(
+    () =>
+      jobs.filter((job) => job.status === "done" || job.status === "cancelled")
+        .length,
+    [jobs],
+  );
+
+  const handleClearFinished = async () => {
+    setBusyAction("clear-finished");
+    setActionError(null);
+    setNotice(null);
+    const res = await analysisClearFinished();
+    setBusyAction(null);
+    if (!res.ok) {
+      setActionError(res.error);
+      return;
+    }
+    setNotice(
+      res.data === 0
+        ? "No finished or cancelled jobs to clear."
+        : `Cleared ${res.data} finished/cancelled queue job(s). Your games and analysis results were kept safe.`,
+    );
+    await refreshAll(false);
+  };
 
   const handleRunNext = async () => {
     setBusyAction("run-next");
@@ -1362,7 +1387,22 @@ export function QueueScreen() {
           </div>
 
           <section className="card" aria-label="Analysis jobs">
-            <h2 className="card-title">Jobs ({jobs.length})</h2>
+            <div style={{ ...TOOLBAR_STYLE, marginBottom: 12 }}>
+              <h2 className="card-title" style={{ marginBottom: 0 }}>
+                Jobs ({jobs.length})
+              </h2>
+              <button
+                type="button"
+                className="btn btn-compact"
+                disabled={busyAction !== null || finishedOrCancelledCount === 0}
+                title="Removes only done and cancelled rows from this queue list. Never deletes your games, analysis results, or puzzles."
+                onClick={() => void handleClearFinished()}
+              >
+                {busyAction === "clear-finished"
+                  ? "Clearing…"
+                  : `Clear finished & cancelled (${finishedOrCancelledCount})`}
+              </button>
+            </div>
             {jobs.length === 0 ? (
               <ScreenStateView
                 kind="empty"

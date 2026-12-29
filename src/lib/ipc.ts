@@ -658,6 +658,10 @@ export function analysisCancel(jobId: number): Promise<IpcResult<AnalysisJob>> {
   return callCommand<AnalysisJob>("analysis_cancel", { jobId });
 }
 
+export function analysisClearFinished(): Promise<IpcResult<number>> {
+  return callCommand<number>("analysis_clear_finished");
+}
+
 export function analysisRetryJob(
   jobId: number,
 ): Promise<IpcResult<AnalysisJob>> {
