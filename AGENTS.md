@@ -34,8 +34,11 @@ Rust (`src-tauri/`):
 - `cargo test --manifest-path src-tauri/Cargo.toml`
 - `cargo audit --file src-tauri/Cargo.lock` — Rust crate advisory check
 
-Docs:
+Docs & assets:
 - `wc -c AGENTS.md` (must remain `< 10000`)
+- `python3 tools/verify-assets.py` — SHA-256 asset verification
+- `python3 tools/generate-notices.py --output THIRD_PARTY_NOTICES.md` — refresh notices from lockfiles
+- `npx tauri build --no-bundle` — release binary build with bundled resources (`dist/` + `resources/`)
 
 ## 4. Folder Map (Part 2.4 + ADR-011)
 ```
@@ -44,30 +47,31 @@ chesslab/
   docs/{SPEC,CHECKLIST,DECISIONS,METRICS,ARCHITECTURE,USER_GUIDE,LICENSING}.md
   src/{app,components,lib,styles}/
   src/features/{dashboard,import,library,review,board,training,repertoire,progress,patterns,vision,settings}/
+  public/ocr/                     # offline Tesseract.js worker & LSTM WASM cores
   src-tauri/
     src/{commands,db,chess,pgn,engine,analysis,classify,motifs,explain,phase,
-      stats,patterns,puzzles,repertoire,tablebase,vision,backup,platform,error,logging}/
+      stats,patterns,puzzles,repertoire,tablebase,vision,library,backup,platform,error,logging}/
     migrations/  resources/{engine,openings,ocr,models,licenses}/  capabilities/  icons/
     tauri.conf.json  Cargo.toml  build.rs
-  tests/{fixtures/{pgn,positions,screenshots},e2e}/
-  tools/                          # dev-only scripts, CNN training (Python allowed)
+  tests/{fixtures/{pgn,positions,screenshots,stats},e2e}/
+  tools/                          # dev-only scripts, notices, asset verifier, CNN training
   .github/workflows/windows-build.yml
 ```
 
 ## 5. Key Architectural Invariants
-- **Licence:** `GPL-3.0-or-later`. Pull `cburnett` SVGs from Wikimedia Commons (never `lichess-org/lila`, AGPL trap). Never commit ~77 MB Stockfish archives; verify via `src-tauri/resources/engine/manifest.json`.
-- **Offline / Plugins:** Tauri `2.x` only. No `http`, `updater`, or `fs` plugins. Strict CSP (`ADR-012`).
-- **Database:** One writer thread + read-only pool; `WAL`, `synchronous=FULL`, per-connection `foreign_keys=ON` and `busy_timeout=5000`. Pre-migration verified backup + `PRAGMA user_version` downgrade guard (`ADR-005`). `move_analysis` snapshots `depth`/`nodes`/`alternatives_json` (`ADR-013`).
+- **Licence:** `GPL-3.0-or-later`. Pull `cburnett` SVGs from Wikimedia Commons (never `lichess-org/lila`, AGPL trap). Never commit ~77–103 MB Stockfish archives; verify via `src-tauri/resources/engine/manifest.json`.
+- **Offline / Plugins:** Tauri `2.x` only. No `http`, `updater`, or `fs` plugins registered (`capabilities/default.json` grants only `core:default`, `dialog:allow-open`, `dialog:allow-save`). Strict CSP (`ADR-012`, `ADR-018` `'wasm-unsafe-eval'` for local Tesseract WASM).
+- **Database:** One writer thread + 4-slot read-only pool; `WAL`, `synchronous=FULL`, per-connection `foreign_keys=ON` and `busy_timeout=5000`. Pre-migration verified backup + `PRAGMA user_version` downgrade guard (`ADR-005`). `move_analysis` snapshots `depth`/`nodes`/`alternatives_json` (`ADR-013`). Allowlisted JSON settings (`11` keys incl. engine, Syzygy, classification, time-trouble).
 - **Data Dir:** `%LOCALAPPDATA%\ChessLabData` (Win) / `$XDG_DATA_HOME/ChessLabData` (Linux) via `platform/` — deliberately separate from bundle ID `app.chesslab.desktop`.
 - **Engine:** Single actor owning Stockfish 19 (`sf_19`). Validate FEN/UCI with `shakmaty` before sending (SF 19 exits immediately on `CRITICAL ERROR`, `ADR-003`). Cancel drains to `bestmove` + `isready`; ≤4 Hz events with `generation` + `position_key`.
-- **Correctness:** `WhiteScore`/`MoverScore` newtypes (store White only); `PhasePoints` ≠ `MaterialPoints`; typed `AppError` (no `unwrap` on external input).
-- **Platform honesty:** Linux VM cannot verify Windows Smart App Control, WebView2, NSIS, or Job Object runtime — keep those marked `UNVERIFIED` until run on Windows 11.
+- **Correctness:** `WhiteScore`/`MoverScore` newtypes (store White only); `PhasePoints` ≠ `MaterialPoints`; typed `AppError` (zero `.unwrap()` in `src-tauri/src/`). All 13 screens wired via typed `ts-rs` bindings (`src/lib/generated/`).
+- **Platform honesty:** Linux VM cannot verify Windows Smart App Control, WebView2 offline installer, NSIS `-setup.exe`, Windows Job Object runtime, `%LOCALAPPDATA%\ChessLabData`, or real Syzygy `.rtbw`/`.rtbz` file probes — keep those marked `UNVERIFIED` until run on target hardware.
 
 ## 6. Persistent Documents
 - `PROJECT_STATUS.md` — current phase/task, gaps, latest test results, build/installer status, next step.
 - `docs/CHECKLIST.md` — Part 17.3 tasks, Part 18 acceptance criteria, Part 19 traceability table.
-- `docs/DECISIONS.md` — numbered ADRs (`ADR-001`–`ADR-014`+).
+- `docs/DECISIONS.md` — numbered ADRs (`ADR-001`–`ADR-019`).
 - `docs/METRICS.md` — verbatim Part 11 metric definitions.
 - `docs/ARCHITECTURE.md` — modules, IPC namespaces, engine state machine, DB, `platform/`.
-- `docs/USER_GUIDE.md` — end-user guide (updated as features ship).
+- `docs/USER_GUIDE.md` — complete end-user guide.
 - `docs/LICENSING.md` & `THIRD_PARTY_NOTICES.md` — regenerate notices from lockfiles before release.
