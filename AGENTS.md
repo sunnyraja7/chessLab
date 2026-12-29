@@ -2,6 +2,15 @@
 
 **Authoritative spec:** `docs/SPEC.md` (verbatim copy; **never edit**). Record clarifications/amendments in `docs/DECISIONS.md`.
 
+## 0. Owner Working Rules (Permanent)
+1. **Non-coder owner:** Do not ask the owner to read code, run commands, or make technical choices.
+2. **Safe defaults & plain English:** Choose the safest option yourself and explain it in simple English. Ask the owner first **only** if an action could lose data or cost money.
+3. **Minimal, safe changes:** Never delete the owner's games or data. Change only what the current task needs.
+4. **Full self-verification:** Test everything yourself before reporting a task done: run all tests, build the app, open it where possible, check the screens with screenshots, and fix any failures first.
+5. **Commit, push & CI:** Commit, push, and wait until GitHub Actions is green; if CI fails, fix it.
+6. **Honest reporting:** Never claim something works unless you tested it yourself; explicitly list anything you could not test.
+7. **Hand-off checks:** At the end of a task, give the owner at most 5 simple click-by-click checks.
+
 ## 1. Standing Hard Rules (Part 0.1)
 1. Inspect existing code before editing; never rewrite working code without stating why.
 2. One roadmap task at a time (`docs/CHECKLIST.md` / Part 17.3). Do not batch multiple phases.
@@ -17,7 +26,7 @@
 ## 2. Session Protocol
 1. Read `AGENTS.md`, `PROJECT_STATUS.md`, and relevant sections of `docs/SPEC.md` and `docs/DECISIONS.md`.
 2. State the single next unfinished task ID (`docs/CHECKLIST.md`).
-3. Plan → implement → run verification commands below → update `PROJECT_STATUS.md` and `docs/CHECKLIST.md` → commit → stop.
+3. Plan → implement → run verification commands below → update `PROJECT_STATUS.md` and `docs/CHECKLIST.md` → commit, push, and wait until GitHub Actions is green → stop.
 
 ## 3. Commands
 Frontend (repo root):
