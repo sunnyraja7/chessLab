@@ -2,6 +2,7 @@
 
 //! Unit, scripted fake-engine, and real Stockfish 19 integration tests (`docs/SPEC.md` Parts 4, 5.1, 17.2).
 
+#![cfg(unix)]
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
