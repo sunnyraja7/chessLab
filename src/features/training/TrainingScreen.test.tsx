@@ -22,6 +22,11 @@ const ipcMock = vi.hoisted(() => ({
   puzzlesList: vi.fn(),
   puzzlesStats: vi.fn(),
   puzzlesRecordAttempt: vi.fn(),
+  identitiesRematch: vi.fn(),
+}));
+
+const soundsMock = vi.hoisted(() => ({
+  playSound: vi.fn(),
 }));
 
 vi.mock("../../lib/ipc", async (importOriginal) => {
@@ -32,8 +37,30 @@ vi.mock("../../lib/ipc", async (importOriginal) => {
     puzzlesList: ipcMock.puzzlesList,
     puzzlesStats: ipcMock.puzzlesStats,
     puzzlesRecordAttempt: ipcMock.puzzlesRecordAttempt,
+    identitiesRematch: ipcMock.identitiesRematch,
   };
 });
+
+vi.mock("../../lib/sounds", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../lib/sounds")>();
+  return {
+    ...actual,
+    playSound: soundsMock.playSound,
+  };
+});
+
+vi.mock("../board/PositionExplorerScreen", () => ({
+  PositionExplorerScreen(props: { initialFen?: string | null }) {
+    return (
+      <div
+        data-testid="mock-position-explorer"
+        data-initial-fen={props.initialFen ?? ""}
+      >
+        Free board explorer
+      </div>
+    );
+  },
+}));
 
 // Helper to emit moves on the mocked ChessBoard using chess.js for valid SAN/FEN.
 let latestBoardProps: ChessBoardProps | null = null;
@@ -107,6 +134,8 @@ vi.mock("../board", () => ({
 import { TrainingScreen } from "./TrainingScreen";
 
 const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+const OTHER_FEN =
+  "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2";
 
 function makeMultiMovePuzzle(
   overrides: Partial<PuzzleRecord> = {},
@@ -192,7 +221,7 @@ afterEach(() => {
 });
 
 describe("TrainingScreen", () => {
-  it("shows honest empty state and dash success rate when zero puzzles exist", async () => {
+  it("shows honest empty state, disabled Practise now (0 due), collapsible Details, and dash success rate when zero puzzles exist", async () => {
     ipcMock.puzzlesDailyQueue.mockResolvedValue({ ok: true, data: [] });
     ipcMock.puzzlesList.mockResolvedValue({ ok: true, data: [] });
     ipcMock.puzzlesStats.mockResolvedValue({
@@ -203,6 +232,19 @@ describe("TrainingScreen", () => {
     render(<TrainingScreen />);
 
     expect(await screen.findByText("No puzzles generated yet")).toBeTruthy();
+    const practiseBtn = screen.getByRole("button", {
+      name: "Practise now (0 due)",
+    }) as HTMLButtonElement;
+    expect(practiseBtn.disabled).toBe(true);
+    expect(
+      screen.getByText(/Solve tactics taken directly from your own/i),
+    ).toBeTruthy();
+
+    // Details section starts collapsed
+    const detailsEl = screen.getByTestId(
+      "training-details",
+    ) as HTMLDetailsElement;
+    expect(detailsEl.open).toBe(false);
     expect(screen.getByText(/loss ≥ 0\.10/i)).toBeTruthy();
     expect(screen.getByText(/4× search nodes/i)).toBeTruthy();
     expect(screen.getByText("No attempts yet")).toBeTruthy();
@@ -253,7 +295,56 @@ describe("TrainingScreen", () => {
     expect(await screen.findByText("No puzzles generated yet")).toBeTruthy();
   });
 
-  it("plays multi-move clean solve with opponent auto-reply, records clean attempt, and navigates to source game", async () => {
+  it("runs Create puzzles from my games via identitiesRematch and refreshes queue and stats", async () => {
+    const newPuzzle = makeMultiMovePuzzle({ id: 101 });
+    ipcMock.puzzlesDailyQueue
+      .mockResolvedValueOnce({ ok: true, data: [] })
+      .mockResolvedValueOnce({
+        ok: true,
+        data: [{ bucket: "new", puzzle: newPuzzle }],
+      });
+    ipcMock.puzzlesList
+      .mockResolvedValueOnce({ ok: true, data: [] })
+      .mockResolvedValueOnce({ ok: true, data: [newPuzzle] });
+    ipcMock.puzzlesStats
+      .mockResolvedValueOnce({
+        ok: true,
+        data: makeStats({ active_puzzles: 0 }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        data: makeStats({ active_puzzles: 1 }),
+      });
+    ipcMock.identitiesRematch.mockResolvedValueOnce({
+      ok: true,
+      data: {
+        games_checked: 5,
+        games_updated: 2,
+        puzzles_created: 3,
+        openings_backfilled: 1,
+      },
+    });
+
+    render(<TrainingScreen />);
+    const createBtn = await screen.findByRole("button", {
+      name: "Create puzzles from my games",
+    });
+    fireEvent.click(createBtn);
+
+    await waitFor(() => {
+      expect(ipcMock.identitiesRematch).toHaveBeenCalledTimes(1);
+    });
+    expect(
+      await screen.findByText(
+        /Created 3 new puzzles from your analysed games \(5 games checked\)\./i,
+      ),
+    ).toBeTruthy();
+    expect(
+      await screen.findByRole("button", { name: "Practise now (1 due)" }),
+    ).toBeTruthy();
+  });
+
+  it("plays multi-move clean solve with opponent auto-reply, plays sounds, records clean attempt, and navigates to source game", async () => {
     const puzzle = makeMultiMovePuzzle();
     const queue: QueuedPuzzle[] = [
       { bucket: "overdue", puzzle },
@@ -287,6 +378,11 @@ describe("TrainingScreen", () => {
 
     render(<TrainingScreen />);
 
+    const practiseBtn = await screen.findByRole("button", {
+      name: "Practise now (2 due)",
+    });
+    fireEvent.click(practiseBtn);
+
     expect(await screen.findByText("Puzzle #42")).toBeTruthy();
     expect(screen.getByText(/Overdue 1 · Due 0 · New 1/)).toBeTruthy();
     expect(screen.getByText("3 / 5")).toBeTruthy();
@@ -295,6 +391,7 @@ describe("TrainingScreen", () => {
 
     // Solver plays accepted move e2e4 -> auto-reply e7e5 arrives after short timer
     fireEvent.click(screen.getByTestId("play-move-e2e4"));
+    expect(soundsMock.playSound).toHaveBeenCalledWith("move");
     await waitFor(
       () => {
         expect(screen.getByText(/Opponent played e5/i)).toBeTruthy();
@@ -316,6 +413,7 @@ describe("TrainingScreen", () => {
         showed_solution: false,
       }),
     );
+    expect(soundsMock.playSound).toHaveBeenCalledWith("puzzle_correct");
 
     expect(await screen.findByText(/Clean solve!/i)).toBeTruthy();
     expect(screen.getByText("2026-12-30")).toBeTruthy();
@@ -339,7 +437,7 @@ describe("TrainingScreen", () => {
     window.removeEventListener("chesslab:navigate", navSpy);
   });
 
-  it("records wrong first move as fail immediately without double-recording on completion", async () => {
+  it("records wrong first move as fail immediately, plays puzzle_wrong sound, and avoids double-recording", async () => {
     const puzzle = makeMultiMovePuzzle({
       solution_json: JSON.stringify({ moves_uci: ["e2e4"] }),
       accepted_json: JSON.stringify({
@@ -369,6 +467,9 @@ describe("TrainingScreen", () => {
     });
 
     render(<TrainingScreen />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Practise now (1 due)" }),
+    );
     expect(await screen.findByText("Puzzle #42")).toBeTruthy();
 
     fireEvent.click(screen.getByTestId("play-move-a2a3"));
@@ -376,6 +477,7 @@ describe("TrainingScreen", () => {
     await waitFor(() => {
       expect(ipcMock.puzzlesRecordAttempt).toHaveBeenCalledTimes(1);
     });
+    expect(soundsMock.playSound).toHaveBeenCalledWith("puzzle_wrong");
     expect(ipcMock.puzzlesRecordAttempt).toHaveBeenCalledWith(
       expect.objectContaining({
         puzzle_id: 42,
@@ -414,6 +516,9 @@ describe("TrainingScreen", () => {
     });
 
     render(<TrainingScreen />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Practise now (1 due)" }),
+    );
     expect(await screen.findByText("Puzzle #42")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Hint" }));
@@ -461,6 +566,9 @@ describe("TrainingScreen", () => {
     });
 
     render(<TrainingScreen />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Practise now (1 due)" }),
+    );
     expect(await screen.findByText("Puzzle #42")).toBeTruthy();
     expect(screen.getAllByText("75.0%").length).toBeGreaterThanOrEqual(1);
 
@@ -481,5 +589,94 @@ describe("TrainingScreen", () => {
     expect(screen.getByText(/Opp: e5/)).toBeTruthy();
     expect(screen.getByText(/You: Nf3/)).toBeTruthy();
     expect(screen.getByText("Accepted first moves: e2e4, d2d4")).toBeTruthy();
+  });
+
+  it("opens Free practice fallback when practiceFen has no matching active puzzle and does NOT record stats", async () => {
+    ipcMock.puzzlesDailyQueue.mockResolvedValue({ ok: true, data: [] });
+    ipcMock.puzzlesList.mockResolvedValue({ ok: true, data: [] });
+    ipcMock.puzzlesStats.mockResolvedValue({
+      ok: true,
+      data: makeStats({ active_puzzles: 0 }),
+    });
+
+    render(<TrainingScreen />);
+    await screen.findByText("No puzzles generated yet");
+
+    window.dispatchEvent(
+      new CustomEvent("chesslab:navigate", {
+        detail: {
+          screen: "training",
+          practiceFen: START_FEN,
+          practiceGameId: 12,
+          practicePly: 5,
+        },
+      }),
+    );
+
+    expect(
+      await screen.findByText(
+        "Free practice — this position has multiple good answers, so it is not counted in your puzzle statistics.",
+      ),
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId("play-move-e2e4"));
+    expect(soundsMock.playSound).toHaveBeenCalledWith("move");
+    expect(await screen.findByText("e4")).toBeTruthy();
+    expect(ipcMock.puzzlesRecordAttempt).not.toHaveBeenCalled();
+
+    // Open in Free board tab forwards current FEN
+    fireEvent.click(screen.getByRole("button", { name: "Open in Free board" }));
+    const explorer = await screen.findByTestId("mock-position-explorer");
+    expect(explorer.getAttribute("data-initial-fen")).toContain("4P3");
+  });
+
+  it("matches an active puzzle on practiceFen deep-link and steps through practiceQueue", async () => {
+    const matchingPuzzle = makeMultiMovePuzzle({ id: 77, fen: START_FEN });
+    ipcMock.puzzlesDailyQueue.mockResolvedValue({ ok: true, data: [] });
+    ipcMock.puzzlesList.mockResolvedValue({
+      ok: true,
+      data: [matchingPuzzle],
+    });
+    ipcMock.puzzlesStats.mockResolvedValue({
+      ok: true,
+      data: makeStats({ active_puzzles: 1 }),
+    });
+
+    render(
+      <TrainingScreen
+        practiceQueue={[
+          { fen: START_FEN, gameId: 7, ply: 1, label: "Position 1" },
+          { fen: OTHER_FEN, gameId: 8, ply: 3, label: "Position 2" },
+        ]}
+      />,
+    );
+
+    expect(await screen.findByText("Puzzle #77")).toBeTruthy();
+    expect(screen.getByText("1 / 2")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Next position" }));
+    expect(await screen.findByTestId("free-practice-view")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Free practice — this position has multiple good answers, so it is not counted in your puzzle statistics.",
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText("2 / 2")).toBeTruthy();
+  });
+
+  it("switches to the Free board tab and passes initialFen", async () => {
+    ipcMock.puzzlesDailyQueue.mockResolvedValue({ ok: true, data: [] });
+    ipcMock.puzzlesList.mockResolvedValue({ ok: true, data: [] });
+    ipcMock.puzzlesStats.mockResolvedValue({
+      ok: true,
+      data: makeStats({ active_puzzles: 0 }),
+    });
+
+    render(<TrainingScreen initialFen={OTHER_FEN} />);
+    await screen.findByText("No puzzles generated yet");
+
+    fireEvent.click(screen.getByRole("tab", { name: "Free board" }));
+    const explorer = await screen.findByTestId("mock-position-explorer");
+    expect(explorer.getAttribute("data-initial-fen")).toBe(OTHER_FEN);
   });
 });

@@ -9,7 +9,6 @@ import type { WhiteScore } from "../../lib/generated/WhiteScore";
 import {
   type AnalysisProfile,
   type AppError,
-  bookmarksSave,
   type EngineUpdateEvent,
   engineAnalyzePosition,
   engineCancel,
@@ -204,7 +203,7 @@ function formatMaterialBalance(balance: number): string {
  * Position Explorer screen (`docs/SPEC.md` Parts 3.4, 3.6, 3.8 F6, 3.9 J).
  * Lets the owner inspect any FEN, set up positions, explore legal moves,
  * query opening classification and material/phase, probe local Syzygy
- * tablebases, toggle live Stockfish MultiPV lines, and save bookmarks.
+ * tablebases, and toggle live Stockfish MultiPV lines.
  * Never alters any stored game.
  */
 export function PositionExplorerScreen({
@@ -272,12 +271,6 @@ export function PositionExplorerScreen({
   const activeGenRef = useRef<number | null>(null);
   const activePosKeyRef = useRef<string | null>(null);
   const mountedRef = useRef(true);
-
-  // Bookmark save controls
-  const [bookmarkTitle, setBookmarkTitle] = useState("");
-  const [bookmarkBusy, setBookmarkBusy] = useState(false);
-  const [bookmarkStatus, setBookmarkStatus] = useState<string | null>(null);
-  const [bookmarkError, setBookmarkError] = useState<AppError | null>(null);
 
   const currentFen = useMemo(() => {
     if (plyIndex <= 0) {
@@ -628,7 +621,6 @@ export function PositionExplorerScreen({
       setPlyIndex((prev) => prev + 1);
       setFenError(null);
       setFenNotice(null);
-      setBookmarkStatus(null);
     },
     [plyIndex],
   );
@@ -658,33 +650,6 @@ export function PositionExplorerScreen({
       setCopyStatus("Failed to copy FEN.");
     }
   }, [currentFen]);
-
-  const handleSaveBookmark = useCallback(async () => {
-    setBookmarkBusy(true);
-    setBookmarkStatus(null);
-    setBookmarkError(null);
-    const res = await bookmarksSave({
-      id: null,
-      game_id: null,
-      ply: null,
-      fen: currentFen,
-      title: bookmarkTitle.trim() || null,
-    });
-    if (!mountedRef.current) {
-      return;
-    }
-    setBookmarkBusy(false);
-    if (res.ok) {
-      setBookmarkStatus(
-        res.data.title
-          ? `Bookmarked "${res.data.title}".`
-          : "Position bookmarked.",
-      );
-      setBookmarkTitle("");
-    } else {
-      setBookmarkError(res.error);
-    }
-  }, [bookmarkTitle, currentFen]);
 
   // Keyboard shortcuts (`ArrowLeft`, `ArrowRight`, `Home`, `End`, `f`, `e`).
   useEffect(() => {
@@ -1046,7 +1011,7 @@ export function PositionExplorerScreen({
           </section>
         </div>
 
-        {/* Right: Opening/Phase, Syzygy Tablebase, Live Engine, Bookmark */}
+        {/* Right: Opening/Phase, Syzygy Tablebase, Live Engine */}
         <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
           {/* Opening & Material/Phase */}
           <section className="card" aria-label="Opening and material phase">
@@ -1415,66 +1380,6 @@ export function PositionExplorerScreen({
                   );
                 })}
               </ul>
-            )}
-          </section>
-
-          {/* Bookmark Position */}
-          <section className="card" aria-label="Bookmark position">
-            <h2 className="card-title">Bookmark Position</h2>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void handleSaveBookmark();
-              }}
-              style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}
-            >
-              <input
-                type="text"
-                aria-label="Bookmark title"
-                placeholder="Optional title (e.g. Endgame study)"
-                value={bookmarkTitle}
-                onChange={(e) => setBookmarkTitle(e.target.value)}
-                style={{
-                  flex: "1 1 180px",
-                  padding: "6px 10px",
-                  borderRadius: "var(--radius-sm)",
-                  border: "1px solid var(--border-strong)",
-                  backgroundColor: "var(--bg-code)",
-                  color: "var(--text-primary)",
-                  fontSize: "12px",
-                }}
-              />
-              <button
-                type="submit"
-                className="btn btn-primary btn-compact"
-                disabled={bookmarkBusy}
-              >
-                {bookmarkBusy ? "Saving…" : "Save bookmark"}
-              </button>
-            </form>
-            {bookmarkStatus && (
-              <output
-                style={{
-                  display: "block",
-                  margin: "8px 0 0",
-                  fontSize: "12px",
-                  color: "var(--accent)",
-                }}
-              >
-                {bookmarkStatus}
-              </output>
-            )}
-            {bookmarkError && (
-              <p
-                role="alert"
-                style={{
-                  margin: "8px 0 0",
-                  fontSize: "12px",
-                  color: "var(--status-error)",
-                }}
-              >
-                {bookmarkError.message}
-              </p>
             )}
           </section>
         </div>

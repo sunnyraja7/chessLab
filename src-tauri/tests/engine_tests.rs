@@ -1187,20 +1187,22 @@ for raw in sys.stdin:
     );
     let path = dir.write_script("fake_hang.py", &script);
     let mut cfg = EngineConfig::new(path);
-    cfg.search_timeout = Duration::from_millis(120);
     cfg.stop_grace_timeout = Duration::from_millis(120);
     let engine = EngineHandle::spawn(cfg);
 
     let err = engine
-        .search(SearchRequest::new(
-            None,
-            vec![],
-            AnalysisProfile::Custom {
-                limit: SearchLimit::Nodes(100),
-                multipv: 1,
-            },
-            JobPriority::Interactive,
-        ))
+        .search(
+            SearchRequest::new(
+                None,
+                vec![],
+                AnalysisProfile::Custom {
+                    limit: SearchLimit::Nodes(100),
+                    multipv: 1,
+                },
+                JobPriority::Interactive,
+            )
+            .with_timeout(Duration::from_millis(120)),
+        )
         .await
         .expect_err("first job must time out");
     assert_eq!(err.code, ErrorCode::EngineTimeout);

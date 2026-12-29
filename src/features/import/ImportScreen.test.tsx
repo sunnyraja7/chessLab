@@ -13,10 +13,8 @@ import { ImportScreen } from "./ImportScreen";
 
 const importPgnTextMock = vi.fn();
 const importPgnFileMock = vi.fn();
-const importManualMovesMock = vi.fn();
 const importBatchesListMock = vi.fn();
 const libraryRestoreMock = vi.fn();
-const explorerValidateFenMock = vi.fn();
 const dialogOpenMock = vi.fn();
 
 vi.mock("@tauri-apps/plugin-dialog", () => ({
@@ -29,21 +27,16 @@ vi.mock("../../lib/ipc", async (importOriginal) => {
     ...actual,
     importPgnText: (...args: unknown[]) => importPgnTextMock(...args),
     importPgnFile: (...args: unknown[]) => importPgnFileMock(...args),
-    importManualMoves: (...args: unknown[]) => importManualMovesMock(...args),
     importBatchesList: (...args: unknown[]) => importBatchesListMock(...args),
     libraryRestore: (...args: unknown[]) => libraryRestoreMock(...args),
-    explorerValidateFen: (...args: unknown[]) =>
-      explorerValidateFenMock(...args),
   };
 });
 
 beforeEach(() => {
   importPgnTextMock.mockReset();
   importPgnFileMock.mockReset();
-  importManualMovesMock.mockReset();
   importBatchesListMock.mockReset();
   libraryRestoreMock.mockReset();
-  explorerValidateFenMock.mockReset();
   dialogOpenMock.mockReset();
   importBatchesListMock.mockResolvedValue({ ok: true, data: [] });
 });
@@ -131,6 +124,7 @@ describe("ImportScreen", () => {
       .mockResolvedValueOnce({ ok: true, data: retryReport });
 
     render(<ImportScreen />);
+    fireEvent.click(screen.getByRole("tab", { name: "PGN file / paste" }));
     const textarea = screen.getByLabelText("Paste PGN text");
     fireEvent.change(textarea, {
       target: { value: '[White "A"][Black "B"] 1. e4 e5 *' },
@@ -210,6 +204,7 @@ describe("ImportScreen", () => {
     });
 
     render(<ImportScreen />);
+    fireEvent.click(screen.getByRole("tab", { name: "PGN file / paste" }));
     fireEvent.change(screen.getByLabelText("Paste PGN text"), {
       target: { value: "1. e4 e5 *" },
     });
@@ -266,6 +261,7 @@ describe("ImportScreen", () => {
     });
 
     render(<ImportScreen />);
+    fireEvent.click(screen.getByRole("tab", { name: "PGN file / paste" }));
     fireEvent.click(screen.getByRole("button", { name: "Choose PGN file" }));
 
     await waitFor(() => {
@@ -277,76 +273,15 @@ describe("ImportScreen", () => {
     expect(await screen.findByText(/utf8_bom/)).toBeTruthy();
   });
 
-  it("supports Manual Input tab with SAN/UCI moves via importManualMoves and Screenshot Import nav", async () => {
-    explorerValidateFenMock.mockResolvedValueOnce({
-      ok: true,
-      data: { valid: true, status: null, error: null },
-    });
-    importManualMovesMock.mockResolvedValueOnce({
-      ok: true,
-      data: {
-        parsed: {
-          start_fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-          final_fen:
-            "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
-          moves: [
-            { ply: 1, san: "e4", uci: "e2e4" },
-            { ply: 2, san: "e5", uci: "e7e5" },
-          ],
-          uci_line: ["e2e4", "e7e5"],
-          san_line: ["e4", "e5"],
-          moves_hash: "abc123",
-          normalized_pgn: "1. e4 e5 *",
-        },
-        import_report: {
-          batch_id: 30,
-          encoding: "utf8",
-          found: 1,
-          imported: 1,
-          exact_duplicates: 0,
-          restored: 0,
-          possible_variants: 0,
-          unsupported_variants: 0,
-          failed: 0,
-          truncated_by_limit: false,
-          limit_error: null,
-          items: [
-            {
-              status: "imported",
-              game_number: 1,
-              game_id: 501,
-              user_color: "white",
-            },
-          ],
-        },
-      },
-    });
-
-    const navEvents: unknown[] = [];
-    const listener = (e: Event) => navEvents.push((e as CustomEvent).detail);
-    window.addEventListener("chesslab:navigate", listener);
-
+  it("does not render Manual Input or Screenshot Import controls", () => {
     render(<ImportScreen />);
-    fireEvent.click(screen.getByRole("button", { name: "Screenshot Import" }));
-    expect(navEvents).toContainEqual({ screen: "vision" });
-
-    fireEvent.click(screen.getByRole("tab", { name: "Manual Input" }));
-    fireEvent.change(screen.getByLabelText("Moves (SAN)"), {
-      target: { value: "1. e4 e5" },
-    });
-    fireEvent.click(
-      screen.getByRole("button", { name: "Validate & import game" }),
-    );
-
-    expect(await screen.findByText("Validated 2 plies")).toBeTruthy();
-    expect(importManualMovesMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        notation: "san",
-        moves_text: "1. e4 e5",
-      }),
-    );
-
-    window.removeEventListener("chesslab:navigate", listener);
+    expect(screen.queryByRole("tab", { name: "Manual Input" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Screenshot Import" }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Import screenshot" }),
+    ).toBeNull();
   });
 
   it("handles global Ctrl+V paste into PGN textarea", async () => {

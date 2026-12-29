@@ -48,6 +48,27 @@ function pickCancellableJob(jobs: AnalysisJob[]): AnalysisJob | null {
   );
 }
 
+function formatDurationSeconds(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  if (safe < 60) {
+    return `${safe}s`;
+  }
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const seconds = safe % 60;
+  if (hours > 0) {
+    return `${hours}h ${minutes}m`;
+  }
+  return seconds > 0 ? `${minutes}m ${seconds}s` : `${minutes}m`;
+}
+
+function formatMeasuredEta(etaSeconds: number | null): string {
+  if (etaSeconds === null || !Number.isFinite(etaSeconds) || etaSeconds < 0) {
+    return "Calculating…";
+  }
+  return formatDurationSeconds(etaSeconds);
+}
+
 function enginePillClass(state: EngineState | "standby" | "missing"): string {
   switch (state) {
     case "searching":
@@ -244,7 +265,18 @@ export function StatusBar({
   let queueDetail = "";
   if (isActivelyRunning && liveProgress) {
     queueLabel = `Analysing #${liveProgress.game_id}`;
-    queueDetail = `${liveProgress.done_plies}/${liveProgress.total_plies} plies (${pct}%)${liveProgress.depth > 0 ? ` · d${liveProgress.depth}` : ""}`;
+    const parts: string[] = [];
+    if (liveProgress.profile_label) {
+      parts.push(liveProgress.profile_label);
+    }
+    parts.push(
+      `Position ${liveProgress.position_index} of ${liveProgress.total_plies} (${pct}%)`,
+    );
+    parts.push(`ETA ${formatMeasuredEta(liveProgress.eta_seconds)}`);
+    if (liveProgress.depth > 0) {
+      parts.push(`d${liveProgress.depth}`);
+    }
+    queueDetail = parts.join(" · ");
   } else if (summary) {
     if (summary.running > 0) {
       queueLabel = `Running (${summary.running})`;

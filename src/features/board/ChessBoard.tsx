@@ -14,6 +14,11 @@ import {
   useRef,
   useState,
 } from "react";
+import {
+  classifyMoveSound,
+  getAnimationDurationMs,
+  playSound,
+} from "../../lib/sounds";
 import { PromotionChooser, type PromotionPiece } from "./PromotionChooser";
 import "./ChessBoard.css";
 
@@ -60,6 +65,10 @@ export interface ChessBoardProps {
   coordinates?: boolean;
   /** Enable piece animations. Defaults to `true`. */
   animate?: boolean;
+  /** Play synthesized offline move sound effects on user moves. Defaults to `true`. */
+  sound?: boolean;
+  /** Optional move classification label shown as a badge on `lastMove[1]`. */
+  classification?: string | null;
   /** Maximum responsive square board width/height in CSS pixels or length. */
   maxSize?: number | string;
   /** Accessible region label. */
@@ -168,11 +177,43 @@ function buildAutoShapes(
   return result;
 }
 
+const CLASSIFICATION_GLYPHS: Readonly<Record<string, string>> = {
+  brilliant: "!!",
+  great: "!",
+  best: "★",
+  excellent: "✓",
+  good: "·",
+  book: "B",
+  inaccuracy: "?!",
+  mistake: "?",
+  blunder: "??",
+  missed_win: "⊘",
+};
+
+function computeSquareOffset(
+  square: string,
+  orientation: BoardOrientation,
+): { left: string; top: string } | null {
+  if (square.length < 2) {
+    return null;
+  }
+  const fileIdx = square.charCodeAt(0) - 97;
+  const rankIdx = square.charCodeAt(1) - 49;
+  if (fileIdx < 0 || fileIdx > 7 || rankIdx < 0 || rankIdx > 7) {
+    return null;
+  }
+  const col = orientation === "white" ? fileIdx : 7 - fileIdx;
+  const row = orientation === "white" ? 7 - rankIdx : rankIdx;
+  return {
+    left: `${col * 12.5}%`,
+    top: `${row * 12.5}%`,
+  };
+}
+
 /**
  * React 19 StrictMode-safe wrapper around `@lichess-org/chessground`.
  * Uses `chess.js` strictly for instant UI-side legal move hints; Rust `shakmaty`
  * remains authoritative for all persisted moves and game validation.
- * Intentionally omits move sound effects (original ChessLab design).
  */
 export function ChessBoard({
   fen = STARTING_FEN,
@@ -189,6 +230,8 @@ export function ChessBoard({
   drawable = true,
   coordinates = true,
   animate = true,
+  sound = true,
+  classification = null,
   maxSize,
   ariaLabel = "Chess board",
   className,
@@ -201,9 +244,11 @@ export function ChessBoard({
     useState<PendingPromotion | null>(null);
 
   const fenRef = useRef(fen);
+  const soundRef = useRef(sound);
   const onMoveRef = useRef(onMove);
   const onShapesChangeRef = useRef(onShapesChange);
   fenRef.current = fen;
+  soundRef.current = sound;
   onMoveRef.current = onMove;
   onShapesChangeRef.current = onShapesChange;
 
@@ -276,6 +321,9 @@ export function ChessBoard({
 
     try {
       const applied = position.move({ from: orig, to: dest });
+      if (soundRef.current) {
+        playSound(classifyMoveSound(applied.san, position.isGameOver()));
+      }
       onMoveRef.current?.({
         from: orig,
         to: dest,
@@ -294,6 +342,7 @@ export function ChessBoard({
   const handleAfterMoveRef = useRef(handleAfterMove);
   handleAfterMoveRef.current = handleAfterMove;
 
+  const animDuration = getAnimationDurationMs(200);
   const config = useMemo<Config>(() => {
     const effectiveMovableColor = readOnly
       ? undefined
@@ -310,8 +359,8 @@ export function ChessBoard({
       autoCastle: true,
       disableContextMenu: drawable,
       animation: {
-        enabled: animate,
-        duration: 180,
+        enabled: animate && animDuration > 0,
+        duration: animDuration,
       },
       highlight: {
         lastMove: true,
@@ -355,6 +404,7 @@ export function ChessBoard({
     readOnly,
     movableColor,
     animate,
+    animDuration,
     customSquareClasses,
     legalDests,
     drawable,
@@ -409,6 +459,9 @@ export function ChessBoard({
             to: pending.dest,
             promotion: piece,
           });
+          if (soundRef.current) {
+            playSound(classifyMoveSound(applied.san, position.isGameOver()));
+          }
           onMoveRef.current?.({
             from: pending.orig,
             to: pending.dest,
@@ -454,6 +507,15 @@ export function ChessBoard({
     .filter(Boolean)
     .join(" ");
 
+  const normalizedClass = classification?.trim().toLowerCase() ?? "";
+  const classGlyph = normalizedClass
+    ? (CLASSIFICATION_GLYPHS[normalizedClass] ?? null)
+    : null;
+  const badgeOffset =
+    classGlyph && lastMove
+      ? computeSquareOffset(lastMove[1], orientation)
+      : null;
+
   return (
     <section
       className={frameClasses}
@@ -470,6 +532,21 @@ export function ChessBoard({
         className="chesslab-board-mount"
         style={{ width: "100%", height: "100%" }}
       />
+      {badgeOffset && classGlyph && (
+        <span
+          role="img"
+          className="chesslab-move-badge"
+          style={badgeOffset}
+          aria-label={`Move classification: ${normalizedClass.replace("_", " ")}`}
+          data-testid="move-classification-badge"
+        >
+          <span
+            className={`chesslab-move-badge__pill chesslab-move-badge__pill--${normalizedClass}`}
+          >
+            {classGlyph}
+          </span>
+        </span>
+      )}
       {isCheckmate && (
         <span className="chesslab-mate-pill" role="status">
           Checkmate

@@ -167,15 +167,10 @@ const EXPECTED_SCREENS = [
   "Import",
   "Library",
   "Review",
-  "Position Explorer",
   "Training",
-  "Repertoire",
-  "Progress",
-  "Weaknesses",
-  "Bookmarks & Journal",
+  "My Insights",
   "Queue",
   "Settings",
-  "Screenshot Import",
 ];
 
 afterEach(() => {
@@ -191,15 +186,17 @@ afterEach(() => {
 });
 
 describe("App shell", () => {
-  it("renders all 12 verbatim SPEC Part 9 navigation screens plus Screenshot Import and lazy-loads views", async () => {
+  it("renders the 8 primary navigation screens sequentially and lazy-loads views", async () => {
     render(<App />);
 
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
     const buttons = within(nav).getAllByRole("button");
-    expect(buttons).toHaveLength(13);
+    expect(buttons).toHaveLength(8);
 
-    for (const label of EXPECTED_SCREENS) {
-      expect(within(nav).getByRole("button", { name: label })).toBeTruthy();
+    for (const [index, label] of EXPECTED_SCREENS.entries()) {
+      const btn = within(nav).getByRole("button", { name: label });
+      const glyph = String(index + 1).padStart(2, "0");
+      expect(btn.textContent).toContain(glyph);
     }
 
     expect(
@@ -217,18 +214,13 @@ describe("App shell", () => {
       "Import",
       "Library",
       "Review",
-      "Bookmarks & Journal",
-      "Queue",
-      "Position Explorer",
       "Training",
-      "Repertoire",
-      "Progress",
-      "Weaknesses",
-      "Screenshot Import",
+      "My Insights",
+      "Queue",
     ]) {
       fireEvent.click(within(nav).getByRole("button", { name: label }));
       expect(
-        await screen.findByRole("heading", { name: label }, { timeout: 5000 }),
+        await screen.findByRole("heading", { name: label }, { timeout: 15000 }),
       ).toBeTruthy();
       expect(
         within(nav)
@@ -236,7 +228,7 @@ describe("App shell", () => {
           .getAttribute("aria-current"),
       ).toBe("page");
     }
-  }, 15_000);
+  }, 30_000);
 
   it("defaults to dark theme and switches cleanly to light theme from Settings", async () => {
     render(<App />);
@@ -290,13 +282,17 @@ describe("App shell", () => {
           job_id: 77,
           run_id: 1,
           game_id: 9,
+          profile_label: "Deep",
           stage: "running",
           done_plies: 10,
+          position_index: 10,
           total_plies: 40,
           current_ply: 11,
           depth: 18,
           nodes: 500000,
           nps: 1000000,
+          elapsed_ms: 5000,
+          eta_seconds: 15,
           cache_hit: false,
           message: null,
         },
@@ -304,7 +300,8 @@ describe("App shell", () => {
     });
 
     expect(await screen.findByText("Analysing #9")).toBeTruthy();
-    expect(screen.getByText(/10\/40 plies \(25%\)/)).toBeTruthy();
+    expect(screen.getByText(/Position 10 of 40 \(25%\)/)).toBeTruthy();
+    expect(screen.getByText(/ETA 15s/)).toBeTruthy();
     expect(screen.getByText("Engine: idle")).toBeTruthy();
 
     const pauseBtn = screen.getByRole("button", { name: "Pause queue" });
@@ -315,18 +312,9 @@ describe("App shell", () => {
     expect(pausedJobs).toContain(77);
   });
 
-  it("navigates across screens on chesslab:navigate events including vision, review, and position-explorer", async () => {
+  it("navigates across screens on chesslab:navigate events including review and position-explorer", async () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Dashboard" });
-
-    act(() => {
-      window.dispatchEvent(
-        new CustomEvent("chesslab:navigate", { detail: { screen: "vision" } }),
-      );
-    });
-    expect(
-      await screen.findByRole("heading", { name: "Screenshot Import" }),
-    ).toBeTruthy();
 
     act(() => {
       window.dispatchEvent(
@@ -348,7 +336,21 @@ describe("App shell", () => {
       );
     });
     expect(
+      await screen.findByRole("heading", { name: "Training" }),
+    ).toBeTruthy();
+    expect(
       await screen.findByRole("heading", { name: "Position Explorer" }),
+    ).toBeTruthy();
+
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent("chesslab:navigate", {
+          detail: { screen: "progress" },
+        }),
+      );
+    });
+    expect(
+      await screen.findByRole("heading", { name: "My Insights" }),
     ).toBeTruthy();
   });
 

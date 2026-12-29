@@ -122,6 +122,14 @@ impl EngineHandle {
         reply_rx.await.ok().flatten()
     }
 
+    /// Returns the actor's current effective runtime options (including pending updates).
+    pub async fn current_options(&self) -> AppResult<EngineOptions> {
+        let (reply_tx, reply_rx) = oneshot::channel();
+        self.send_cmd(ActorCommand::GetOptions { reply: reply_tx })
+            .await?;
+        reply_rx.await.map_err(|_| actor_stopped_error())
+    }
+
     /// Validates `request` strictly with `shakmaty` and queues it on the actor.
     pub async fn submit(&self, request: SearchRequest) -> AppResult<SearchTicket> {
         request.profile.validate()?;
@@ -185,6 +193,22 @@ impl EngineHandle {
         reply_rx.await.map_err(|_| actor_stopped_error())?
     }
 
+    /// Cancels only interactive searches/waiters without aborting background batch jobs.
+    pub async fn cancel_interactive(&self) -> AppResult<usize> {
+        let (reply_tx, reply_rx) = oneshot::channel();
+        self.send_cmd(ActorCommand::CancelInteractive { reply: reply_tx })
+            .await?;
+        reply_rx.await.map_err(|_| actor_stopped_error())?
+    }
+
+    /// Cancels active and queued batch searches/waiters promptly without shutting down.
+    pub async fn cancel_batch(&self) -> AppResult<usize> {
+        let (reply_tx, reply_rx) = oneshot::channel();
+        self.send_cmd(ActorCommand::CancelBatch { reply: reply_tx })
+            .await?;
+        reply_rx.await.map_err(|_| actor_stopped_error())?
+    }
+
     /// Cancels the active search (if any) and all queued jobs.
     pub async fn cancel_all(&self) -> AppResult<()> {
         let (reply_tx, reply_rx) = oneshot::channel();
@@ -199,6 +223,27 @@ impl EngineHandle {
         let (reply_tx, reply_rx) = oneshot::channel();
         self.send_cmd(ActorCommand::Reconfigure {
             options,
+            reply: reply_tx,
+        })
+        .await?;
+        reply_rx.await.map_err(|_| actor_stopped_error())?
+    }
+
+    /// Atomically merges partial option updates into the actor's current options.
+    /// `syzygy_path`: `None` leaves it unchanged, `Some(None)` clears it, `Some(Some(p))` sets it.
+    pub async fn reconfigure_partial(
+        &self,
+        threads: Option<u32>,
+        hash_mb: Option<u32>,
+        syzygy_path: Option<Option<PathBuf>>,
+        show_wdl: Option<bool>,
+    ) -> AppResult<EngineOptions> {
+        let (reply_tx, reply_rx) = oneshot::channel();
+        self.send_cmd(ActorCommand::ReconfigurePartial {
+            threads,
+            hash_mb,
+            syzygy_path,
+            show_wdl,
             reply: reply_tx,
         })
         .await?;
@@ -245,6 +290,9 @@ enum ActorCommand {
     GetInfo {
         reply: oneshot::Sender<Option<EngineInfo>>,
     },
+    GetOptions {
+        reply: oneshot::Sender<EngineOptions>,
+    },
     Submit {
         request: SearchRequest,
         validated: Box<ValidatedPosition>,
@@ -258,12 +306,25 @@ enum ActorCommand {
         ticket_id: u64,
         reply: oneshot::Sender<AppResult<bool>>,
     },
+    CancelInteractive {
+        reply: oneshot::Sender<AppResult<usize>>,
+    },
+    CancelBatch {
+        reply: oneshot::Sender<AppResult<usize>>,
+    },
     CancelAll {
         reply: oneshot::Sender<AppResult<()>>,
     },
     Reconfigure {
         options: EngineOptions,
         reply: oneshot::Sender<AppResult<()>>,
+    },
+    ReconfigurePartial {
+        threads: Option<u32>,
+        hash_mb: Option<u32>,
+        syzygy_path: Option<Option<PathBuf>>,
+        show_wdl: Option<bool>,
+        reply: oneshot::Sender<AppResult<EngineOptions>>,
     },
     Shutdown {
         reply: oneshot::Sender<()>,
@@ -461,6 +522,13 @@ enum StopOutcome {
     ShutdownRequested,
 }
 
+enum TimeoutReason {
+    /// No stdout line arrived within the resettable silence watchdog window.
+    Stall { timeout: Duration },
+    /// An explicit per-request wall-clock deadline expired.
+    Hard { timeout: Duration },
+}
+
 enum SearchLoopExit {
     CompletedInline,
     PreemptedByInteractive {
@@ -471,6 +539,7 @@ enum SearchLoopExit {
     },
     TimedOut {
         job: Box<QueuedJob>,
+        reason: TimeoutReason,
     },
     ProtocolFault {
         job: Box<QueuedJob>,
@@ -669,6 +738,9 @@ impl EngineActor {
                 let info = self.session.as_ref().map(|s| s.info.clone());
                 let _ = reply.send(info);
             }
+            ActorCommand::GetOptions { reply } => {
+                let _ = reply.send(self.effective_options());
+            }
             ActorCommand::Submit {
                 request,
                 validated,
@@ -684,6 +756,14 @@ impl EngineActor {
                 let found = self.cancel_queued_ticket(ticket_id);
                 let _ = reply.send(Ok(found));
             }
+            ActorCommand::CancelInteractive { reply } => {
+                let count = self.cancel_queued_interactive();
+                let _ = reply.send(Ok(count));
+            }
+            ActorCommand::CancelBatch { reply } => {
+                let count = self.cancel_queued_batch();
+                let _ = reply.send(Ok(count));
+            }
             ActorCommand::CancelAll { reply } => {
                 self.cancel_all_queued();
                 let _ = reply.send(Ok(()));
@@ -691,11 +771,36 @@ impl EngineActor {
             ActorCommand::Reconfigure { options, reply } => {
                 self.config.options = options.clone();
                 if self.session.is_some() {
+                    self.pending_options = None;
                     let res = self.configure_session(None, false, None).await;
                     let _ = reply.send(res);
                 } else {
                     self.pending_options = Some(options);
                     let _ = reply.send(Ok(()));
+                }
+            }
+            ActorCommand::ReconfigurePartial {
+                threads,
+                hash_mb,
+                syzygy_path,
+                show_wdl,
+                reply,
+            } => {
+                let merged = match self.merge_options(threads, hash_mb, syzygy_path, show_wdl) {
+                    Ok(opts) => opts,
+                    Err(err) => {
+                        let _ = reply.send(Err(err));
+                        return;
+                    }
+                };
+                self.config.options = merged.clone();
+                if self.session.is_some() {
+                    self.pending_options = None;
+                    let res = self.configure_session(None, false, None).await;
+                    let _ = reply.send(res.map(|()| merged));
+                } else {
+                    self.pending_options = Some(merged.clone());
+                    let _ = reply.send(Ok(merged));
                 }
             }
             ActorCommand::Shutdown { reply } => {
@@ -806,6 +911,130 @@ impl EngineActor {
             merged: false,
             outcome_rx,
         })
+    }
+
+    fn effective_options(&self) -> EngineOptions {
+        self.pending_options
+            .clone()
+            .unwrap_or_else(|| self.config.options.clone())
+    }
+
+    fn merge_options(
+        &self,
+        threads: Option<u32>,
+        hash_mb: Option<u32>,
+        syzygy_path: Option<Option<PathBuf>>,
+        show_wdl: Option<bool>,
+    ) -> AppResult<EngineOptions> {
+        let mut merged = self.effective_options();
+        if let Some(t) = threads {
+            merged.threads = t;
+        }
+        if let Some(h) = hash_mb {
+            merged.hash_mb = h;
+        }
+        if let Some(tb) = syzygy_path {
+            merged.syzygy_path = tb;
+        }
+        if let Some(wdl) = show_wdl {
+            merged.show_wdl = wdl;
+        }
+        merged.validate()?;
+        Ok(merged)
+    }
+
+    fn cancel_queued_interactive(&mut self) -> usize {
+        let mut cancelled = 0usize;
+        while let Some(mut job) = self.interactive_queue.pop_front() {
+            let has_batch = job
+                .waiters
+                .iter()
+                .any(|w| w.priority == JobPriority::Batch);
+            if job.has_batch_waiter && has_batch {
+                let mut remaining = Vec::with_capacity(job.waiters.len());
+                for waiter in job.waiters {
+                    if waiter.priority == JobPriority::Interactive {
+                        let _ = waiter.tx.send(Ok(SearchOutcome::Cancelled));
+                        cancelled += 1;
+                    } else {
+                        remaining.push(waiter);
+                    }
+                }
+                job.waiters = remaining;
+                job.request.priority = JobPriority::Batch;
+                self.batch_queue.push_back(job);
+            } else {
+                let _ = self.event_tx.send(EngineEvent::SearchCancelled {
+                    generation: job.generation,
+                    position_key: job.validated.position_key.clone(),
+                });
+                cancelled += job.waiters.len().max(1);
+                job.cancel_all();
+            }
+        }
+        for job in &mut self.batch_queue {
+            let old = std::mem::take(&mut job.waiters);
+            let mut remaining = Vec::with_capacity(old.len());
+            for waiter in old {
+                if waiter.priority == JobPriority::Interactive {
+                    let _ = waiter.tx.send(Ok(SearchOutcome::Cancelled));
+                    cancelled += 1;
+                } else {
+                    remaining.push(waiter);
+                }
+            }
+            job.waiters = remaining;
+        }
+        self.batch_queue.retain(|j| !j.waiters.is_empty());
+        cancelled
+    }
+
+    fn cancel_queued_batch(&mut self) -> usize {
+        let mut cancelled = 0usize;
+        while let Some(mut job) = self.batch_queue.pop_front() {
+            let has_interactive = job
+                .waiters
+                .iter()
+                .any(|w| w.priority == JobPriority::Interactive);
+            if has_interactive {
+                let mut remaining = Vec::with_capacity(job.waiters.len());
+                for waiter in job.waiters {
+                    if waiter.priority == JobPriority::Batch {
+                        let _ = waiter.tx.send(Ok(SearchOutcome::Cancelled));
+                        cancelled += 1;
+                    } else {
+                        remaining.push(waiter);
+                    }
+                }
+                job.waiters = remaining;
+                job.has_batch_waiter = false;
+                job.request.priority = JobPriority::Interactive;
+                self.interactive_queue.push_back(job);
+            } else {
+                let _ = self.event_tx.send(EngineEvent::SearchCancelled {
+                    generation: job.generation,
+                    position_key: job.validated.position_key.clone(),
+                });
+                cancelled += job.waiters.len().max(1);
+                job.cancel_all();
+            }
+        }
+        for job in &mut self.interactive_queue {
+            let old = std::mem::take(&mut job.waiters);
+            let mut remaining = Vec::with_capacity(old.len());
+            for waiter in old {
+                if waiter.priority == JobPriority::Batch {
+                    let _ = waiter.tx.send(Ok(SearchOutcome::Cancelled));
+                    cancelled += 1;
+                } else {
+                    remaining.push(waiter);
+                }
+            }
+            job.waiters = remaining;
+            job.has_batch_waiter = false;
+        }
+        self.interactive_queue.retain(|j| !j.waiters.is_empty());
+        cancelled
     }
 
     fn cancel_queued_generation(&mut self, generation: u64) -> bool {
@@ -1306,7 +1535,8 @@ impl EngineActor {
             go_cmd.push_str(&job.validated.searchmoves.join(" "));
         }
 
-        let search_timeout = job.request.timeout.unwrap_or(self.config.search_timeout);
+        let stall_timeout = self.config.search_stall_timeout;
+        let hard_timeout = job.request.timeout;
         let expected_lines = job.validated.expected_multipv_lines(requested_multipv);
         let mut collector = InfoCollector::new(job.validated.side_to_move(), expected_lines);
 
@@ -1333,7 +1563,7 @@ impl EngineActor {
         }
 
         let exit = self
-            .run_active_search_loop(job, search_timeout, &mut collector)
+            .run_active_search_loop(job, stall_timeout, hard_timeout, &mut collector)
             .await;
         match exit {
             SearchLoopExit::CompletedInline => {}
@@ -1392,29 +1622,60 @@ impl EngineActor {
                     StopOutcome::ShutdownRequested => {}
                 }
             }
-            SearchLoopExit::TimedOut { job } => {
-                let outcome = self.stop_and_drain().await;
+            SearchLoopExit::TimedOut { job, reason } => {
+                let (msg, detail, is_stall) = match reason {
+                    TimeoutReason::Stall { timeout } => (
+                        "Chess engine stopped producing output during search.",
+                        format!("stall_timeout_ms={}", timeout.as_millis()),
+                        true,
+                    ),
+                    TimeoutReason::Hard { timeout } => (
+                        "Chess engine search exceeded its time limit.",
+                        format!("timeout_ms={}", timeout.as_millis()),
+                        false,
+                    ),
+                };
                 let err = AppError::with_default_recovery(
                     ErrorCode::EngineTimeout,
-                    "Chess engine search exceeded its time limit.",
-                    Some(format!("timeout_ms={}", search_timeout.as_millis())),
+                    msg,
+                    Some(detail),
                 );
+                let outcome = self.stop_and_drain().await;
                 match outcome {
                     StopOutcome::Clean => {
-                        self.set_state(EngineState::Idle, None);
-                    }
-                    StopOutcome::NeedsRestart { reason, .. } => {
-                        self.emit_warning(format!(
-                            "Engine did not stop within grace period; killed and restarted: {reason}"
-                        ));
-                        self.kill_session().await;
-                        if !self.shutting_down {
-                            let _ = self.ensure_session_started().await;
+                        if is_stall {
+                            self.kill_session().await;
+                            self.handle_crash_or_fault(*job, err, true).await;
+                        } else {
+                            self.set_state(EngineState::Idle, None);
+                            job.fail_all(&err);
                         }
                     }
-                    StopOutcome::ShutdownRequested => {}
+                    StopOutcome::NeedsRestart {
+                        reason: stop_reason,
+                        ..
+                    } => {
+                        self.emit_warning(format!(
+                            "Engine did not stop within grace period; killed and restarted: {stop_reason}"
+                        ));
+                        self.kill_session().await;
+                        if is_stall {
+                            self.handle_crash_or_fault(*job, err, true).await;
+                        } else {
+                            if !self.shutting_down {
+                                let _ = self.ensure_session_started().await;
+                            }
+                            job.fail_all(&err);
+                        }
+                    }
+                    StopOutcome::ShutdownRequested => {
+                        if is_stall {
+                            self.enqueue_retry_front(*job);
+                        } else {
+                            job.fail_all(&err);
+                        }
+                    }
                 }
-                job.fail_all(&err);
             }
             SearchLoopExit::ProtocolFault { job, error }
             | SearchLoopExit::Crashed { job, error } => {
@@ -1435,15 +1696,17 @@ impl EngineActor {
     async fn run_active_search_loop(
         &mut self,
         mut job: QueuedJob,
-        search_timeout: Duration,
+        stall_timeout: Duration,
+        hard_timeout: Option<Duration>,
         collector: &mut InfoCollector,
     ) -> SearchLoopExit {
-        let deadline = Instant::now() + search_timeout;
         let active_generation = job.generation;
         let active_pos_key = job.validated.position_key.clone();
 
-        let sleep = tokio::time::sleep_until(deadline);
-        tokio::pin!(sleep);
+        // Resettable silence watchdog: fires only when Stockfish produces zero output.
+        let stall_sleep = tokio::time::sleep(stall_timeout);
+        tokio::pin!(stall_sleep);
+        let hard_deadline = hard_timeout.map(|d| Instant::now() + d);
 
         loop {
             let Some(session) = self.session.as_mut() else {
@@ -1463,15 +1726,28 @@ impl EngineActor {
             let mut fault_error: Option<AppError> = None;
             let mut crash_error: Option<AppError> = None;
             let mut incoming_cmd: Option<Option<ActorCommand>> = None;
-            let mut timed_out = false;
+            let mut timeout_reason: Option<TimeoutReason> = None;
 
             tokio::select! {
-                () = &mut sleep => {
-                    timed_out = true;
+                () = &mut stall_sleep => {
+                    timeout_reason = Some(TimeoutReason::Stall {
+                        timeout: stall_timeout,
+                    });
+                }
+                () = async {
+                    match hard_deadline {
+                        Some(dl) => tokio::time::sleep_until(dl).await,
+                        None => std::future::pending::<()>().await,
+                    }
+                } => {
+                    timeout_reason = Some(TimeoutReason::Hard {
+                        timeout: hard_timeout.unwrap_or(stall_timeout),
+                    });
                 }
                 stdout_msg = session.stdout_rx.recv() => {
                     match stdout_msg {
                         Some(StdoutMsg::Line(line)) => {
+                            stall_sleep.as_mut().reset(Instant::now() + stall_timeout);
                             match parse_uci_line(&line) {
                                 UciMessage::Info(raw) => {
                                     if raw.is_critical_error {
@@ -1518,8 +1794,11 @@ impl EngineActor {
                 }
             }
 
-            if timed_out {
-                return SearchLoopExit::TimedOut { job: Box::new(job) };
+            if let Some(reason) = timeout_reason {
+                return SearchLoopExit::TimedOut {
+                    job: Box::new(job),
+                    reason,
+                };
             }
             if let Some((msg, detail)) = critical_warning {
                 self.emit_warning(format!("Engine reported CRITICAL ERROR: {msg}"));
@@ -1601,6 +1880,9 @@ impl EngineActor {
                     }
                     ActorCommand::GetInfo { reply } => {
                         let _ = reply.send(self.session.as_ref().map(|s| s.info.clone()));
+                    }
+                    ActorCommand::GetOptions { reply } => {
+                        let _ = reply.send(self.effective_options());
                     }
                     ActorCommand::Submit {
                         request,
@@ -1697,6 +1979,79 @@ impl EngineActor {
                             let _ = reply.send(Ok(found));
                         }
                     }
+                    ActorCommand::CancelInteractive { reply } => {
+                        let mut count = self.cancel_queued_interactive();
+                        let has_interactive = job
+                            .waiters
+                            .iter()
+                            .any(|w| w.priority == JobPriority::Interactive);
+                        let has_batch = job.has_batch_waiter
+                            || job.request.priority == JobPriority::Batch
+                            || job
+                                .waiters
+                                .iter()
+                                .any(|w| w.priority == JobPriority::Batch);
+                        if has_interactive {
+                            if has_batch {
+                                let mut remaining = Vec::with_capacity(job.waiters.len());
+                                for waiter in job.waiters {
+                                    if waiter.priority == JobPriority::Interactive {
+                                        let _ = waiter.tx.send(Ok(SearchOutcome::Cancelled));
+                                        count += 1;
+                                    } else {
+                                        remaining.push(waiter);
+                                    }
+                                }
+                                job.waiters = remaining;
+                                if !job.waiters.is_empty() {
+                                    job.request.priority = JobPriority::Batch;
+                                    let _ = reply.send(Ok(count));
+                                    continue;
+                                }
+                                let _ = reply.send(Ok(count));
+                                return SearchLoopExit::Cancelled { job: Box::new(job) };
+                            }
+                            count += job.waiters.len().max(1);
+                            let _ = reply.send(Ok(count));
+                            return SearchLoopExit::Cancelled { job: Box::new(job) };
+                        }
+                        let _ = reply.send(Ok(count));
+                    }
+                    ActorCommand::CancelBatch { reply } => {
+                        let mut count = self.cancel_queued_batch();
+                        let has_batch = job.has_batch_waiter
+                            || job.request.priority == JobPriority::Batch
+                            || job
+                                .waiters
+                                .iter()
+                                .any(|w| w.priority == JobPriority::Batch);
+                        let has_interactive = job
+                            .waiters
+                            .iter()
+                            .any(|w| w.priority == JobPriority::Interactive);
+                        if has_batch {
+                            if has_interactive {
+                                let mut remaining = Vec::with_capacity(job.waiters.len());
+                                for waiter in job.waiters {
+                                    if waiter.priority == JobPriority::Batch {
+                                        let _ = waiter.tx.send(Ok(SearchOutcome::Cancelled));
+                                        count += 1;
+                                    } else {
+                                        remaining.push(waiter);
+                                    }
+                                }
+                                job.waiters = remaining;
+                                job.has_batch_waiter = false;
+                                job.request.priority = JobPriority::Interactive;
+                                let _ = reply.send(Ok(count));
+                                continue;
+                            }
+                            count += job.waiters.len().max(1);
+                            let _ = reply.send(Ok(count));
+                            return SearchLoopExit::Cancelled { job: Box::new(job) };
+                        }
+                        let _ = reply.send(Ok(count));
+                    }
                     ActorCommand::CancelAll { reply } => {
                         self.cancel_all_queued();
                         let _ = reply.send(Ok(()));
@@ -1705,6 +2060,19 @@ impl EngineActor {
                     ActorCommand::Reconfigure { options, reply } => {
                         self.pending_options = Some(options);
                         let _ = reply.send(Ok(()));
+                    }
+                    ActorCommand::ReconfigurePartial {
+                        threads,
+                        hash_mb,
+                        syzygy_path,
+                        show_wdl,
+                        reply,
+                    } => {
+                        let res = self.merge_options(threads, hash_mb, syzygy_path, show_wdl);
+                        if let Ok(ref merged) = res {
+                            self.pending_options = Some(merged.clone());
+                        }
+                        let _ = reply.send(res);
                     }
                     ActorCommand::Shutdown { reply } => {
                         self.shutting_down = true;
@@ -1907,6 +2275,9 @@ impl EngineActor {
             ActorCommand::GetInfo { reply } => {
                 let _ = reply.send(self.session.as_ref().map(|s| s.info.clone()));
             }
+            ActorCommand::GetOptions { reply } => {
+                let _ = reply.send(self.effective_options());
+            }
             ActorCommand::Submit {
                 request,
                 validated,
@@ -1923,6 +2294,14 @@ impl EngineActor {
                 let found = self.cancel_queued_ticket(ticket_id);
                 let _ = reply.send(Ok(found));
             }
+            ActorCommand::CancelInteractive { reply } => {
+                let count = self.cancel_queued_interactive();
+                let _ = reply.send(Ok(count));
+            }
+            ActorCommand::CancelBatch { reply } => {
+                let count = self.cancel_queued_batch();
+                let _ = reply.send(Ok(count));
+            }
             ActorCommand::CancelAll { reply } => {
                 self.cancel_all_queued();
                 let _ = reply.send(Ok(()));
@@ -1930,6 +2309,19 @@ impl EngineActor {
             ActorCommand::Reconfigure { options, reply } => {
                 self.pending_options = Some(options);
                 let _ = reply.send(Ok(()));
+            }
+            ActorCommand::ReconfigurePartial {
+                threads,
+                hash_mb,
+                syzygy_path,
+                show_wdl,
+                reply,
+            } => {
+                let res = self.merge_options(threads, hash_mb, syzygy_path, show_wdl);
+                if let Ok(ref merged) = res {
+                    self.pending_options = Some(merged.clone());
+                }
+                let _ = reply.send(res);
             }
             ActorCommand::Shutdown { reply } => {
                 self.shutting_down = true;

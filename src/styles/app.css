@@ -917,144 +917,6 @@ textarea {
   white-space: nowrap;
 }
 
-/* Vision screenshot import */
-.vision-dropzone {
-  border: 2px dashed var(--border-strong);
-  border-radius: var(--radius-md);
-  background-color: var(--bg-surface-elevated);
-  padding: 20px;
-  text-align: center;
-  transition:
-    border-color 120ms ease,
-    background-color 120ms ease;
-}
-
-.vision-dropzone--active {
-  border-color: var(--accent);
-  background-color: var(--accent-soft);
-}
-
-.vision-item-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.vision-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  background-color: var(--bg-surface-elevated);
-  cursor: pointer;
-}
-
-.vision-item--active {
-  border-color: var(--accent-border);
-  background-color: var(--bg-active);
-}
-
-.vision-side-by-side {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: 18px;
-  align-items: start;
-}
-
-.vision-side-by-side > * {
-  min-width: 0;
-}
-
-.vision-preview-frame {
-  position: relative;
-  width: 100%;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  background-color: var(--bg-code);
-  overflow: hidden;
-  user-select: none;
-}
-
-.vision-preview-img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 460px;
-  object-fit: contain;
-}
-
-.vision-quad-overlay {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.vision-corner-handle {
-  pointer-events: all;
-  cursor: grab;
-  fill: var(--accent);
-  stroke: var(--bg-app);
-  stroke-width: 2;
-}
-
-.vision-corner-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.vision-corner-card {
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  padding: 8px 10px;
-  background-color: var(--bg-surface-elevated);
-}
-
-.vision-board-wrap {
-  max-width: 440px;
-  width: 100%;
-}
-
-.vision-merge-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 10px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  background-color: var(--bg-code);
-}
-
-.vision-ply-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 7px;
-  border-radius: 4px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  background-color: var(--bg-surface-elevated);
-  border: 1px solid var(--border-subtle);
-}
-
-.vision-ply-chip--overlap {
-  border-color: var(--status-info-border);
-  background-color: var(--status-info-soft);
-}
-
-.vision-ply-chip--conflict {
-  border-color: var(--status-error-border);
-  background-color: var(--status-error-soft);
-}
-
 .warning-banner {
   display: flex;
   flex-direction: column;
@@ -1091,4 +953,53 @@ textarea {
   background-color: var(--accent-soft);
   color: var(--text-primary);
   font-size: 13px;
+}
+
+/* Loading skeleton placeholders */
+@keyframes chesslab-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-line {
+  height: 14px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--bg-surface-elevated) 25%,
+    var(--bg-hover) 50%,
+    var(--bg-surface-elevated) 75%
+  );
+  background-size: 200% 100%;
+  animation: chesslab-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-card {
+  height: 96px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    90deg,
+    var(--bg-surface-elevated) 25%,
+    var(--bg-hover) 50%,
+    var(--bg-surface-elevated) 75%
+  );
+  background-size: 200% 100%;
+  animation: chesslab-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-line,
+  .skeleton-card,
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
 }

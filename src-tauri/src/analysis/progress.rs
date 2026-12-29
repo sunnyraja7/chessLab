@@ -40,15 +40,42 @@ pub struct AnalysisProgress {
     pub run_id: Option<i64>,
     pub game_id: i64,
     pub stage: ProgressStage,
+    pub profile_label: String,
     pub done_plies: usize,
     pub total_plies: usize,
+    /// 1-based position index currently being processed or just completed (`0` when empty).
+    pub position_index: usize,
     /// 1-based ply currently being processed, if any.
     pub current_ply: Option<u32>,
     pub depth: u32,
     pub nodes: u64,
     pub nps: u64,
+    pub elapsed_ms: u64,
+    /// Measured ETA in seconds derived strictly from completed plies; `None` before ply 1 finishes.
+    pub eta_seconds: Option<u64>,
     pub cache_hit: bool,
     pub message: Option<String>,
+}
+
+/// Computes an ETA in seconds strictly from measured completed-ply durations.
+///
+/// Returns `None` when zero plies have completed, when no plies remain, or when
+/// measured elapsed time is zero. Never invents estimates.
+#[must_use]
+pub fn compute_measured_eta_seconds(
+    completed_plies: usize,
+    total_plies: usize,
+    measured_elapsed_ms: u64,
+) -> Option<u64> {
+    if completed_plies == 0 || measured_elapsed_ms == 0 || total_plies <= completed_plies {
+        return None;
+    }
+    let remaining = total_plies.saturating_sub(completed_plies) as u128;
+    let elapsed_u128 = u128::from(measured_elapsed_ms);
+    let done_u128 = completed_plies as u128;
+    let eta_ms = elapsed_u128.saturating_mul(remaining).div_ceil(done_u128);
+    let eta_secs = eta_ms.div_ceil(1_000);
+    u64::try_from(eta_secs).ok()
 }
 
 /// Consumer trait receiving analysis progress events.
@@ -104,7 +131,7 @@ impl<E: ProgressEmitter> ThrottledProgressEmitter<E> {
     /// Emits `event` using an explicit monotonic timestamp (useful for deterministic tests).
     /// Returns `true` if the event was forwarded to the inner emitter.
     pub fn emit_at(&mut self, event: AnalysisProgress, now: Instant) -> bool {
-        let should_emit = if event.stage.is_transition() {
+        let should_emit = if event.stage.is_transition() || event.message.is_some() {
             true
         } else {
             match self.last_emit {

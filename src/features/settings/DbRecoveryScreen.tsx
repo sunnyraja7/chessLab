@@ -80,7 +80,7 @@ export function DbRecoveryScreen({
             Your original database file has been left untouched.{" "}
             {isDowngrade
               ? "Install a newer version of CHESSLAB to continue working with this library."
-              : "Close any other process locking ChessLabData, check permissions and disk space, or restart CHESSLAB once resolved. Full backup restore wizard arrives in Phase 3.2."}
+              : "Close any other process locking ChessLabData, check permissions and disk space, or restart CHESSLAB once resolved. You can also restore a verified .clbackup archive from Settings."}
           </p>
           <dl className="diag-list">
             <dt>Database state</dt>

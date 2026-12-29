@@ -26,10 +26,6 @@ import {
   type AppError,
   analysisEnqueue,
   analysisReclassifyRun,
-  type Bookmark,
-  bookmarksDelete,
-  bookmarksList,
-  bookmarksSave,
   type EngineUpdateEvent,
   engineAnalyzePosition,
   engineCancel,
@@ -540,7 +536,6 @@ export function ReviewScreen({
 
   // Annotations state (kept fresh with backend IPC)
   const [notes, setNotes] = useState<Note[]>([]);
-  const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
   const [tags, setTags] = useState<GameTag[]>([]);
   const [variations, setVariations] = useState<UserVariation[]>([]);
 
@@ -572,9 +567,8 @@ export function ReviewScreen({
   const [tbBestMoves, setTbBestMoves] =
     useState<TablebaseBestMovesOutcome | null>(null);
 
-  // Forms inside Notes & Bookmarks tab
+  // Forms inside Notes & Tags tab
   const [noteDraft, setNoteDraft] = useState("");
-  const [bookmarkTitleDraft, setBookmarkTitleDraft] = useState("");
   const [tagNameDraft, setTagNameDraft] = useState("");
   const [tagValueDraft, setTagValueDraft] = useState("");
   const [varCommentDraft, setVarCommentDraft] = useState("");
@@ -582,9 +576,6 @@ export function ReviewScreen({
     null,
   );
   const [confirmDeleteVarId, setConfirmDeleteVarId] = useState<number | null>(
-    null,
-  );
-  const [confirmDeleteBmId, setConfirmDeleteBmId] = useState<number | null>(
     null,
   );
 
@@ -719,7 +710,6 @@ export function ReviewScreen({
       writeLastReviewedGameId(loaded.id);
       setDetail(loaded);
       setNotes(loaded.notes);
-      setBookmarks(loaded.bookmarks);
       setTags(loaded.tags);
       setVariations(loaded.user_variations);
       setOrientation(loaded.user_color === "black" ? "black" : "white");
@@ -772,7 +762,6 @@ export function ReviewScreen({
       setSelectedRepId(null);
       setRepComparison(null);
       setNotes([]);
-      setBookmarks([]);
       setTags([]);
       setVariations([]);
       return;
@@ -1567,7 +1556,7 @@ export function ReviewScreen({
     }
   }, [detail]);
 
-  // Notes, bookmarks, tags, variations CRUD
+  // Notes, tags, variations CRUD
   const handleAddNote = useCallback(async () => {
     if (!detail || !noteDraft.trim()) {
       return;
@@ -1616,49 +1605,6 @@ export function ReviewScreen({
     },
     [detail],
   );
-
-  const handleAddBookmark = useCallback(async () => {
-    if (!detail) {
-      return;
-    }
-    setActionBusy("bookmark");
-    const res = await bookmarksSave({
-      id: null,
-      game_id: detail.id,
-      ply: gamePly,
-      fen: activeFen,
-      title: bookmarkTitleDraft.trim() || `Ply ${gamePly}`,
-    });
-    if (!mountedRef.current) {
-      return;
-    }
-    setActionBusy(null);
-    if (res.ok) {
-      setBookmarkTitleDraft("");
-      const refreshed = await bookmarksList(detail.id);
-      if (refreshed.ok && mountedRef.current) {
-        setBookmarks(refreshed.data);
-      } else {
-        setBookmarks((prev) => [...prev, res.data]);
-      }
-      setActionMessage("Bookmark saved.");
-    } else {
-      setActionError(res.error);
-    }
-  }, [activeFen, bookmarkTitleDraft, detail, gamePly]);
-
-  const handleDeleteBookmark = useCallback(async (id: number) => {
-    const res = await bookmarksDelete(id);
-    if (!mountedRef.current) {
-      return;
-    }
-    setConfirmDeleteBmId(null);
-    if (res.ok) {
-      setBookmarks((prev) => prev.filter((b) => b.id !== id));
-    } else {
-      setActionError(res.error);
-    }
-  }, []);
 
   const handleAddTag = useCallback(async () => {
     if (!detail || !tagNameDraft.trim() || !tagValueDraft.trim()) {
@@ -2105,6 +2051,23 @@ export function ReviewScreen({
                 >
                   Export PGN
                 </button>
+                <button
+                  type="button"
+                  className="btn btn-compact"
+                  onClick={() =>
+                    window.dispatchEvent(
+                      new CustomEvent("chesslab:navigate", {
+                        detail: {
+                          screen: "training",
+                          tab: "free-board",
+                          fen: activeFen,
+                        },
+                      }),
+                    )
+                  }
+                >
+                  Open on free board
+                </button>
               </div>
             </div>
 
@@ -2363,6 +2326,7 @@ export function ReviewScreen({
                   lastMove={activeLastMove as [never, never] | null}
                   bestMove={bestMoveArrow}
                   playedMove={playedMoveArrow}
+                  classification={selectedAnalysis?.classification ?? null}
                   shapes={shapes}
                   onShapesChange={setShapes}
                   onMove={handleBoardMove}
@@ -2487,7 +2451,7 @@ export function ReviewScreen({
                     ["moves", "Moves"],
                     ["engine", "Engine lines"],
                     ["explanation", "Explanation"],
-                    ["notes", "Notes & Bookmarks"],
+                    ["notes", "Notes & Tags"],
                     ["time", "Time & Repertoire"],
                   ] as const
                 ).map(([tabId, label]) => (
@@ -3165,11 +3129,11 @@ export function ReviewScreen({
                 </div>
               )}
 
-              {/* TAB 4: Notes, Bookmarks, Tags, Saved Variations */}
+              {/* TAB 4: Notes, Tags, Saved Variations */}
               {activeTab === "notes" && (
                 <div
                   role="tabpanel"
-                  aria-label="Notes & Bookmarks"
+                  aria-label="Notes & Tags"
                   style={{
                     display: "flex",
                     flexDirection: "column",
@@ -3282,108 +3246,6 @@ export function ReviewScreen({
                                 onClick={() => setConfirmDeleteNoteId(n.id)}
                               >
                                 Delete
-                              </button>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-
-                  {/* Bookmarks */}
-                  <div
-                    style={{
-                      borderTop: "1px solid var(--border-subtle)",
-                      paddingTop: "10px",
-                    }}
-                  >
-                    <h3 className="card-title">Bookmarks</h3>
-                    <div style={{ display: "flex", gap: "6px" }}>
-                      <input
-                        type="text"
-                        aria-label="Bookmark title"
-                        placeholder="Bookmark title (optional)"
-                        value={bookmarkTitleDraft}
-                        onChange={(e) => setBookmarkTitleDraft(e.target.value)}
-                        style={{
-                          flex: 1,
-                          padding: "5px 8px",
-                          borderRadius: "var(--radius-sm)",
-                          border: "1px solid var(--border-strong)",
-                          backgroundColor: "var(--bg-code)",
-                          color: "var(--text-primary)",
-                        }}
-                      />
-                      <button
-                        type="button"
-                        className="btn btn-compact"
-                        disabled={actionBusy !== null}
-                        onClick={() => void handleAddBookmark()}
-                      >
-                        Bookmark position
-                      </button>
-                    </div>
-                    {bookmarks.length > 0 && (
-                      <ul
-                        style={{
-                          listStyle: "none",
-                          padding: 0,
-                          margin: "8px 0 0",
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: "4px",
-                        }}
-                      >
-                        {bookmarks.map((bm) => (
-                          <li
-                            key={bm.id}
-                            style={{
-                              display: "flex",
-                              justifyContent: "space-between",
-                              alignItems: "center",
-                              gap: "8px",
-                            }}
-                          >
-                            <button
-                              type="button"
-                              className="btn btn-compact"
-                              onClick={() => {
-                                if (bm.ply !== null) {
-                                  handleJumpToGamePly(bm.ply);
-                                }
-                              }}
-                            >
-                              {bm.title ?? bm.fen.slice(0, 20)}
-                              {bm.ply !== null
-                                ? ` (${formatMoveTag(bm.ply)})`
-                                : ""}
-                            </button>
-                            {confirmDeleteBmId === bm.id ? (
-                              <div style={{ display: "flex", gap: "4px" }}>
-                                <button
-                                  type="button"
-                                  className="btn btn-compact"
-                                  onClick={() =>
-                                    void handleDeleteBookmark(bm.id)
-                                  }
-                                >
-                                  Confirm
-                                </button>
-                                <button
-                                  type="button"
-                                  className="btn btn-compact"
-                                  onClick={() => setConfirmDeleteBmId(null)}
-                                >
-                                  Cancel
-                                </button>
-                              </div>
-                            ) : (
-                              <button
-                                type="button"
-                                className="btn btn-compact"
-                                onClick={() => setConfirmDeleteBmId(bm.id)}
-                              >
-                                Remove
                               </button>
                             )}
                           </li>

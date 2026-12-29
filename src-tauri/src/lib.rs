@@ -9,6 +9,7 @@ pub mod db;
 pub mod engine;
 pub mod error;
 pub mod explain;
+pub mod fetch;
 pub mod library;
 pub mod logging;
 pub mod motifs;
@@ -338,18 +339,14 @@ pub fn run() {
             commands::analytics_training::puzzles_record_attempt,
             commands::analytics_training::puzzles_stats,
             commands::analytics_training::puzzles_get,
-            // Tablebase & vision/OCR (11)
+            // Tablebase (4)
             commands::tablebase_vision::tablebase_scan,
             commands::tablebase_vision::tablebase_probe,
             commands::tablebase_vision::tablebase_best_moves,
             commands::tablebase_vision::tablebase_guidance,
-            commands::tablebase_vision::vision_load_traineddata,
-            commands::tablebase_vision::vision_detect_and_recognize,
-            commands::tablebase_vision::vision_calibrate_startpos,
-            commands::tablebase_vision::vision_manual_warp_recognize,
-            commands::tablebase_vision::vision_reconstruct_moves,
-            commands::tablebase_vision::vision_merge_fragments,
-            commands::tablebase_vision::vision_confirm_and_save,
+            // Online game fetch (user-initiated only, ADR-020) (2)
+            commands::fetch_games::fetch_games,
+            commands::fetch_games::fetch_cancel,
         ])
         .run(tauri::generate_context!())
         .expect("error while running CHESSLAB");

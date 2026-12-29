@@ -5,12 +5,14 @@
 pub mod analytics_training;
 pub mod chess_pgn;
 pub mod engine_analysis;
+pub mod fetch_games;
 pub mod library_backup;
 pub mod tablebase_vision;
 
 pub use analytics_training::*;
 pub use chess_pgn::*;
 pub use engine_analysis::*;
+pub use fetch_games::*;
 pub use library_backup::*;
 pub use tablebase_vision::*;
 
@@ -109,6 +111,8 @@ pub struct AppState {
     pub pipeline_control: PipelineControl,
     pub analysis_running: Arc<AtomicBool>,
     pub template_bank: Arc<Mutex<Option<TemplateBank>>>,
+    pub fetch_cancel: Arc<AtomicBool>,
+    pub fetch_etag_cache: Arc<tokio::sync::Mutex<crate::fetch::EtagCache>>,
 }
 
 impl AppState {
@@ -135,6 +139,8 @@ impl AppState {
             pipeline_control: PipelineControl::new(),
             analysis_running: Arc::new(AtomicBool::new(false)),
             template_bank: Arc::new(Mutex::new(None)),
+            fetch_cancel: Arc::new(AtomicBool::new(false)),
+            fetch_etag_cache: Arc::new(tokio::sync::Mutex::new(crate::fetch::EtagCache::new())),
         }
     }
 

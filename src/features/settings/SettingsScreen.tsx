@@ -53,7 +53,14 @@ import {
   tablebaseScan,
   updateSetting,
 } from "../../lib/ipc";
-import { useTheme } from "../../lib/theme";
+import {
+  getSoundSettings,
+  playSound,
+  prefersReducedMotion,
+  setSoundMuted,
+  setSoundVolume,
+} from "../../lib/sounds";
+import { BOARD_THEMES, useTheme } from "../../lib/theme";
 
 type SettingsTabId =
   "general" | "identities" | "engine" | "tablebase" | "thresholds" | "clbackup";
@@ -113,7 +120,7 @@ const KEYBOARD_SHORTCUTS = [
   { keys: "F", label: "Flip board" },
   { keys: "E", label: "Toggle engine" },
   { keys: "Esc", label: "Return to game" },
-  { keys: "Ctrl+V", label: "Paste PGN or image" },
+  { keys: "Ctrl+V", label: "Paste PGN" },
 ];
 
 type LoadState<T> =
@@ -130,7 +137,15 @@ interface DiagnosticsSnapshot {
 
 export function SettingsScreen() {
   const idPrefix = useId();
-  const { theme, setTheme, themePersistError } = useTheme();
+  const { theme, setTheme, themePersistError, boardTheme, setBoardTheme } =
+    useTheme();
+  const [soundMuted, setSoundMutedState] = useState(
+    () => getSoundSettings().muted,
+  );
+  const [soundVolume, setSoundVolumeState] = useState(
+    () => getSoundSettings().volume,
+  );
+  const reducedMotionActive = prefersReducedMotion();
   const [activeTab, setActiveTab] = useState<SettingsTabId>("general");
 
   // Existing General & Diagnostics state
@@ -960,7 +975,7 @@ export function SettingsScreen() {
           <h1 className="screen-title">Settings</h1>
           <p className="screen-subtitle">
             Appearance, identities, Stockfish engine options, Syzygy tablebases,
-            thresholds, `.clbackup` backups, diagnostics, and offline licences.
+            thresholds, .clbackup backups, diagnostics, and offline licences.
           </p>
         </div>
         <span className="pill pill--ok">Local-only</span>
@@ -1029,6 +1044,127 @@ export function SettingsScreen() {
                   Light theme
                 </button>
               </fieldset>
+
+              <fieldset
+                aria-label="Board theme selection"
+                style={{
+                  marginTop: 16,
+                  paddingTop: 12,
+                  borderTop: "1px solid var(--border-subtle)",
+                  borderLeft: "none",
+                  borderRight: "none",
+                  borderBottom: "none",
+                }}
+              >
+                <legend
+                  className="form-label"
+                  style={{ marginBottom: 8, padding: 0 }}
+                >
+                  Board theme
+                </legend>
+                <div className="btn-group" style={{ flexWrap: "wrap" }}>
+                  {BOARD_THEMES.map((bt) => (
+                    <button
+                      key={bt.id}
+                      type="button"
+                      className={
+                        boardTheme === bt.id ? "btn btn-primary" : "btn"
+                      }
+                      aria-pressed={boardTheme === bt.id}
+                      onClick={() => setBoardTheme(bt.id)}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 8,
+                      }}
+                    >
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          width: 18,
+                          height: 18,
+                          borderRadius: 4,
+                          border: "1px solid rgba(0,0,0,0.25)",
+                          background: `conic-gradient(${bt.darkHex} 90deg, ${bt.lightHex} 90deg 180deg, ${bt.darkHex} 180deg 270deg, ${bt.lightHex} 270deg)`,
+                          display: "inline-block",
+                        }}
+                      />
+                      <span>{bt.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+
+              <div
+                style={{
+                  marginTop: 16,
+                  paddingTop: 12,
+                  borderTop: "1px solid var(--border-subtle)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 10,
+                }}
+              >
+                <span className="form-label">Sound &amp; motion</span>
+                <div
+                  className="inline-row"
+                  style={{ flexWrap: "wrap", gap: 12 }}
+                >
+                  <label className="checkbox-row">
+                    <input
+                      type="checkbox"
+                      checked={!soundMuted}
+                      onChange={(e) => {
+                        const nextMuted = !e.target.checked;
+                        setSoundMutedState(nextMuted);
+                        setSoundMuted(nextMuted);
+                      }}
+                    />
+                    <span>Enable move sounds</span>
+                  </label>
+                  <label
+                    htmlFor={`${idPrefix}-sound-volume`}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 8,
+                      fontSize: 12,
+                      color: "var(--text-secondary)",
+                    }}
+                  >
+                    <span>Volume ({Math.round(soundVolume * 100)}%)</span>
+                    <input
+                      id={`${idPrefix}-sound-volume`}
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={5}
+                      disabled={soundMuted}
+                      value={Math.round(soundVolume * 100)}
+                      onChange={(e) => {
+                        const nextVol = Number(e.target.value) / 100;
+                        setSoundVolumeState(nextVol);
+                        setSoundVolume(nextVol);
+                      }}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="btn btn-compact"
+                    disabled={soundMuted || soundVolume <= 0}
+                    onClick={() => playSound("move")}
+                  >
+                    Test sound
+                  </button>
+                </div>
+                <p className="form-hint" style={{ margin: 0 }}>
+                  Sounds are generated offline with your computer&apos;s audio
+                  engine — zero copyrighted sound files. Animation status:{" "}
+                  {reducedMotionActive
+                    ? "Reduced motion enabled (following Windows setting)."
+                    : "Smooth 200 ms piece & eval bar transitions enabled."}
+                </p>
+              </div>
             </section>
 
             <section className="card" aria-labelledby="shortcuts-heading">
@@ -1567,7 +1703,7 @@ export function SettingsScreen() {
         </div>
       )}
 
-      {/* TAB 2: Identities (Part 3.1) */}
+      {/* TAB 2: Identities */}
       {activeTab === "identities" && (
         <section
           className="card stack-md"
@@ -1795,7 +1931,7 @@ export function SettingsScreen() {
         </section>
       )}
 
-      {/* TAB 3: Engine (Part 4.1, 4.7, 13) */}
+      {/* TAB 3: Engine */}
       {activeTab === "engine" && (
         <section className="card stack-md" role="tabpanel" aria-label="Engine">
           <div className="inline-row-between">
@@ -2019,7 +2155,7 @@ export function SettingsScreen() {
               </div>
               <span className="form-hint">
                 Warning: Only use trusted local UCI binaries. CHESSLAB verifies
-                the binary with a `uci` / `uciok` handshake before searching.
+                the binary with a uci / uciok handshake before searching.
               </span>
             </div>
           </div>
@@ -2080,7 +2216,7 @@ export function SettingsScreen() {
         </section>
       )}
 
-      {/* TAB 4: Syzygy Tablebases (F6) */}
+      {/* TAB 4: Syzygy Tablebases */}
       {activeTab === "tablebase" && (
         <section
           className="card stack-md"
@@ -2088,7 +2224,7 @@ export function SettingsScreen() {
           aria-label="Syzygy Tablebases"
         >
           <h2 className="card-title" style={{ margin: 0 }}>
-            Local Syzygy Tablebases (F6)
+            Local Syzygy Tablebases
           </h2>
 
           {tbGuidance?.status === "ready" && (
@@ -2285,9 +2421,9 @@ export function SettingsScreen() {
             Classification &amp; Time Trouble Thresholds
           </h2>
           <p className="card-text">
-            Edit versioned classification thresholds (Part 5.4) and F7
-            time-trouble cutoffs as JSON. Reclassify analysed games afterwards
-            without re-running Stockfish.
+            Edit versioned classification thresholds and time-trouble cutoffs as
+            JSON. Reclassify analysed games afterwards without re-running
+            Stockfish.
           </p>
 
           {thresholdsError && (
@@ -2308,7 +2444,7 @@ export function SettingsScreen() {
           <div className="form-grid">
             <div className="form-field">
               <label className="form-label" htmlFor={`${idPrefix}-cls-json`}>
-                Classification config JSON (`classification_config`)
+                Classification config JSON
               </label>
               <textarea
                 id={`${idPrefix}-cls-json`}
@@ -2350,7 +2486,7 @@ export function SettingsScreen() {
 
             <div className="form-field">
               <label className="form-label" htmlFor={`${idPrefix}-tt-json`}>
-                Time trouble config JSON (`time_trouble_config`)
+                Time trouble config JSON
               </label>
               <textarea
                 id={`${idPrefix}-tt-json`}
@@ -2393,7 +2529,7 @@ export function SettingsScreen() {
         </section>
       )}
 
-      {/* TAB 6: Full .clbackup Backup, Verify, Restore & Exports (Part 15.2) */}
+      {/* TAB 6: Full .clbackup Backup, Verify, Restore & Exports */}
       {activeTab === "clbackup" && (
         <div
           className="stack-md"
@@ -2417,7 +2553,7 @@ export function SettingsScreen() {
 
           <section className="card stack-md">
             <h2 className="card-title" style={{ margin: 0 }}>
-              Create Full `.clbackup` Archive
+              Create Full .clbackup Archive
             </h2>
             <p className="form-hint">
               Creates a checksummed zip containing SQLite database snapshot,
@@ -2490,7 +2626,7 @@ export function SettingsScreen() {
 
           <section className="card stack-md">
             <h2 className="card-title" style={{ margin: 0 }}>
-              Verify &amp; Restore `.clbackup` Archive
+              Verify &amp; Restore .clbackup Archive
             </h2>
             <div className="inline-row">
               <input
@@ -2580,6 +2716,46 @@ export function SettingsScreen() {
                 )}
               </div>
             )}
+          </section>
+
+          <section className="card stack-md">
+            <div className="inline-row-between">
+              <h2 className="card-title" style={{ margin: 0 }}>
+                Google Drive Backup (Optional)
+              </h2>
+              <span className="pill">Not connected</span>
+            </div>
+            <p className="form-hint" style={{ margin: 0 }}>
+              CHESSLAB works completely offline without signing in. When
+              configured, this feature uploads only a verified .clbackup archive
+              (never your live database), keeps the last 5 backups, uses the
+              minimal Google Drive file permission (no billing account needed),
+              and stores your sign-in token in Windows Credential Manager.
+            </p>
+            <div className="btn-group" style={{ flexWrap: "wrap" }}>
+              <button type="button" className="btn btn-primary" disabled>
+                Connect Google Drive
+              </button>
+              <button type="button" className="btn" disabled>
+                Back up now
+              </button>
+              <button type="button" className="btn" disabled>
+                Restore from Drive
+              </button>
+              <button type="button" className="btn" disabled>
+                Disconnect
+              </button>
+              <label className="checkbox-row" style={{ marginLeft: 8 }}>
+                <input type="checkbox" disabled />
+                <span>Weekly automatic backup</span>
+              </label>
+            </div>
+            <p className="form-hint" style={{ margin: 0 }}>
+              One-time setup required before connecting: follow the
+              plain-English guide in docs/GOOGLE_DRIVE_SETUP.md to create your
+              own free Google Desktop OAuth client (never commit secrets to
+              GitHub).
+            </p>
           </section>
 
           <section className="card stack-md">

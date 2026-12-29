@@ -30,18 +30,109 @@
   margin: auto;
 }
 
-/* Original muted slate-sage & warm-stone board palette (no proprietary assets) */
+/* Board theme colour tokens (3 offline themes: Sage & Stone, Classic Wood, Slate Blue) */
+.chesslab-board-frame,
+:root[data-board-theme="sage"] .chesslab-board-frame {
+  --board-light: #d9d6cc;
+  --board-dark: #6f8679;
+  --board-coord-on-light: #36453e;
+  --board-coord-on-dark: #f3f1ea;
+}
+
+:root[data-board-theme="wood"] .chesslab-board-frame {
+  --board-light: #e8cfa6;
+  --board-dark: #9b6b43;
+  --board-coord-on-light: #5c3a1e;
+  --board-coord-on-dark: #fdf5e8;
+}
+
+:root[data-board-theme="slate"] .chesslab-board-frame {
+  --board-light: #dce3ea;
+  --board-dark: #5f748c;
+  --board-coord-on-light: #2d3e52;
+  --board-coord-on-dark: #f2f6fa;
+}
+
+/* Original muted board palette (no proprietary assets) */
 .chesslab-board-frame cg-board {
-  background-color: #d9d6cc;
+  background-color: var(--board-light);
   background-image: conic-gradient(
-    #6f8679 90deg,
-    #d9d6cc 90deg 180deg,
-    #6f8679 180deg 270deg,
-    #d9d6cc 270deg
+    var(--board-dark) 90deg,
+    var(--board-light) 90deg 180deg,
+    var(--board-dark) 180deg 270deg,
+    var(--board-light) 270deg
   );
   background-size: 25% 25%;
   background-position: 0 0;
   background-repeat: repeat;
+}
+
+/* Drag shadow for tactile piece movement */
+.chesslab-board-frame .cg-wrap piece.dragging {
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+  z-index: 10;
+}
+
+/* Move classification badge placed on the top-right corner of the destination square */
+.chesslab-move-badge {
+  position: absolute;
+  width: 12.5%;
+  height: 12.5%;
+  pointer-events: none;
+  z-index: 8;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 2px;
+  box-sizing: border-box;
+}
+
+.chesslab-move-badge__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  border-radius: 999px;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.chesslab-move-badge__pill--brilliant {
+  background-color: #169a8f;
+}
+.chesslab-move-badge__pill--great {
+  background-color: #3f7ec8;
+}
+.chesslab-move-badge__pill--best {
+  background-color: #2f9e5b;
+}
+.chesslab-move-badge__pill--excellent {
+  background-color: #4aa36c;
+}
+.chesslab-move-badge__pill--good {
+  background-color: #6b8e6b;
+}
+.chesslab-move-badge__pill--book {
+  background-color: #8c6d46;
+}
+.chesslab-move-badge__pill--inaccuracy {
+  background-color: #c9921e;
+}
+.chesslab-move-badge__pill--mistake {
+  background-color: #d97324;
+}
+.chesslab-move-badge__pill--blunder {
+  background-color: #c93b3b;
+}
+.chesslab-move-badge__pill--missed_win {
+  background-color: #b8425e;
 }
 
 /* Chessground square highlight overlays */
@@ -143,11 +234,11 @@
 }
 
 .chesslab-board-frame .cg-wrap coords coord.coord-light {
-  color: #36453e;
+  color: var(--board-coord-on-light, #36453e);
 }
 
 .chesslab-board-frame .cg-wrap coords coord.coord-dark {
-  color: #f3f1ea;
+  color: var(--board-coord-on-dark, #f3f1ea);
 }
 
 /* Wikimedia Commons cburnett piece SVGs (GPL-2.0-or-later) */
@@ -306,13 +397,20 @@
 .chesslab-eval-bar__black {
   background-color: #20262e;
   width: 100%;
-  transition: height 180ms ease;
+  transition: height 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .chesslab-eval-bar__white {
   background-color: #eef2f5;
   width: 100%;
-  transition: height 180ms ease;
+  transition: height 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chesslab-eval-bar__black,
+  .chesslab-eval-bar__white {
+    transition: none;
+  }
 }
 
 .chesslab-eval-bar__midline {
@@ -403,11 +501,11 @@
   padding: 0;
   line-height: 1;
   cursor: pointer;
-  background-color: #d9d6cc;
+  background-color: var(--board-light, #d9d6cc);
 }
 
 .chesslab-setup__square--dark {
-  background-color: #6f8679;
+  background-color: var(--board-dark, #6f8679);
 }
 
 .chesslab-setup__square:hover {
@@ -434,7 +532,7 @@
   font-size: 9px;
   font-weight: 700;
   line-height: 1;
-  color: #36453e;
+  color: var(--board-coord-on-light, #36453e);
   pointer-events: none;
 }
 
@@ -446,13 +544,13 @@
   font-size: 9px;
   font-weight: 700;
   line-height: 1;
-  color: #36453e;
+  color: var(--board-coord-on-light, #36453e);
   pointer-events: none;
 }
 
 .chesslab-setup__square--dark .chesslab-setup__coord-rank,
 .chesslab-setup__square--dark .chesslab-setup__coord-file {
-  color: #f3f1ea;
+  color: var(--board-coord-on-dark, #f3f1ea);
 }
 
 .chesslab-setup__palette-row {

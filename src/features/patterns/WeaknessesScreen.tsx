@@ -471,8 +471,8 @@ export function WeaknessesScreen({ onNavigate }: WeaknessesScreenProps = {}) {
           <h1 className="screen-title">Weaknesses</h1>
           <p className="screen-subtitle">
             Recurring confirmed motifs across completely analysed games. Every
-            label obeys F2 evidence thresholds so small samples are never
-            dressed up as weaknesses.
+            label requires enough evidence so small samples are never dressed up
+            as weaknesses.
           </p>
         </div>
         <button
@@ -619,13 +619,13 @@ export function WeaknessesScreen({ onNavigate }: WeaknessesScreenProps = {}) {
                 color: "var(--text-muted)",
               }}
             >
-              F2 rule: A motif is called a <strong>Weakness</strong> only with ≥{" "}
+              A pattern is called a <strong>Weakness</strong> only with ≥{" "}
               {WEAKNESS_MIN_ANALYSED_GAMES} analysed games, ≥{" "}
               {WEAKNESS_MIN_OCCURRENCES} occurrences, and ≥{" "}
               {WEAKNESS_MIN_DISTINCT_GAMES} distinct games. Below threshold, raw
               counts are shown labelled{" "}
-              <strong className="mono">"too little data"</strong>. Only{" "}
-              <code>confirmed</code> engine-line motifs feed statistics.
+              <strong className="mono">"too little data"</strong>. Only
+              confirmed engine-line motifs feed statistics.
             </p>
           </section>
 

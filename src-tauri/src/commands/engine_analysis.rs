@@ -12,13 +12,18 @@ use tauri::Emitter;
 use ts_rs::TS;
 
 use crate::analysis::{
-    AnalysisJob, AnalysisProgress, BatchEnqueueResult, CacheReuseMode, PipelineOptions,
+    AnalysisJob, AnalysisProgress, BatchEnqueueResult, CacheReuseMode, JobStatus, PipelineOptions,
     PipelineRunSummary, ProgressEmitter, QueueSummary, ReclassifySummary, cancel_job,
     clear_all_engine_evals, clear_unreferenced_engine_evals, engine_eval_count, enqueue_batch,
-    enqueue_game, list_queue_jobs, pause_job, queue_summary, reclassify_run, resume_job,
+    enqueue_game, get_job, list_queue_jobs, pause_job, queue_summary, reclassify_run, resume_job,
     retry_job, run_next_queued_job, update_job_priority,
 };
 use crate::classify::ClassificationConfig;
+use crate::db::settings::{KEY_ENGINE_HASH_MB, KEY_ENGINE_THREADS, KEY_SYZYGY_PATH, get_setting};
+use crate::engine::config::{
+    DEFAULT_FALLBACK_RAM_MB, MAX_SAFE_DESKTOP_HASH_MB, clamp_safe_hash_mb, clamp_safe_threads,
+    default_hash_mb, default_threads,
+};
 use crate::engine::{
     AnalysisProfile, EngineConfig, EngineEvent, EngineHandle, EngineInfo, EngineOptions,
     EngineState, JobPriority, PvLine, SearchOutcome, SearchRequest, SearchResult,
@@ -248,6 +253,58 @@ fn spawn_engine_forwarder(app: tauri::AppHandle, handle: Arc<EngineHandle>) {
     });
 }
 
+fn logical_cpu_count() -> usize {
+    std::thread::available_parallelism()
+        .map(std::num::NonZeroUsize::get)
+        .unwrap_or(2)
+}
+
+fn load_engine_options_from_settings(state: &AppState) -> EngineOptions {
+    let logical = logical_cpu_count();
+    let mut options = EngineOptions {
+        threads: default_threads(logical),
+        hash_mb: default_hash_mb(DEFAULT_FALLBACK_RAM_MB),
+        syzygy_path: None,
+        show_wdl: true,
+    };
+
+    let Ok(db) = require_db(state) else {
+        return options;
+    };
+    let loaded = db.read(|conn| {
+        let threads = get_setting(conn, KEY_ENGINE_THREADS)
+            .ok()
+            .and_then(|entry| serde_json::from_str::<u32>(&entry.value_json).ok());
+        let hash_mb = get_setting(conn, KEY_ENGINE_HASH_MB)
+            .ok()
+            .and_then(|entry| serde_json::from_str::<u32>(&entry.value_json).ok());
+        let syzygy = get_setting(conn, KEY_SYZYGY_PATH)
+            .ok()
+            .and_then(|entry| serde_json::from_str::<Option<String>>(&entry.value_json).ok())
+            .flatten();
+        Ok((threads, hash_mb, syzygy))
+    });
+
+    if let Ok((threads_opt, hash_opt, syzygy_opt)) = loaded {
+        if let Some(threads) = threads_opt {
+            options.threads = clamp_safe_threads(threads, logical);
+        }
+        if let Some(hash_mb) = hash_opt {
+            options.hash_mb = clamp_safe_hash_mb(hash_mb, MAX_SAFE_DESKTOP_HASH_MB);
+        }
+        if let Some(raw_tb) = syzygy_opt {
+            let trimmed = raw_tb.trim();
+            if !trimmed.is_empty()
+                && let Ok(valid_tb) = super::validate_existing_dir_path(trimmed, "Syzygy path")
+            {
+                options.syzygy_path = Some(valid_tb);
+            }
+        }
+    }
+
+    options
+}
+
 async fn ensure_engine_handle(
     app: &tauri::AppHandle,
     state: &AppState,
@@ -258,13 +315,14 @@ async fn ensure_engine_handle(
         return Ok(Arc::clone(existing));
     }
     let binary_path = resolve_engine_path(state, start_req.and_then(|r| r.binary_path.as_deref()))?;
-    let mut options = EngineOptions::default();
+    let logical = logical_cpu_count();
+    let mut options = load_engine_options_from_settings(state);
     if let Some(req) = start_req {
         if let Some(threads) = req.threads {
-            options.threads = threads;
+            options.threads = clamp_safe_threads(threads, logical);
         }
         if let Some(hash_mb) = req.hash_mb {
-            options.hash_mb = hash_mb;
+            options.hash_mb = clamp_safe_hash_mb(hash_mb, MAX_SAFE_DESKTOP_HASH_MB);
         }
         if let Some(ref tb_path) = req.syzygy_path {
             let trimmed = tb_path.trim();
@@ -395,10 +453,7 @@ pub async fn engine_cancel(
     };
     match generation {
         Some(gen_id) => h.cancel(gen_id).await,
-        None => {
-            h.cancel_all().await?;
-            Ok(true)
-        }
+        None => Ok(h.cancel_interactive().await? > 0),
     }
 }
 
@@ -409,23 +464,29 @@ pub async fn engine_reconfigure(
     request: EngineReconfigureRequest,
 ) -> AppResult<()> {
     let handle = ensure_engine_handle(&app, &state, None).await?;
-    let mut opts = EngineOptions::default();
-    if let Some(threads) = request.threads {
-        opts.threads = threads;
-    }
-    if let Some(hash_mb) = request.hash_mb {
-        opts.hash_mb = hash_mb;
-    }
-    if let Some(show_wdl) = request.show_wdl {
-        opts.show_wdl = show_wdl;
-    }
-    if let Some(ref tb_path) = request.syzygy_path {
-        let trimmed = tb_path.trim();
-        if !trimmed.is_empty() {
-            opts.syzygy_path = Some(super::validate_existing_dir_path(trimmed, "Syzygy path")?);
+    let logical = logical_cpu_count();
+    let threads = request.threads.map(|t| clamp_safe_threads(t, logical));
+    let hash_mb = request
+        .hash_mb
+        .map(|h| clamp_safe_hash_mb(h, MAX_SAFE_DESKTOP_HASH_MB));
+    let syzygy_path = match request.syzygy_path {
+        None => None,
+        Some(raw) => {
+            let trimmed = raw.trim();
+            if trimmed.is_empty() {
+                Some(None)
+            } else {
+                Some(Some(super::validate_existing_dir_path(
+                    trimmed,
+                    "Syzygy path",
+                )?))
+            }
         }
-    }
-    handle.reconfigure(opts).await
+    };
+    let _ = handle
+        .reconfigure_partial(threads, hash_mb, syzygy_path, request.show_wdl)
+        .await?;
+    Ok(())
 }
 
 #[tauri::command]
@@ -467,10 +528,25 @@ pub fn analysis_queue_summary(state: tauri::State<'_, AppState>) -> AppResult<Qu
 }
 
 #[tauri::command]
-pub fn analysis_pause(state: tauri::State<'_, AppState>, job_id: i64) -> AppResult<AnalysisJob> {
-    state.pipeline_control.request_pause();
+pub async fn analysis_pause(
+    state: tauri::State<'_, AppState>,
+    job_id: i64,
+) -> AppResult<AnalysisJob> {
     let db = require_db(&state)?;
-    db.write(move |conn| pause_job(conn, job_id))
+    let was_running = db
+        .read(move |conn| get_job(conn, job_id))
+        .is_ok_and(|job| job.status == JobStatus::Running);
+    if was_running {
+        state.pipeline_control.request_pause();
+    }
+    let updated = db.write(move |conn| pause_job(conn, job_id))?;
+    if was_running {
+        let maybe_handle = state.engine.lock().await.clone();
+        if let Some(h) = maybe_handle {
+            let _ = h.cancel_batch().await;
+        }
+    }
+    Ok(updated)
 }
 
 #[tauri::command]
@@ -481,10 +557,25 @@ pub fn analysis_resume(state: tauri::State<'_, AppState>, job_id: i64) -> AppRes
 }
 
 #[tauri::command]
-pub fn analysis_cancel(state: tauri::State<'_, AppState>, job_id: i64) -> AppResult<AnalysisJob> {
-    state.pipeline_control.request_cancel();
+pub async fn analysis_cancel(
+    state: tauri::State<'_, AppState>,
+    job_id: i64,
+) -> AppResult<AnalysisJob> {
     let db = require_db(&state)?;
-    db.write(move |conn| cancel_job(conn, job_id))
+    let was_running = db
+        .read(move |conn| get_job(conn, job_id))
+        .is_ok_and(|job| job.status == JobStatus::Running);
+    if was_running {
+        state.pipeline_control.request_cancel();
+    }
+    let updated = db.write(move |conn| cancel_job(conn, job_id))?;
+    if was_running {
+        let maybe_handle = state.engine.lock().await.clone();
+        if let Some(h) = maybe_handle {
+            let _ = h.cancel_batch().await;
+        }
+    }
+    Ok(updated)
 }
 
 #[tauri::command]

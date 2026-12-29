@@ -7,12 +7,8 @@ export type ScreenId =
   | "import"
   | "library"
   | "review"
-  | "position-explorer"
   | "training"
-  | "repertoire"
-  | "progress"
-  | "weaknesses"
-  | "bookmarks-journal"
+  | "my-insights"
   | "queue"
   | "settings";
 
@@ -24,7 +20,7 @@ export interface AppRoute {
 }
 
 /**
- * Canonical 12-screen navigation matching `docs/SPEC.md` Part 9 verbatim.
+ * Primary sidebar navigation routes.
  * Every screen is lazily imported so unused views stay out of the startup chunk.
  */
 export const APP_ROUTES: readonly AppRoute[] = [
@@ -63,63 +59,27 @@ export const APP_ROUTES: readonly AppRoute[] = [
     })),
   },
   {
-    id: "position-explorer",
-    label: "Position Explorer",
-    glyph: "05",
-    Component: lazy(async () => ({
-      default: (await import("../features/board/PositionExplorerScreen"))
-        .PositionExplorerScreen,
-    })),
-  },
-  {
     id: "training",
     label: "Training",
-    glyph: "06",
+    glyph: "05",
     Component: lazy(async () => ({
       default: (await import("../features/training/TrainingScreen"))
         .TrainingScreen,
     })),
   },
   {
-    id: "repertoire",
-    label: "Repertoire",
-    glyph: "07",
+    id: "my-insights",
+    label: "My Insights",
+    glyph: "06",
     Component: lazy(async () => ({
-      default: (await import("../features/repertoire/RepertoireScreen"))
-        .RepertoireScreen,
-    })),
-  },
-  {
-    id: "progress",
-    label: "Progress",
-    glyph: "08",
-    Component: lazy(async () => ({
-      default: (await import("../features/progress/ProgressScreen"))
-        .ProgressScreen,
-    })),
-  },
-  {
-    id: "weaknesses",
-    label: "Weaknesses",
-    glyph: "09",
-    Component: lazy(async () => ({
-      default: (await import("../features/patterns/WeaknessesScreen"))
-        .WeaknessesScreen,
-    })),
-  },
-  {
-    id: "bookmarks-journal",
-    label: "Bookmarks & Journal",
-    glyph: "10",
-    Component: lazy(async () => ({
-      default: (await import("../features/library/BookmarksJournalScreen"))
-        .BookmarksJournalScreen,
+      default: (await import("../features/insights/MyInsightsScreen"))
+        .MyInsightsScreen,
     })),
   },
   {
     id: "queue",
     label: "Queue",
-    glyph: "11",
+    glyph: "07",
     Component: lazy(async () => ({
       default: (await import("../features/review/QueueScreen")).QueueScreen,
     })),
@@ -127,7 +87,7 @@ export const APP_ROUTES: readonly AppRoute[] = [
   {
     id: "settings",
     label: "Settings",
-    glyph: "12",
+    glyph: "08",
     Component: lazy(async () => ({
       default: (await import("../features/settings/SettingsScreen"))
         .SettingsScreen,

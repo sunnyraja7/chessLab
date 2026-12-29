@@ -599,7 +599,20 @@ pub fn requeue_job_after_cancel(
     Ok(updated)
 }
 
-/// Re-queues a `failed` job preserving `next_ply` and cumulative `attempts`.
+/// Formats a job failure message with both its reason and actionable recovery step.
+#[must_use]
+pub fn format_error_with_recovery(err: &AppError) -> String {
+    let msg = err.message.trim();
+    let rec = err.recovery.trim();
+    if rec.is_empty() || msg.contains(rec) {
+        msg.to_string()
+    } else {
+        format!("{msg} Next step: {rec}")
+    }
+}
+
+/// Re-queues a `failed` job preserving `next_ply` and cumulative `attempts`,
+/// while clearing `last_error` so resumed progress starts with a clean status.
 /// Respects `one_active_job` if another active job already exists for the game.
 pub fn retry_job(conn: &mut Connection, job_id: i64) -> AppResult<AnalysisJob> {
     let now_ts = format_utc_rfc3339(SystemTime::now());
@@ -616,7 +629,9 @@ pub fn retry_job(conn: &mut Connection, job_id: i64) -> AppResult<AnalysisJob> {
     }
 
     let update_res = tx.execute(
-        "UPDATE analysis_jobs SET status = 'queued', updated_at = ?1 WHERE id = ?2;",
+        "UPDATE analysis_jobs \
+         SET status = 'queued', last_error = NULL, updated_at = ?1 \
+         WHERE id = ?2;",
         params![&now_ts, job_id],
     );
     if let Err(err) = update_res {

@@ -2364,7 +2364,7 @@ export function ProgressScreen({ onNavigate }: ProgressScreenProps = {}) {
         </>
       )}
 
-      {/* Compare Two Games Tab (Phase 8 C) */}
+      {/* Compare Two Games Tab */}
       {activeTab === "compare" && (
         <section
           className="card"
@@ -2667,7 +2667,7 @@ export function ProgressScreen({ onNavigate }: ProgressScreenProps = {}) {
         </section>
       )}
 
-      {/* Opponent Analysis Tab (Phase 8 H) */}
+      {/* Opponent Analysis Tab */}
       {activeTab === "opponent" && (
         <section
           className="card"

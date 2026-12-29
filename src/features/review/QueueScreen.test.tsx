@@ -161,7 +161,8 @@ const JOBS: AnalysisJob[] = [
     status: "failed",
     next_ply: 4,
     attempts: 2,
-    last_error: "Engine exited unexpectedly",
+    last_error:
+      "Engine exited unexpectedly. Next step: Click Retry to resume from ply 4.",
     created_at: "2026-12-28T08:00:00Z",
     updated_at: "2026-12-28T08:15:00Z",
   },
@@ -448,12 +449,16 @@ describe("QueueScreen", () => {
         run_id: 9,
         game_id: 101,
         stage: "running",
+        profile_label: "Deep",
         done_plies: 15,
         total_plies: 30,
+        position_index: 16,
         current_ply: 16,
         depth: 18,
         nodes: 500000,
         nps: 250000,
+        elapsed_ms: 45000,
+        eta_seconds: null,
         cache_hit: false,
         message: "Evaluating middlegame",
       });
@@ -464,6 +469,72 @@ describe("QueueScreen", () => {
     });
     expect(bar.getAttribute("aria-valuenow")).toBe("15");
     expect(bar.getAttribute("aria-valuemax")).toBe("30");
+
+    const liveSection = screen.getByRole("region", {
+      name: "Live analysis progress",
+    });
+    expect(liveSection.textContent).toContain("Deep");
+    expect(liveSection.textContent).toContain("Position 16 of 30");
+    expect(liveSection.textContent).toContain("ETA Calculating…");
+    expect(liveSection.textContent).toContain("Elapsed 45s");
+
+    // Live mid-ply search_progress updates depth/nodes/nps without freezing
+    act(() => {
+      engineHandler?.({
+        kind: "search_progress",
+        generation: 1,
+        position_key: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -",
+        depth: 22,
+        seldepth: 30,
+        nodes: 4200000,
+        nps: 520000,
+        time_ms: 8000,
+        lines: [],
+      });
+    });
+    expect(liveSection.textContent).toContain("Depth 22");
+    expect(liveSection.textContent).toContain(
+      `${(4200000).toLocaleString()} nodes`,
+    );
+    expect(liveSection.textContent).toContain(
+      `${(520000).toLocaleString()} nps`,
+    );
+
+    // Measured ETA displays formatted time and clears mid-ply override on search_completed
+    act(() => {
+      engineHandler?.({
+        kind: "search_completed",
+        generation: 1,
+        position_key: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -",
+        result: {} as never,
+      });
+      progressHandler?.({
+        job_id: 1,
+        run_id: 9,
+        game_id: 101,
+        stage: "running",
+        profile_label: "Maximum",
+        done_plies: 16,
+        total_plies: 30,
+        position_index: 17,
+        current_ply: 17,
+        depth: 20,
+        nodes: 1200000,
+        nps: 300000,
+        elapsed_ms: 125000,
+        eta_seconds: 135,
+        cache_hit: false,
+        message: null,
+      });
+    });
+    expect(liveSection.textContent).toContain("Maximum");
+    expect(liveSection.textContent).toContain("Position 17 of 30");
+    expect(liveSection.textContent).toContain("ETA 2m 15s");
+    expect(liveSection.textContent).toContain("Depth 20");
+
+    // Failed job shows error reason and Next step recovery hint separately
+    expect(screen.getByText("Engine exited unexpectedly")).toBeTruthy();
+    expect(screen.getByText(/Click Retry to resume from ply 4\./)).toBeTruthy();
 
     act(() => {
       engineHandler?.({

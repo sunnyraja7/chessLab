@@ -33,6 +33,9 @@ pub const DEFAULT_READY_TIMEOUT: Duration = Duration::from_secs(60);
 pub const DEFAULT_STOP_GRACE_TIMEOUT: Duration = Duration::from_secs(5);
 pub const DEFAULT_SHUTDOWN_GRACE_TIMEOUT: Duration = Duration::from_secs(2);
 pub const DEFAULT_SEARCH_TIMEOUT: Duration = Duration::from_secs(120);
+pub const DEFAULT_SEARCH_STALL_TIMEOUT: Duration = Duration::from_secs(90);
+pub const DEFAULT_FALLBACK_RAM_MB: u64 = 4_096;
+pub const MAX_SAFE_DESKTOP_HASH_MB: u32 = 2_048;
 pub const DEFAULT_CRASH_WINDOW: Duration = Duration::from_secs(300);
 pub const DEFAULT_MAX_CRASHES_IN_WINDOW: usize = 3;
 pub const DEFAULT_MAX_JOB_ATTEMPTS: usize = 2;
@@ -182,6 +185,26 @@ pub fn default_hash_mb(total_ram_mb: u64) -> u32 {
     u32::try_from(clamped).unwrap_or(1024)
 }
 
+/// Clamps requested engine threads to keep at least one logical CPU free for the UI
+/// on multi-core machines (`1..=max(1, logical_cpus - 1)`).
+#[must_use]
+pub fn clamp_safe_threads(requested: u32, logical_cpus: usize) -> u32 {
+    if logical_cpus <= 1 {
+        return 1;
+    }
+    let max_allowed = u32::try_from(logical_cpus.saturating_sub(1)).unwrap_or(u32::MAX);
+    requested.clamp(1, max_allowed.max(1))
+}
+
+/// Clamps requested hash size in MB to a safe desktop range (`16..=max_mb`, or `1..=max_mb`
+/// when `max_mb < 16`) so accidental large values cannot exhaust system memory.
+#[must_use]
+pub fn clamp_safe_hash_mb(requested: u32, max_mb: u32) -> u32 {
+    let upper = max_mb.max(1);
+    let lower = 16.min(upper);
+    requested.clamp(lower, upper)
+}
+
 /// Runtime UCI engine options configurable from Settings.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EngineOptions {
@@ -243,7 +266,10 @@ pub struct EngineConfig {
     pub ready_timeout: Duration,
     pub stop_grace_timeout: Duration,
     pub shutdown_grace_timeout: Duration,
+    /// Legacy alias kept for compatibility; only per-request `timeout` enforces a wall-clock cap.
     pub search_timeout: Duration,
+    /// Maximum allowed silence (no stdout line) during a search before stall recovery triggers.
+    pub search_stall_timeout: Duration,
     pub crash_window: Duration,
     pub max_crashes_in_window: usize,
     pub max_job_attempts: usize,
@@ -262,6 +288,7 @@ impl EngineConfig {
             stop_grace_timeout: DEFAULT_STOP_GRACE_TIMEOUT,
             shutdown_grace_timeout: DEFAULT_SHUTDOWN_GRACE_TIMEOUT,
             search_timeout: DEFAULT_SEARCH_TIMEOUT,
+            search_stall_timeout: DEFAULT_SEARCH_STALL_TIMEOUT,
             crash_window: DEFAULT_CRASH_WINDOW,
             max_crashes_in_window: DEFAULT_MAX_CRASHES_IN_WINDOW,
             max_job_attempts: DEFAULT_MAX_JOB_ATTEMPTS,

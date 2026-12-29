@@ -3,7 +3,6 @@
 import {
   type ComponentType,
   type LazyExoticComponent,
-  lazy,
   Suspense,
   useCallback,
   useEffect,
@@ -29,21 +28,26 @@ import { ShortcutProvider, useShortcut } from "../lib/shortcuts";
 import { ThemeProvider } from "../lib/theme";
 import { APP_ROUTES, type ScreenId } from "./routes";
 
-export type ShellScreenId = ScreenId | "vision";
+export type ShellScreenId = ScreenId;
 
 export interface ChesslabNavigateDetail {
   screen?: string;
   gameId?: number | null;
   ply?: number | null;
   fen?: string | null;
+  tab?: string | null;
+  practiceFen?: string | null;
+  practiceGameId?: number | null;
+  practicePly?: number | null;
+  practiceQueue?: readonly unknown[] | null;
 }
 
 interface NavContext {
   gameId: number | null;
   ply: number | null;
   fen: string | null;
+  tab: string | null;
   nonce: number;
-  pastedImage: File | null;
 }
 
 interface ShellRoute {
@@ -53,59 +57,55 @@ interface ShellRoute {
   Component: LazyExoticComponent<ComponentType<Record<string, unknown>>>;
 }
 
-const VisionScreenLazy = lazy(async () => ({
-  default: (await import("../features/vision/VisionScreen")).VisionScreen,
-})) as LazyExoticComponent<ComponentType<Record<string, unknown>>>;
-
-const SHELL_ROUTES: readonly ShellRoute[] = [
-  ...APP_ROUTES.map((route) => ({
-    id: route.id as ShellScreenId,
-    label: route.label,
-    glyph: route.glyph,
-    Component: route.Component as LazyExoticComponent<
-      ComponentType<Record<string, unknown>>
-    >,
-  })),
-  {
-    id: "vision",
-    label: "Screenshot Import",
-    glyph: "13",
-    Component: VisionScreenLazy,
-  },
-];
+const SHELL_ROUTES: readonly ShellRoute[] = APP_ROUTES.map((route) => ({
+  id: route.id,
+  label: route.label,
+  glyph: route.glyph,
+  Component: route.Component as LazyExoticComponent<
+    ComponentType<Record<string, unknown>>
+  >,
+}));
 
 function resolveScreenId(raw?: string): ShellScreenId | null {
   if (!raw) {
     return null;
   }
   const normalized = raw.trim().toLowerCase();
+  if (normalized === "explorer" || normalized === "position-explorer") {
+    return "training";
+  }
   if (
-    normalized === "vision" ||
-    normalized === "screenshot" ||
-    normalized === "screenshot-import" ||
-    normalized === "screenshots"
+    normalized === "progress" ||
+    normalized === "weaknesses" ||
+    normalized === "insights"
   ) {
-    return "vision";
-  }
-  if (normalized === "explorer") {
-    return "position-explorer";
-  }
-  if (normalized === "bookmarks" || normalized === "journal") {
-    return "bookmarks-journal";
+    return "my-insights";
   }
   const match = SHELL_ROUTES.find((route) => route.id === normalized);
   return match ? match.id : null;
 }
 
-function isEditableElement(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) {
-    return false;
+function resolveDefaultTab(
+  raw?: string,
+  explicitTab?: string | null,
+): string | null {
+  if (explicitTab) {
+    return explicitTab;
   }
-  const tag = target.tagName.toLowerCase();
-  if (tag === "input" || tag === "textarea" || tag === "select") {
-    return true;
+  if (!raw) {
+    return null;
   }
-  return target.isContentEditable;
+  const normalized = raw.trim().toLowerCase();
+  if (normalized === "explorer" || normalized === "position-explorer") {
+    return "free-board";
+  }
+  if (normalized === "progress") {
+    return "progress";
+  }
+  if (normalized === "weaknesses") {
+    return "weaknesses";
+  }
+  return null;
 }
 
 function ChessLabMark() {
@@ -160,8 +160,8 @@ function AppShell({ initialScreen = "dashboard" }: AppShellProps) {
     gameId: null,
     ply: null,
     fen: null,
+    tab: null,
     nonce: 0,
-    pastedImage: null,
   });
   const [appInfo, setAppInfo] = useState<AppInfo | null>(null);
   const [health, setHealth] = useState<AppHealth | null>(null);
@@ -294,6 +294,7 @@ function AppShell({ initialScreen = "dashboard" }: AppShellProps) {
         return;
       }
       const nextScreen = resolveScreenId(detail.screen);
+      const nextTab = resolveDefaultTab(detail.screen, detail.tab);
       if (nextScreen) {
         setActiveId(nextScreen);
       }
@@ -313,11 +314,11 @@ function AppShell({ initialScreen = "dashboard" }: AppShellProps) {
         fen:
           detail.fen !== undefined
             ? (detail.fen ?? null)
-            : nextScreen === "position-explorer"
+            : nextScreen === "training"
               ? prev.fen
               : null,
+        tab: nextTab,
         nonce: prev.nonce + 1,
-        pastedImage: null,
       }));
     };
 
@@ -326,46 +327,6 @@ function AppShell({ initialScreen = "dashboard" }: AppShellProps) {
       window.removeEventListener("chesslab:navigate", onNavigate);
     };
   }, []);
-
-  useEffect(() => {
-    // Forward global Ctrl+V image paste straight to Screenshot Import when
-    // the user is outside text inputs and not already on Import/Vision.
-    const onGlobalPaste = (event: ClipboardEvent) => {
-      if (
-        isEditableElement(event.target) ||
-        activeId === "vision" ||
-        activeId === "import"
-      ) {
-        return;
-      }
-      const items = event.clipboardData?.items;
-      if (!items) {
-        return;
-      }
-      for (const item of Array.from(items)) {
-        if (item.kind === "file" && item.type.startsWith("image/")) {
-          const file = item.getAsFile();
-          if (file) {
-            event.preventDefault();
-            setNavContext((prev) => ({
-              gameId: null,
-              ply: null,
-              fen: null,
-              nonce: prev.nonce + 1,
-              pastedImage: file,
-            }));
-            setActiveId("vision");
-            break;
-          }
-        }
-      }
-    };
-
-    window.addEventListener("paste", onGlobalPaste);
-    return () => {
-      window.removeEventListener("paste", onGlobalPaste);
-    };
-  }, [activeId]);
 
   if (dbStatus && dbStatus.state !== "ready") {
     return (
@@ -392,10 +353,14 @@ function AppShell({ initialScreen = "dashboard" }: AppShellProps) {
   const routeProps: Record<string, unknown> =
     activeRoute.id === "review"
       ? { gameId: navContext.gameId, initialPly: navContext.ply }
-      : activeRoute.id === "position-explorer"
-        ? { initialFen: navContext.fen }
-        : activeRoute.id === "vision"
-          ? { initialImageFile: navContext.pastedImage }
+      : activeRoute.id === "training"
+        ? {
+            initialTab:
+              navContext.tab === "free-board" ? "free-board" : "practice",
+            initialFen: navContext.fen,
+          }
+        : activeRoute.id === "my-insights" && navContext.tab
+          ? { initialTab: navContext.tab }
           : {};
 
   return (
@@ -421,12 +386,6 @@ function AppShell({ initialScreen = "dashboard" }: AppShellProps) {
                   aria-current={isCurrent ? "page" : undefined}
                   onClick={() => {
                     setActiveId(route.id);
-                    if (route.id !== "vision") {
-                      setNavContext((prev) => ({
-                        ...prev,
-                        pastedImage: null,
-                      }));
-                    }
                   }}
                 >
                   <span className="nav-glyph" aria-hidden="true">
@@ -439,9 +398,7 @@ function AppShell({ initialScreen = "dashboard" }: AppShellProps) {
           </nav>
 
           <div className="sidebar-footer">
-            <span title="Paste a PGN or chess screenshot from anywhere">
-              Ctrl+V: Paste
-            </span>
+            <span title="Paste a PGN from anywhere">Ctrl+V: Paste</span>
             <span className="shortcut-pill">Offline</span>
           </div>
         </aside>

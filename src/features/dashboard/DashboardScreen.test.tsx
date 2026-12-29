@@ -365,8 +365,9 @@ describe("DashboardScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Owner vs Rival" }));
     expect(navEvents).toContainEqual({ screen: "review", gameId: 42 });
 
-    fireEvent.click(screen.getByRole("button", { name: "Import screenshot" }));
-    expect(navEvents).toContainEqual({ screen: "vision" });
+    expect(
+      screen.queryByRole("button", { name: "Import screenshot" }),
+    ).toBeNull();
 
     window.removeEventListener("chesslab:navigate", listener);
   });

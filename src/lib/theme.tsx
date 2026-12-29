@@ -18,12 +18,52 @@ import {
 } from "./ipc";
 
 export type ThemeMode = "dark" | "light";
+export type BoardThemeId = "sage" | "wood" | "slate";
+
+export interface BoardThemeOption {
+  id: BoardThemeId;
+  label: string;
+  lightHex: string;
+  darkHex: string;
+}
+
+export const BOARD_THEMES: readonly BoardThemeOption[] = [
+  {
+    id: "sage",
+    label: "Sage & Stone",
+    lightHex: "#d9d6cc",
+    darkHex: "#6f8679",
+  },
+  {
+    id: "wood",
+    label: "Classic Wood",
+    lightHex: "#e8cfa6",
+    darkHex: "#9b6b43",
+  },
+  { id: "slate", label: "Slate Blue", lightHex: "#dce3ea", darkHex: "#5f748c" },
+];
+
+export const BOARD_THEME_STORAGE_KEY = "chesslab:boardTheme";
+
+function readInitialBoardTheme(): BoardThemeId {
+  try {
+    const raw = window.localStorage.getItem(BOARD_THEME_STORAGE_KEY);
+    if (raw === "sage" || raw === "wood" || raw === "slate") {
+      return raw;
+    }
+  } catch {
+    // Ignore storage access errors.
+  }
+  return "sage";
+}
 
 interface ThemeContextValue {
   theme: ThemeMode;
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
   themePersistError: AppError | null;
+  boardTheme: BoardThemeId;
+  setBoardTheme: (theme: BoardThemeId) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -54,6 +94,9 @@ export function ThemeProvider({
   children,
 }: ThemeProviderProps) {
   const [theme, setThemeState] = useState<ThemeMode>(defaultTheme);
+  const [boardTheme, setBoardThemeState] = useState<BoardThemeId>(() =>
+    readInitialBoardTheme(),
+  );
   const [themePersistError, setThemePersistError] = useState<AppError | null>(
     null,
   );
@@ -71,6 +114,19 @@ export function ThemeProvider({
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.dataset.boardTheme = boardTheme;
+  }, [boardTheme]);
+
+  const setBoardTheme = useCallback((next: BoardThemeId) => {
+    setBoardThemeState(next);
+    try {
+      window.localStorage.setItem(BOARD_THEME_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage access errors.
+    }
+  }, []);
 
   useEffect(() => {
     if (!isTauriRuntimeAvailable()) {
@@ -123,8 +179,22 @@ export function ThemeProvider({
   }, [persistTheme]);
 
   const value = useMemo(
-    () => ({ theme, setTheme, toggleTheme, themePersistError }),
-    [theme, setTheme, toggleTheme, themePersistError],
+    () => ({
+      theme,
+      setTheme,
+      toggleTheme,
+      themePersistError,
+      boardTheme,
+      setBoardTheme,
+    }),
+    [
+      theme,
+      setTheme,
+      toggleTheme,
+      themePersistError,
+      boardTheme,
+      setBoardTheme,
+    ],
   );
 
   return (

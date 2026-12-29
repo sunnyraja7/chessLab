@@ -861,12 +861,15 @@ describe("ReviewScreen", () => {
     expect(screen.getByText(/king safety \(possible, allowed\)/)).toBeTruthy();
   });
 
-  it("handles Notes, Bookmarks, Tags, Time trouble honest empty state, and Repertoire comparison", async () => {
+  it("handles Notes, Tags, Time trouble honest empty state, and Repertoire comparison", async () => {
     render(<ReviewScreen gameId={7} />);
     await screen.findByText(/Alice \(1500\) vs Bob/);
 
-    // Notes & Bookmarks tab
-    fireEvent.click(screen.getByRole("tab", { name: "Notes & Bookmarks" }));
+    // Notes & Tags tab (no bookmarks section)
+    fireEvent.click(screen.getByRole("tab", { name: "Notes & Tags" }));
+    expect(
+      screen.queryByRole("button", { name: "Bookmark position" }),
+    ).toBeNull();
     const noteBox = screen.getByLabelText("Note body");
     // Ensure keyboard shortcuts do not fire while typing inside textarea.
     fireEvent.keyDown(noteBox, { key: "f" });

@@ -7,7 +7,7 @@ use std::collections::HashSet;
 use std::str::FromStr;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, Ordering};
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, Instant, SystemTime};
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
@@ -23,10 +23,11 @@ use crate::analysis::cache::{
 };
 use crate::analysis::progress::{
     AnalysisProgress, ProgressEmitter, ProgressStage, ThrottledProgressEmitter,
+    compute_measured_eta_seconds,
 };
 use crate::analysis::queue::{
-    JobStatus, claim_next_job, fail_job, get_job, mark_job_running, requeue_job_after_cancel,
-    sync_game_analysis_status, update_job_progress,
+    JobStatus, claim_next_job, fail_job, format_error_with_recovery, get_job, mark_job_running,
+    requeue_job_after_cancel, sync_game_analysis_status, update_job_progress,
 };
 use crate::chess::{OpeningBook, STARTING_FEN, position_key};
 use crate::classify::{
@@ -329,6 +330,7 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
     })?;
 
     let mut throttled = ThrottledProgressEmitter::new(emitter);
+    let run_started_at = Instant::now();
 
     let (job, profile, game_meta, stored_moves) = db.write(move |conn| {
         let job = mark_job_running(conn, job_id)?;
@@ -336,28 +338,35 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
         let (meta, moves) = load_game_and_moves(conn, job.game_id)?;
         Ok((job, profile, meta, moves))
     })?;
+    let profile_label = profile.label().to_string();
 
-    let engine_info = match engine.start().await {
+    let mut engine_info = match engine.start().await {
         Ok(info) => info,
         Err(err) => {
-            let err_msg = err.message.clone();
+            let err_msg = format_error_with_recovery(&err);
+            let db_msg = err_msg.clone();
             let _ = db.write(move |conn| {
-                let _ = fail_job(conn, job_id, &err_msg);
+                let _ = fail_job(conn, job_id, &db_msg);
                 Ok(())
             });
+            let total = stored_moves.len();
             throttled.emit(AnalysisProgress {
                 job_id,
                 run_id: None,
                 game_id: game_meta.id,
                 stage: ProgressStage::Failed,
+                profile_label: profile_label.clone(),
                 done_plies: job.next_ply,
-                total_plies: stored_moves.len(),
+                total_plies: total,
+                position_index: starting_position_index(job.next_ply, total),
                 current_ply: None,
                 depth: 0,
                 nodes: 0,
                 nps: 0,
+                elapsed_ms: elapsed_ms_since(run_started_at),
+                eta_seconds: None,
                 cache_hit: false,
-                message: Some(err.message.clone()),
+                message: Some(err_msg),
             });
             return Err(err);
         }
@@ -366,24 +375,30 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
     let (start_fen_opt, start_pos, steps) = match replay_game(&game_meta.start_fen, &stored_moves) {
         Ok(replayed) => replayed,
         Err(err) => {
-            let err_msg = err.message.clone();
+            let err_msg = format_error_with_recovery(&err);
+            let db_msg = err_msg.clone();
             let _ = db.write(move |conn| {
-                let _ = fail_job(conn, job_id, &err_msg);
+                let _ = fail_job(conn, job_id, &db_msg);
                 Ok(())
             });
+            let total = stored_moves.len();
             throttled.emit(AnalysisProgress {
                 job_id,
                 run_id: None,
                 game_id: game_meta.id,
                 stage: ProgressStage::Failed,
+                profile_label: profile_label.clone(),
                 done_plies: job.next_ply,
-                total_plies: stored_moves.len(),
+                total_plies: total,
+                position_index: starting_position_index(job.next_ply, total),
                 current_ply: None,
                 depth: 0,
                 nodes: 0,
                 nps: 0,
+                elapsed_ms: elapsed_ms_since(run_started_at),
+                eta_seconds: None,
                 cache_hit: false,
-                message: Some(err.message.clone()),
+                message: Some(err_msg),
             });
             return Err(err);
         }
@@ -400,7 +415,7 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
     };
     let settings_json = serialize_run_settings(&settings_payload)?;
     let engine_name_owned = engine_info.id_name.clone();
-    let profile_label = profile.label().to_string();
+    let run_profile_label = profile_label.clone();
     let classifier_version = options.classification_config.classifier_version;
     let resume_from = job.next_ply.min(total_plies);
     let game_id = game_meta.id;
@@ -412,7 +427,7 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
         let run_id = open_or_resume_run(
             conn,
             game_id,
-            &profile_label,
+            &run_profile_label,
             &settings_json,
             &engine_name_owned,
             classifier_version,
@@ -432,12 +447,16 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
         run_id: Some(run_id),
         game_id,
         stage: ProgressStage::Starting,
+        profile_label: profile_label.clone(),
         done_plies: resume_from,
         total_plies,
+        position_index: starting_position_index(resume_from, total_plies),
         current_ply: (resume_from < total_plies).then(|| steps[resume_from].ply),
         depth: 0,
         nodes: 0,
         nps: 0,
+        elapsed_ms: elapsed_ms_since(run_started_at),
+        eta_seconds: None,
         cache_hit: false,
         message: Some(if resume_from > 0 {
             format!("Resuming analysis at ply {}.", resume_from + 1)
@@ -471,6 +490,7 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
     let mut engine_searches = 0usize;
     let mut brilliant_verifications = 0usize;
     let mut processed_plies = resume_from;
+    let mut session_completed_plies = 0usize;
 
     for idx in resume_from..total_plies {
         match control.signal() {
@@ -482,12 +502,16 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
                     run_id: Some(run_id),
                     game_id,
                     stage: ProgressStage::Paused,
+                    profile_label: profile_label.clone(),
                     done_plies: done,
                     total_plies,
+                    position_index: starting_position_index(done, total_plies),
                     current_ply: Some(steps[idx].ply),
                     depth: 0,
                     nodes: 0,
                     nps: 0,
+                    elapsed_ms: elapsed_ms_since(run_started_at),
+                    eta_seconds: None,
                     cache_hit: false,
                     message: Some("Analysis paused.".to_string()),
                 });
@@ -517,12 +541,16 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
                     run_id: Some(run_id),
                     game_id,
                     stage: ProgressStage::Cancelled,
+                    profile_label: profile_label.clone(),
                     done_plies: done,
                     total_plies,
+                    position_index: starting_position_index(done, total_plies),
                     current_ply: Some(steps[idx].ply),
                     depth: 0,
                     nodes: 0,
                     nps: 0,
+                    elapsed_ms: elapsed_ms_since(run_started_at),
+                    eta_seconds: None,
                     cache_hit: false,
                     message: Some("Analysis cancelled.".to_string()),
                 });
@@ -551,10 +579,10 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
         let mover = step.pos_before.turn();
         let ply_is_white = mover == Color::White;
 
-        let eval_before = match fetch_or_search_cancellable(
+        let eval_before = match fetch_position_with_restart_retry(
             &db,
             engine,
-            &engine_info,
+            &mut engine_info,
             start_fen_opt.as_deref(),
             &step.history_before,
             &[],
@@ -562,6 +590,7 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
             &game_key,
             idx == resume_from,
             options,
+            control,
         )
         .await
         {
@@ -574,9 +603,11 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
                     job_id,
                     run_id,
                     game_id,
+                    &profile_label,
                     processed_plies,
                     total_plies,
                     Some(step.ply),
+                    elapsed_ms_since(run_started_at),
                 );
                 return Ok(PipelineRunSummary {
                     job_id,
@@ -596,23 +627,112 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
                     black_acpl: None,
                 });
             }
-            Err(err) => {
+            Err(err) if control.signal() != PipelineSignal::Continue => {
+                let outcome = handle_search_cancelled(
+                    &db,
+                    control,
+                    &mut throttled,
+                    job_id,
+                    run_id,
+                    game_id,
+                    &profile_label,
+                    processed_plies,
+                    total_plies,
+                    Some(step.ply),
+                    elapsed_ms_since(run_started_at),
+                );
+                return Ok(PipelineRunSummary {
+                    job_id,
+                    run_id,
+                    game_id,
+                    outcome,
+                    processed_plies,
+                    total_plies,
+                    cache_hits,
+                    engine_searches,
+                    brilliant_verifications,
+                    puzzles_created: 0,
+                    repertoire_compared: false,
+                    white_accuracy: None,
+                    black_accuracy: None,
+                    white_acpl: None,
+                    black_acpl: None,
+                });
+            }
+            Err(err) if err.code == ErrorCode::EngineMissing => {
+                let err_msg = format_error_with_recovery(&err);
                 record_pipeline_failure(&db, job_id, run_id, game_id, processed_plies, &err).await;
                 throttled.emit(AnalysisProgress {
                     job_id,
                     run_id: Some(run_id),
                     game_id,
                     stage: ProgressStage::Failed,
+                    profile_label: profile_label.clone(),
                     done_plies: processed_plies,
                     total_plies,
+                    position_index: starting_position_index(processed_plies, total_plies),
                     current_ply: Some(step.ply),
                     depth: 0,
                     nodes: 0,
                     nps: 0,
+                    elapsed_ms: elapsed_ms_since(run_started_at),
+                    eta_seconds: None,
                     cache_hit: false,
-                    message: Some(err.message.clone()),
+                    message: Some(err_msg),
                 });
                 return Err(err);
+            }
+            Err(err) => {
+                let reason = format_error_with_recovery(&err);
+                let phase = advance_phase(
+                    resume_state.current_phase,
+                    step.pos_after.board(),
+                    !resume_state.all_previous_moves_book,
+                );
+                resume_state.current_phase = phase;
+                resume_state.all_previous_moves_book = false;
+                resume_state.opponent_prev_loss = None;
+                let next_ply_done = idx + 1;
+                record_skipped_error_ply(
+                    &db,
+                    job_id,
+                    run_id,
+                    step.ply,
+                    phase,
+                    next_ply_done,
+                    &reason,
+                )?;
+                processed_plies = next_ply_done;
+                session_completed_plies += 1;
+                let elapsed_ms = elapsed_ms_since(run_started_at);
+                let remaining = total_plies.saturating_sub(processed_plies);
+                let eta_seconds = compute_measured_eta_seconds(
+                    session_completed_plies,
+                    session_completed_plies.saturating_add(remaining),
+                    elapsed_ms,
+                );
+                throttled.emit(AnalysisProgress {
+                    job_id,
+                    run_id: Some(run_id),
+                    game_id,
+                    stage: ProgressStage::Running,
+                    profile_label: profile_label.clone(),
+                    done_plies: processed_plies,
+                    total_plies,
+                    position_index: processed_plies.min(total_plies),
+                    current_ply: Some(step.ply),
+                    depth: 0,
+                    nodes: 0,
+                    nps: 0,
+                    elapsed_ms,
+                    eta_seconds,
+                    cache_hit: false,
+                    message: Some(format!(
+                        "Skipped ply {} after engine restart retry: {reason}",
+                        step.ply
+                    )),
+                });
+                continue;
             }
         };
 
@@ -646,27 +766,57 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
         }
 
         let Some(best_line) = eval_before.lines.first() else {
-            let err = AppError::with_default_recovery(
-                ErrorCode::EngineProtocolFault,
-                "Engine returned no PV lines for a non-terminal position.",
-                Some(format!("game_id={game_id} ply={}", step.ply)),
+            let reason = format!(
+                "Engine returned no PV lines for ply {} after restart retry. \
+                 Next step: Continuing with the remaining moves.",
+                step.ply
             );
-            record_pipeline_failure(&db, job_id, run_id, game_id, processed_plies, &err).await;
+            let phase = advance_phase(
+                resume_state.current_phase,
+                step.pos_after.board(),
+                !resume_state.all_previous_moves_book,
+            );
+            resume_state.current_phase = phase;
+            resume_state.all_previous_moves_book = false;
+            resume_state.opponent_prev_loss = None;
+            let next_ply_done = idx + 1;
+            record_skipped_error_ply(
+                &db,
+                job_id,
+                run_id,
+                step.ply,
+                phase,
+                next_ply_done,
+                &reason,
+            )?;
+            processed_plies = next_ply_done;
+            session_completed_plies += 1;
+            let elapsed_ms = elapsed_ms_since(run_started_at);
+            let remaining = total_plies.saturating_sub(processed_plies);
+            let eta_seconds = compute_measured_eta_seconds(
+                session_completed_plies,
+                session_completed_plies.saturating_add(remaining),
+                elapsed_ms,
+            );
             throttled.emit(AnalysisProgress {
                 job_id,
                 run_id: Some(run_id),
                 game_id,
-                stage: ProgressStage::Failed,
+                stage: ProgressStage::Running,
+                profile_label: profile_label.clone(),
                 done_plies: processed_plies,
                 total_plies,
+                position_index: processed_plies.min(total_plies),
                 current_ply: Some(step.ply),
                 depth: eval_before.depth,
                 nodes: eval_before.nodes,
                 nps: eval_before.nps,
+                elapsed_ms,
+                eta_seconds,
                 cache_hit: eval_before.cache_hit,
-                message: Some(err.message.clone()),
+                message: Some(reason),
             });
-            return Err(err);
+            continue;
         };
 
         let played_terminal = detect_played_terminal(&step.pos_after);
@@ -694,10 +844,10 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
                 limit: profile.limit(),
                 multipv: 1,
             };
-            let sm_fetch = match fetch_or_search_cancellable(
+            let sm_fetch = match fetch_position_with_restart_retry(
                 &db,
                 engine,
-                &engine_info,
+                &mut engine_info,
                 start_fen_opt.as_deref(),
                 &step.history_before,
                 std::slice::from_ref(&step.uci),
@@ -705,6 +855,7 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
                 &game_key,
                 false,
                 options,
+                control,
             )
             .await
             {
@@ -717,9 +868,11 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
                         job_id,
                         run_id,
                         game_id,
+                        &profile_label,
                         processed_plies,
                         total_plies,
                         Some(step.ply),
+                        elapsed_ms_since(run_started_at),
                     );
                     return Ok(PipelineRunSummary {
                         job_id,
@@ -739,7 +892,40 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
                         black_acpl: None,
                     });
                 }
-                Err(err) => {
+                Err(_) if control.signal() != PipelineSignal::Continue => {
+                    let outcome = handle_search_cancelled(
+                        &db,
+                        control,
+                        &mut throttled,
+                        job_id,
+                        run_id,
+                        game_id,
+                        &profile_label,
+                        processed_plies,
+                        total_plies,
+                        Some(step.ply),
+                        elapsed_ms_since(run_started_at),
+                    );
+                    return Ok(PipelineRunSummary {
+                        job_id,
+                        run_id,
+                        game_id,
+                        outcome,
+                        processed_plies,
+                        total_plies,
+                        cache_hits,
+                        engine_searches,
+                        brilliant_verifications,
+                        puzzles_created: 0,
+                        repertoire_compared: false,
+                        white_accuracy: None,
+                        black_accuracy: None,
+                        white_acpl: None,
+                        black_acpl: None,
+                    });
+                }
+                Err(err) if err.code == ErrorCode::EngineMissing => {
+                    let err_msg = format_error_with_recovery(&err);
                     record_pipeline_failure(&db, job_id, run_id, game_id, processed_plies, &err)
                         .await;
                     throttled.emit(AnalysisProgress {
@@ -747,16 +933,72 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
                         run_id: Some(run_id),
                         game_id,
                         stage: ProgressStage::Failed,
+                        profile_label: profile_label.clone(),
                         done_plies: processed_plies,
                         total_plies,
+                        position_index: starting_position_index(processed_plies, total_plies),
                         current_ply: Some(step.ply),
                         depth: 0,
                         nodes: 0,
                         nps: 0,
+                        elapsed_ms: elapsed_ms_since(run_started_at),
+                        eta_seconds: None,
                         cache_hit: false,
-                        message: Some(err.message.clone()),
+                        message: Some(err_msg),
                     });
                     return Err(err);
+                }
+                Err(err) => {
+                    let reason = format_error_with_recovery(&err);
+                    let phase = advance_phase(
+                        resume_state.current_phase,
+                        step.pos_after.board(),
+                        !resume_state.all_previous_moves_book,
+                    );
+                    resume_state.current_phase = phase;
+                    resume_state.all_previous_moves_book = false;
+                    resume_state.opponent_prev_loss = None;
+                    let next_ply_done = idx + 1;
+                    record_skipped_error_ply(
+                        &db,
+                        job_id,
+                        run_id,
+                        step.ply,
+                        phase,
+                        next_ply_done,
+                        &reason,
+                    )?;
+                    processed_plies = next_ply_done;
+                    session_completed_plies += 1;
+                    let elapsed_ms = elapsed_ms_since(run_started_at);
+                    let remaining = total_plies.saturating_sub(processed_plies);
+                    let eta_seconds = compute_measured_eta_seconds(
+                        session_completed_plies,
+                        session_completed_plies.saturating_add(remaining),
+                        elapsed_ms,
+                    );
+                    throttled.emit(AnalysisProgress {
+                        job_id,
+                        run_id: Some(run_id),
+                        game_id,
+                        stage: ProgressStage::Running,
+                        profile_label: profile_label.clone(),
+                        done_plies: processed_plies,
+                        total_plies,
+                        position_index: processed_plies.min(total_plies),
+                        current_ply: Some(step.ply),
+                        depth: 0,
+                        nodes: 0,
+                        nps: 0,
+                        elapsed_ms,
+                        eta_seconds,
+                        cache_hit: false,
+                        message: Some(format!(
+                            "Skipped ply {} after searchmoves restart retry: {reason}",
+                            step.ply
+                        )),
+                    });
+                    continue;
                 }
             };
             if sm_fetch.cache_hit {
@@ -764,16 +1006,59 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
             } else {
                 engine_searches += 1;
             }
-            let sm_line = sm_fetch.lines.first().cloned().ok_or_else(|| {
-                AppError::with_default_recovery(
-                    ErrorCode::EngineProtocolFault,
-                    "Engine returned no line for searchmoves fallback.",
-                    Some(format!(
-                        "game_id={game_id} ply={} move={}",
-                        step.ply, step.uci
-                    )),
-                )
-            })?;
+            let Some(sm_line) = sm_fetch.lines.first().cloned() else {
+                let reason = format!(
+                    "Engine returned no line for ply {} ({}) after restart retry. \
+                     Next step: Continuing with the remaining moves.",
+                    step.ply, step.uci
+                );
+                let phase = advance_phase(
+                    resume_state.current_phase,
+                    step.pos_after.board(),
+                    !resume_state.all_previous_moves_book,
+                );
+                resume_state.current_phase = phase;
+                resume_state.all_previous_moves_book = false;
+                resume_state.opponent_prev_loss = None;
+                let next_ply_done = idx + 1;
+                record_skipped_error_ply(
+                    &db,
+                    job_id,
+                    run_id,
+                    step.ply,
+                    phase,
+                    next_ply_done,
+                    &reason,
+                )?;
+                processed_plies = next_ply_done;
+                session_completed_plies += 1;
+                let elapsed_ms = elapsed_ms_since(run_started_at);
+                let remaining = total_plies.saturating_sub(processed_plies);
+                let eta_seconds = compute_measured_eta_seconds(
+                    session_completed_plies,
+                    session_completed_plies.saturating_add(remaining),
+                    elapsed_ms,
+                );
+                throttled.emit(AnalysisProgress {
+                    job_id,
+                    run_id: Some(run_id),
+                    game_id,
+                    stage: ProgressStage::Running,
+                    profile_label: profile_label.clone(),
+                    done_plies: processed_plies,
+                    total_plies,
+                    position_index: processed_plies.min(total_plies),
+                    current_ply: Some(step.ply),
+                    depth: sm_fetch.depth,
+                    nodes: sm_fetch.nodes,
+                    nps: sm_fetch.nps,
+                    elapsed_ms,
+                    eta_seconds,
+                    cache_hit: sm_fetch.cache_hit,
+                    message: Some(reason),
+                });
+                continue;
+            };
             played_eval_key = Some(sm_fetch.cache_key);
             played_reused_label = sm_fetch.reused_label;
             let white_eval = engine_white_to_classify(sm_line.score_white);
@@ -1113,18 +1398,30 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
             )
         })?;
         processed_plies = next_ply_done;
+        session_completed_plies += 1;
+        let elapsed_ms = elapsed_ms_since(run_started_at);
+        let remaining = total_plies.saturating_sub(processed_plies);
+        let eta_seconds = compute_measured_eta_seconds(
+            session_completed_plies,
+            session_completed_plies.saturating_add(remaining),
+            elapsed_ms,
+        );
 
         throttled.emit(AnalysisProgress {
             job_id,
             run_id: Some(run_id),
             game_id,
             stage: ProgressStage::Running,
+            profile_label: profile_label.clone(),
             done_plies: processed_plies,
             total_plies,
+            position_index: processed_plies.min(total_plies),
             current_ply: Some(step.ply),
             depth: eval_before.depth,
             nodes: eval_before.nodes,
             nps: eval_before.nps,
+            elapsed_ms,
+            eta_seconds,
             cache_hit: eval_before.cache_hit,
             message: None,
         });
@@ -1141,12 +1438,16 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
                 run_id: Some(run_id),
                 game_id,
                 stage: ProgressStage::Paused,
+                profile_label: profile_label.clone(),
                 done_plies: processed_plies,
                 total_plies,
+                position_index: processed_plies.min(total_plies),
                 current_ply: None,
                 depth: 0,
                 nodes: 0,
                 nps: 0,
+                elapsed_ms: elapsed_ms_since(run_started_at),
+                eta_seconds: None,
                 cache_hit: false,
                 message: Some("Analysis paused.".to_string()),
             });
@@ -1175,12 +1476,16 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
                 run_id: Some(run_id),
                 game_id,
                 stage: ProgressStage::Cancelled,
+                profile_label: profile_label.clone(),
                 done_plies: processed_plies,
                 total_plies,
+                position_index: processed_plies.min(total_plies),
                 current_ply: None,
                 depth: 0,
                 nodes: 0,
                 nps: 0,
+                elapsed_ms: elapsed_ms_since(run_started_at),
+                eta_seconds: None,
                 cache_hit: false,
                 message: Some("Analysis cancelled.".to_string()),
             });
@@ -1245,12 +1550,16 @@ pub async fn run_analysis_job<E: ProgressEmitter>(
         run_id: Some(run_id),
         game_id,
         stage: ProgressStage::Completed,
+        profile_label,
         done_plies: total_plies,
         total_plies,
+        position_index: total_plies,
         current_ply: None,
         depth: 0,
         nodes: 0,
         nps: 0,
+        elapsed_ms: elapsed_ms_since(run_started_at),
+        eta_seconds: None,
         cache_hit: false,
         message: Some("Analysis complete.".to_string()),
     });
@@ -1312,6 +1621,7 @@ pub fn reclassify_run(
         after_cp_white: Option<i32>,
         after_mate_white: Option<i32>,
         best_uci: Option<String>,
+        classification: Option<String>,
         phase: Option<String>,
         alternatives_json: Option<String>,
         tags_json: Option<String>,
@@ -1321,7 +1631,7 @@ pub fn reclassify_run(
         let mut stmt = tx
             .prepare(
                 "SELECT ply, before_cp_white, before_mate_white, after_cp_white, after_mate_white, \
-                        best_uci, phase, alternatives_json, tags_json \
+                        best_uci, classification, phase, alternatives_json, tags_json \
                  FROM move_analysis \
                  WHERE run_id = ?1 \
                  ORDER BY ply ASC;",
@@ -1335,9 +1645,10 @@ pub fn reclassify_run(
                 after_cp_white: row.get(3)?,
                 after_mate_white: row.get(4)?,
                 best_uci: row.get(5)?,
-                phase: row.get(6)?,
-                alternatives_json: row.get(7)?,
-                tags_json: row.get(8)?,
+                classification: row.get(6)?,
+                phase: row.get(7)?,
+                alternatives_json: row.get(8)?,
+                tags_json: row.get(9)?,
             })
         })
         .map_err(|err| map_rusqlite_error(err, "query move_analysis for reclassify"))?
@@ -1350,6 +1661,11 @@ pub fn reclassify_run(
     let mut moves_reclassified = 0usize;
 
     for row in &existing_rows {
+        if row.classification.as_deref() == Some("skipped") {
+            all_previous_moves_book = false;
+            opponent_prev_loss = None;
+            continue;
+        }
         let Some(step) = steps.iter().find(|s| s.ply == row.ply) else {
             continue;
         };
@@ -1554,6 +1870,119 @@ pub fn reclassify_run(
     })
 }
 
+fn elapsed_ms_since(started: Instant) -> u64 {
+    u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX)
+}
+
+fn starting_position_index(done_plies: usize, total_plies: usize) -> usize {
+    if total_plies == 0 {
+        0
+    } else {
+        done_plies.saturating_add(1).min(total_plies)
+    }
+}
+
+fn record_skipped_error_ply(
+    db: &Arc<Database>,
+    job_id: i64,
+    run_id: i64,
+    ply: u32,
+    phase: GamePhase,
+    next_ply_done: usize,
+    reason: &str,
+) -> AppResult<()> {
+    let alternatives_json = serde_json::json!({
+        "lines": [],
+        "skipped_error": reason,
+    })
+    .to_string();
+    let tags_json = serde_json::json!(["skipped_error"]).to_string();
+    let ma_row = MoveAnalysisInsert {
+        run_id,
+        ply,
+        eval_before_key: None,
+        eval_played_key: None,
+        before_cp_white: None,
+        before_mate_white: None,
+        after_cp_white: None,
+        after_mate_white: None,
+        best_uci: None,
+        loss: 0.0,
+        cpl: 0,
+        move_accuracy: None,
+        classification: "skipped".to_string(),
+        phase: phase.as_str().to_string(),
+        is_critical: false,
+        depth: 0,
+        nodes: 0,
+        alternatives_json,
+        tags_json,
+        explanation_json: None,
+    };
+    db.write(move |conn| {
+        persist_move_analysis_and_progress(conn, job_id, next_ply_done, &ma_row, &[])
+    })
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn fetch_position_with_restart_retry(
+    db: &Arc<Database>,
+    engine: &EngineHandle,
+    engine_info: &mut EngineInfo,
+    start_fen: Option<&str>,
+    history_uci: &[String],
+    searchmoves: &[String],
+    profile: AnalysisProfile,
+    game_key: &str,
+    force_new_game: bool,
+    options: &PipelineOptions,
+    control: &PipelineControl,
+) -> AppResult<FetchOutcome> {
+    let first = fetch_or_search_cancellable(
+        db,
+        engine,
+        engine_info,
+        start_fen,
+        history_uci,
+        searchmoves,
+        profile,
+        game_key,
+        force_new_game,
+        options,
+    )
+    .await;
+
+    match first {
+        Ok(FetchOutcome::Eval(ref fetch)) if !fetch.lines.is_empty() => first,
+        Ok(FetchOutcome::Cancelled) => Ok(FetchOutcome::Cancelled),
+        Err(err) if err.code == ErrorCode::EngineMissing => Err(err),
+        Ok(FetchOutcome::Eval(_)) | Err(_) => {
+            if control.signal() != PipelineSignal::Continue {
+                return Ok(FetchOutcome::Cancelled);
+            }
+            if let Ok(restarted_info) = engine.restart().await {
+                *engine_info = restarted_info;
+            }
+            if control.signal() != PipelineSignal::Continue {
+                return Ok(FetchOutcome::Cancelled);
+            }
+            fetch_or_search_cancellable(
+                db,
+                engine,
+                engine_info,
+                start_fen,
+                history_uci,
+                searchmoves,
+                profile,
+                game_key,
+                true,
+                options,
+            )
+            .await
+        }
+    }
+}
+
 enum FetchOutcome {
     Eval(EvalFetch),
     Cancelled,
@@ -1567,9 +1996,11 @@ fn handle_search_cancelled<E: ProgressEmitter>(
     job_id: i64,
     run_id: i64,
     game_id: i64,
+    profile_label: &str,
     processed_plies: usize,
     total_plies: usize,
     current_ply: Option<u32>,
+    elapsed_ms: u64,
 ) -> PipelineOutcome {
     match control.signal() {
         PipelineSignal::Pause => {
@@ -1581,12 +2012,16 @@ fn handle_search_cancelled<E: ProgressEmitter>(
                 run_id: Some(run_id),
                 game_id,
                 stage: ProgressStage::Paused,
+                profile_label: profile_label.to_string(),
                 done_plies: processed_plies,
                 total_plies,
+                position_index: starting_position_index(processed_plies, total_plies),
                 current_ply,
                 depth: 0,
                 nodes: 0,
                 nps: 0,
+                elapsed_ms,
+                eta_seconds: None,
                 cache_hit: false,
                 message: Some("Analysis paused.".to_string()),
             });
@@ -1599,12 +2034,16 @@ fn handle_search_cancelled<E: ProgressEmitter>(
                 run_id: Some(run_id),
                 game_id,
                 stage: ProgressStage::Cancelled,
+                profile_label: profile_label.to_string(),
                 done_plies: processed_plies,
                 total_plies,
+                position_index: starting_position_index(processed_plies, total_plies),
                 current_ply,
                 depth: 0,
                 nodes: 0,
                 nps: 0,
+                elapsed_ms,
+                eta_seconds: None,
                 cache_hit: false,
                 message: Some("Analysis cancelled.".to_string()),
             });
@@ -1621,12 +2060,16 @@ fn handle_search_cancelled<E: ProgressEmitter>(
                 run_id: Some(run_id),
                 game_id,
                 stage: ProgressStage::Paused,
+                profile_label: profile_label.to_string(),
                 done_plies: processed_plies,
                 total_plies,
+                position_index: starting_position_index(processed_plies, total_plies),
                 current_ply,
                 depth: 0,
                 nodes: 0,
                 nps: 0,
+                elapsed_ms,
+                eta_seconds: None,
                 cache_hit: false,
                 message: Some(
                     "Analysis requeued after engine cancellation or preemption.".to_string(),
@@ -2522,7 +2965,7 @@ async fn record_pipeline_failure(
     done_plies: usize,
     err: &AppError,
 ) {
-    let err_msg = err.message.clone();
+    let err_msg = format_error_with_recovery(err);
     let _ = db.write(move |conn| {
         let now_ts = format_utc_rfc3339(SystemTime::now());
         let tx = conn
@@ -2660,7 +3103,7 @@ fn compute_run_metrics(
     for row in rows {
         let (ply, class_opt, acc_opt, cpl_opt) =
             row.map_err(|err| map_rusqlite_error(err, "read run metrics row"))?;
-        if matches!(class_opt.as_deref(), Some("book" | "forced")) {
+        if matches!(class_opt.as_deref(), Some("book" | "forced" | "skipped")) {
             continue;
         }
         let ply_is_white = (ply % 2 == 1) == start_is_white;

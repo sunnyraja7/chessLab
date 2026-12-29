@@ -4,8 +4,16 @@ import type { ProgressStage } from "./ProgressStage";
 /**
  * Progress snapshot emitted while analysing a game.
  */
-export type AnalysisProgress = { job_id: number, run_id: number | null, game_id: number, stage: ProgressStage, done_plies: number, total_plies: number, 
+export type AnalysisProgress = { job_id: number, run_id: number | null, game_id: number, stage: ProgressStage, profile_label: string, done_plies: number, total_plies: number, 
+/**
+ * 1-based position index currently being processed or just completed (`0` when empty).
+ */
+position_index: number, 
 /**
  * 1-based ply currently being processed, if any.
  */
-current_ply: number | null, depth: number, nodes: number, nps: number, cache_hit: boolean, message: string | null, };
+current_ply: number | null, depth: number, nodes: number, nps: number, elapsed_ms: number, 
+/**
+ * Measured ETA in seconds derived strictly from completed plies; `None` before ply 1 finishes.
+ */
+eta_seconds: number | null, cache_hit: boolean, message: string | null, };

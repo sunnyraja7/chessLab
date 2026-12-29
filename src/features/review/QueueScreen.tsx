@@ -165,6 +165,49 @@ function formatProfileLabel(raw: string): string {
   }
 }
 
+function formatDurationSeconds(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  if (safe < 60) {
+    return `${safe}s`;
+  }
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const seconds = safe % 60;
+  if (hours > 0) {
+    return `${hours}h ${minutes}m`;
+  }
+  return seconds > 0 ? `${minutes}m ${seconds}s` : `${minutes}m`;
+}
+
+function formatMeasuredEta(etaSeconds: number | null): string {
+  if (etaSeconds === null || !Number.isFinite(etaSeconds) || etaSeconds < 0) {
+    return "Calculating…";
+  }
+  return formatDurationSeconds(etaSeconds);
+}
+
+function splitErrorAndHint(raw: string): {
+  reason: string;
+  hint: string | null;
+} {
+  const idx = raw.search(/\bNext step:\s*/i);
+  if (idx === -1) {
+    return { reason: raw.trim(), hint: null };
+  }
+  const reason = raw
+    .slice(0, idx)
+    .trim()
+    .replace(/[.;,\s]+$/, "");
+  const hint = raw
+    .slice(idx)
+    .replace(/^Next step:\s*/i, "")
+    .trim();
+  return {
+    reason: reason || raw.trim(),
+    hint: hint || null,
+  };
+}
+
 function formatJobStatus(status: AnalysisJob["status"]): string {
   return status.charAt(0).toUpperCase() + status.slice(1);
 }
@@ -334,6 +377,11 @@ export function QueueScreen() {
   const [liveProgress, setLiveProgress] = useState<AnalysisProgress | null>(
     null,
   );
+  const [liveSearch, setLiveSearch] = useState<{
+    depth: number;
+    nodes: number;
+    nps: number;
+  } | null>(null);
 
   // Batch enqueue controls
   const [selectedGameIds, setSelectedGameIds] = useState<Set<number>>(
@@ -401,6 +449,9 @@ export function QueueScreen() {
     void listenAnalysisProgress((payload) => {
       if (!mountedRef.current) return;
       setLiveProgress(payload);
+      if (payload.stage !== "running") {
+        setLiveSearch(null);
+      }
       if (
         payload.stage === "completed" ||
         payload.stage === "failed" ||
@@ -437,9 +488,21 @@ export function QueueScreen() {
         if (payload.reason) {
           setEngineWarning(payload.reason);
         }
+      } else if (payload.kind === "search_progress") {
+        setLiveSearch({
+          depth: payload.depth,
+          nodes: payload.nodes,
+          nps: payload.nps,
+        });
+      } else if (
+        payload.kind === "search_completed" ||
+        payload.kind === "search_cancelled"
+      ) {
+        setLiveSearch(null);
       } else if (payload.kind === "warning") {
         setEngineWarning(payload.message);
       } else if (payload.kind === "queue_halted") {
+        setLiveSearch(null);
         setHaltedError(payload.error);
       }
     })
@@ -749,6 +812,21 @@ export function QueueScreen() {
           ),
         )
       : 0;
+  const activeDepth =
+    liveProgress?.stage === "running" && liveSearch
+      ? liveSearch.depth
+      : (liveProgress?.depth ?? 0);
+  const activeNodes =
+    liveProgress?.stage === "running" && liveSearch
+      ? liveSearch.nodes
+      : (liveProgress?.nodes ?? 0);
+  const activeNps =
+    liveProgress?.stage === "running" && liveSearch
+      ? liveSearch.nps
+      : (liveProgress?.nps ?? 0);
+  const showLiveEta =
+    liveProgress !== null &&
+    (liveProgress.stage === "starting" || liveProgress.stage === "running");
 
   return (
     <div className="screen">
@@ -774,7 +852,6 @@ export function QueueScreen() {
           >
             Queue: {queueBanner.label}
           </span>
-          <span className="phase-badge">Phases 2.1 / 4.6 / 13</span>
         </div>
       </header>
 
@@ -1080,6 +1157,11 @@ export function QueueScreen() {
                     <span style={statusPillStyle(liveProgress.stage)}>
                       {liveProgress.stage}
                     </span>
+                    {liveProgress.profile_label && (
+                      <span style={statusPillStyle("stopped")}>
+                        {liveProgress.profile_label}
+                      </span>
+                    )}
                     <span className="mono" style={{ fontSize: 12 }}>
                       Job #{liveProgress.job_id} · Game #{liveProgress.game_id}
                     </span>
@@ -1087,9 +1169,20 @@ export function QueueScreen() {
                       className="mono"
                       style={{ fontSize: 12, color: "var(--text-secondary)" }}
                     >
-                      {liveProgress.done_plies}/{liveProgress.total_plies} plies
+                      Position {liveProgress.position_index} of{" "}
+                      {liveProgress.total_plies}
                       {liveProgress.current_ply !== null
                         ? ` (ply ${liveProgress.current_ply})`
+                        : ""}
+                    </span>
+                    <span
+                      className="mono"
+                      style={{ fontSize: 12, color: "var(--text-secondary)" }}
+                    >
+                      Elapsed{" "}
+                      {formatDurationSeconds(liveProgress.elapsed_ms / 1000)}
+                      {showLiveEta
+                        ? ` · ETA ${formatMeasuredEta(liveProgress.eta_seconds)}`
                         : ""}
                     </span>
                   </div>
@@ -1097,9 +1190,8 @@ export function QueueScreen() {
                     className="mono"
                     style={{ fontSize: 12, color: "var(--text-muted)" }}
                   >
-                    Depth {liveProgress.depth} ·{" "}
-                    {liveProgress.nodes.toLocaleString()} nodes ·{" "}
-                    {liveProgress.nps.toLocaleString()} nps
+                    Depth {activeDepth} · {activeNodes.toLocaleString()} nodes ·{" "}
+                    {activeNps.toLocaleString()} nps
                     {liveProgress.cache_hit ? " · Cache hit" : ""}
                   </span>
                 </div>
@@ -1339,26 +1431,51 @@ export function QueueScreen() {
                             <span style={statusPillStyle(job.status)}>
                               {formatJobStatus(job.status)}
                             </span>
-                            {job.last_error && (
-                              <p
-                                style={{
-                                  margin: "6px 0 0",
-                                  fontSize: 12,
-                                  color: "var(--status-error)",
-                                  maxWidth: 220,
-                                  wordBreak: "break-word",
-                                }}
-                              >
-                                {job.last_error}
-                              </p>
-                            )}
+                            {job.last_error &&
+                              (() => {
+                                const { reason, hint } = splitErrorAndHint(
+                                  job.last_error,
+                                );
+                                return (
+                                  <div
+                                    style={{
+                                      margin: "6px 0 0",
+                                      fontSize: 12,
+                                      maxWidth: 320,
+                                      wordBreak: "break-word",
+                                      display: "flex",
+                                      flexDirection: "column",
+                                      gap: 2,
+                                    }}
+                                  >
+                                    <p
+                                      style={{
+                                        margin: 0,
+                                        color: "var(--status-error)",
+                                      }}
+                                    >
+                                      {reason}
+                                    </p>
+                                    {hint && (
+                                      <p
+                                        style={{
+                                          margin: 0,
+                                          color: "var(--text-secondary)",
+                                        }}
+                                      >
+                                        <strong>Next step:</strong> {hint}
+                                      </p>
+                                    )}
+                                  </div>
+                                );
+                              })()}
                           </td>
                           <td style={TABLE_CELL_STYLE}>
                             {formatProfileLabel(job.profile_json)}
                           </td>
                           <td style={{ ...TABLE_CELL_STYLE }} className="mono">
                             {isLiveJob && liveProgress
-                              ? `${liveProgress.done_plies}/${liveProgress.total_plies}`
+                              ? `Position ${liveProgress.position_index} of ${liveProgress.total_plies}`
                               : `Ply ${job.next_ply}`}
                           </td>
                           <td style={TABLE_CELL_STYLE}>
@@ -1446,6 +1563,7 @@ export function QueueScreen() {
                                   type="button"
                                   className="btn btn-compact"
                                   aria-label={`Retry job ${job.id}`}
+                                  title={`Resume job #${job.id} from ply ${job.next_ply}`}
                                   disabled={busyAction !== null}
                                   onClick={() => void handleRetryJob(job)}
                                 >

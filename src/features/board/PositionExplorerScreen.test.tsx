@@ -373,22 +373,9 @@ describe("PositionExplorerScreen", () => {
     expect(ipcMock.engineCancel).toHaveBeenCalled();
   });
 
-  it("saves a bookmark for the current position and listens to chesslab:navigate events", async () => {
+  it("listens to chesslab:navigate events and does not show bookmark controls", async () => {
     render(<PositionExplorerScreen />);
-    const titleInput = screen.getByLabelText("Bookmark title");
-    fireEvent.change(titleInput, { target: { value: "Opening tabiya" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save bookmark" }));
-
-    expect(
-      await screen.findByText('Bookmarked "Opening tabiya".'),
-    ).toBeTruthy();
-    expect(ipcMock.bookmarksSave).toHaveBeenCalledWith({
-      id: null,
-      game_id: null,
-      ply: null,
-      fen: STARTING_FEN,
-      title: "Opening tabiya",
-    });
+    expect(screen.queryByRole("button", { name: "Save bookmark" })).toBeNull();
 
     const targetFen =
       "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2";

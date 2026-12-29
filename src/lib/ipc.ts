@@ -20,10 +20,7 @@ import type { BackupManifest } from "./generated/BackupManifest";
 import type { BackupReminderStatus } from "./generated/BackupReminderStatus";
 import type { BatchEnqueueResult } from "./generated/BatchEnqueueResult";
 import type { BeamSearchConfig } from "./generated/BeamSearchConfig";
-import type { BoardQuad } from "./generated/BoardQuad";
-import type { Bookmark } from "./generated/Bookmark";
 import type { BulkActionResult } from "./generated/BulkActionResult";
-import type { CalibrationResultDto } from "./generated/CalibrationResultDto";
 import type { ClbackupCreateRequest } from "./generated/ClbackupCreateRequest";
 import type { ClbackupManifest } from "./generated/ClbackupManifest";
 import type { ClbackupRestoreDto } from "./generated/ClbackupRestoreDto";
@@ -61,10 +58,7 @@ import type { LicenceEntry } from "./generated/LicenceEntry";
 import type { LicencesBundle } from "./generated/LicencesBundle";
 import type { MaterialChart } from "./generated/MaterialChart";
 import type { MaterialPhaseDto } from "./generated/MaterialPhaseDto";
-import type { MergedMoveList } from "./generated/MergedMoveList";
-import type { MoveFragment } from "./generated/MoveFragment";
 import type { Note } from "./generated/Note";
-import type { OcrPlyCandidates } from "./generated/OcrPlyCandidates";
 import type { OpeningMatch } from "./generated/OpeningMatch";
 import type { OpeningStatsReport } from "./generated/OpeningStatsReport";
 import type { OpponentAnalysis } from "./generated/OpponentAnalysis";
@@ -83,8 +77,6 @@ import type { PuzzleStatus } from "./generated/PuzzleStatus";
 import type { QueuedPuzzle } from "./generated/QueuedPuzzle";
 import type { QueueSummary } from "./generated/QueueSummary";
 import type { ReclassifySummary } from "./generated/ReclassifySummary";
-import type { ReconstructionResult } from "./generated/ReconstructionResult";
-import type { ReconstructMovesRequest } from "./generated/ReconstructMovesRequest";
 import type { RecordPuzzleAttemptRequest } from "./generated/RecordPuzzleAttemptRequest";
 import type { Repertoire } from "./generated/Repertoire";
 import type { RepertoireImportReportDto } from "./generated/RepertoireImportReportDto";
@@ -93,7 +85,6 @@ import type { RepertoireStats } from "./generated/RepertoireStats";
 import type { RepertoireTreeNode } from "./generated/RepertoireTreeNode";
 import type { RunNextAnalysisRequest } from "./generated/RunNextAnalysisRequest";
 import type { RunNextAnalysisResultDto } from "./generated/RunNextAnalysisResultDto";
-import type { SaveBookmarkRequest } from "./generated/SaveBookmarkRequest";
 import type { SaveJournalRequest } from "./generated/SaveJournalRequest";
 import type { SaveNoteRequest } from "./generated/SaveNoteRequest";
 import type { SaveVariationRequest } from "./generated/SaveVariationRequest";
@@ -111,12 +102,8 @@ import type { TablebaseStatus } from "./generated/TablebaseStatus";
 import type { ThemeSetting } from "./generated/ThemeSetting";
 import type { TimeTroubleReport } from "./generated/TimeTroubleReport";
 import type { TimeTroubleRequest } from "./generated/TimeTroubleRequest";
-import type { TrainedDataDto } from "./generated/TrainedDataDto";
 import type { TrainingCalendar } from "./generated/TrainingCalendar";
 import type { UserVariation } from "./generated/UserVariation";
-import type { VerificationPayload } from "./generated/VerificationPayload";
-import type { VisionConfirmSaveRequest } from "./generated/VisionConfirmSaveRequest";
-import type { VisionSaveResultDto } from "./generated/VisionSaveResultDto";
 
 export type {
   AnalysisCacheClearResultDto,
@@ -137,10 +124,7 @@ export type {
   BackupReminderStatus,
   BatchEnqueueResult,
   BeamSearchConfig,
-  BoardQuad,
-  Bookmark,
   BulkActionResult,
-  CalibrationResultDto,
   ClbackupCreateRequest,
   ClbackupManifest,
   ClbackupRestoreDto,
@@ -178,10 +162,7 @@ export type {
   LicencesBundle,
   MaterialChart,
   MaterialPhaseDto,
-  MergedMoveList,
-  MoveFragment,
   Note,
-  OcrPlyCandidates,
   OpeningMatch,
   OpeningStatsReport,
   OpponentAnalysis,
@@ -200,8 +181,6 @@ export type {
   QueuedPuzzle,
   QueueSummary,
   ReclassifySummary,
-  ReconstructionResult,
-  ReconstructMovesRequest,
   RecordPuzzleAttemptRequest,
   Repertoire,
   RepertoireImportReportDto,
@@ -210,7 +189,6 @@ export type {
   RepertoireTreeNode,
   RunNextAnalysisRequest,
   RunNextAnalysisResultDto,
-  SaveBookmarkRequest,
   SaveJournalRequest,
   SaveNoteRequest,
   SaveVariationRequest,
@@ -228,12 +206,8 @@ export type {
   ThemeSetting,
   TimeTroubleReport,
   TimeTroubleRequest,
-  TrainedDataDto,
   TrainingCalendar,
   UserVariation,
-  VerificationPayload,
-  VisionConfirmSaveRequest,
-  VisionSaveResultDto,
 };
 
 export const SINGLE_INSTANCE_EVENT = "app://single-instance";
@@ -806,26 +780,6 @@ export function notesDelete(id: number): Promise<IpcResult<void>> {
   return callCommand<void>("notes_delete", { id });
 }
 
-export function bookmarksList(
-  gameId?: number | null,
-  search?: string | null,
-): Promise<IpcResult<Bookmark[]>> {
-  return callCommand<Bookmark[]>("bookmarks_list", {
-    gameId: gameId ?? null,
-    search: search ?? null,
-  });
-}
-
-export function bookmarksSave(
-  request: SaveBookmarkRequest,
-): Promise<IpcResult<Bookmark>> {
-  return callCommand<Bookmark>("bookmarks_save", { request });
-}
-
-export function bookmarksDelete(id: number): Promise<IpcResult<void>> {
-  return callCommand<void>("bookmarks_delete", { id });
-}
-
 export function variationsList(
   gameId: number,
   fromPly?: number | null,
@@ -1121,7 +1075,7 @@ export function puzzlesGet(puzzleId: number): Promise<IpcResult<PuzzleRecord>> {
 }
 
 // ---------------------------------------------------------------------------
-// Tablebase & vision/OCR (11)
+// Tablebase (4)
 // ---------------------------------------------------------------------------
 
 export function tablebaseScan(
@@ -1146,64 +1100,6 @@ export function tablebaseBestMoves(
 
 export function tablebaseGuidance(): Promise<IpcResult<TablebaseGuidanceDto>> {
   return callCommand<TablebaseGuidanceDto>("tablebase_guidance");
-}
-
-export function visionLoadTraineddata(): Promise<IpcResult<TrainedDataDto>> {
-  return callCommand<TrainedDataDto>("vision_load_traineddata");
-}
-
-export function visionDetectAndRecognize(
-  imagePath: string,
-  confidenceThreshold?: number | null,
-): Promise<IpcResult<VerificationPayload>> {
-  return callCommand<VerificationPayload>("vision_detect_and_recognize", {
-    imagePath,
-    confidenceThreshold: confidenceThreshold ?? null,
-  });
-}
-
-export function visionCalibrateStartpos(
-  imagePath: string,
-  manualQuad?: BoardQuad | null,
-): Promise<IpcResult<CalibrationResultDto>> {
-  return callCommand<CalibrationResultDto>("vision_calibrate_startpos", {
-    imagePath,
-    manualQuad: manualQuad ?? null,
-  });
-}
-
-export function visionManualWarpRecognize(
-  imagePath: string,
-  quad: BoardQuad,
-  confidenceThreshold?: number | null,
-): Promise<IpcResult<VerificationPayload>> {
-  return callCommand<VerificationPayload>("vision_manual_warp_recognize", {
-    imagePath,
-    quad,
-    confidenceThreshold: confidenceThreshold ?? null,
-  });
-}
-
-export function visionReconstructMoves(
-  request: ReconstructMovesRequest,
-): Promise<IpcResult<ReconstructionResult>> {
-  return callCommand<ReconstructionResult>("vision_reconstruct_moves", {
-    request,
-  });
-}
-
-export function visionMergeFragments(
-  fragments: MoveFragment[],
-): Promise<IpcResult<MergedMoveList>> {
-  return callCommand<MergedMoveList>("vision_merge_fragments", { fragments });
-}
-
-export function visionConfirmAndSave(
-  request: VisionConfirmSaveRequest,
-): Promise<IpcResult<VisionSaveResultDto>> {
-  return callCommand<VisionSaveResultDto>("vision_confirm_and_save", {
-    request,
-  });
 }
 
 // ---------------------------------------------------------------------------
@@ -1239,6 +1135,70 @@ export async function listenAnalysisProgress(
     return null;
   }
   return listen<AnalysisProgress>(ANALYSIS_PROGRESS_EVENT, (event) => {
+    handler(event.payload);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Online game fetch (user-initiated only, ADR-020)
+// ---------------------------------------------------------------------------
+
+export const FETCH_PROGRESS_EVENT = "chesslab://fetch-progress";
+
+export interface FetchGamesRequestPayload {
+  platform: "chess_com" | "lichess";
+  username: string;
+  since_date: string | null;
+  until_date: string | null;
+  time_control_filter: string | null;
+}
+
+export interface FetchedGamePreviewPayload {
+  id: string;
+  platform: "chess_com" | "lichess";
+  url: string;
+  played_date: string | null;
+  opponent: string;
+  my_color: string;
+  result: string;
+  time_control: string;
+  time_class: string;
+  pgn: string;
+  already_imported: boolean;
+}
+
+export interface FetchGamesResultPayload {
+  games: FetchedGamePreviewPayload[];
+  variants_skipped: number;
+  total_found: number;
+  warning_message: string | null;
+}
+
+export interface FetchProgressPayload {
+  platform: "chess_com" | "lichess";
+  stage: string;
+  current: number;
+  total: number;
+  games_found: number;
+}
+
+export function fetchGamesRemote(
+  request: FetchGamesRequestPayload,
+): Promise<IpcResult<FetchGamesResultPayload>> {
+  return callCommand<FetchGamesResultPayload>("fetch_games", { request });
+}
+
+export function fetchCancelRemote(): Promise<IpcResult<void>> {
+  return callCommand<void>("fetch_cancel");
+}
+
+export async function listenFetchProgress(
+  handler: (event: FetchProgressPayload) => void,
+): Promise<UnlistenFn | null> {
+  if (!isTauriRuntimeAvailable()) {
+    return null;
+  }
+  return listen<FetchProgressPayload>(FETCH_PROGRESS_EVENT, (event) => {
     handler(event.payload);
   });
 }

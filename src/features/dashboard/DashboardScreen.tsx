@@ -295,13 +295,6 @@ export function DashboardScreen({ onNavigate }: DashboardScreenProps = {}) {
           <button
             type="button"
             className="btn"
-            onClick={() => navigate({ screen: "vision" })}
-          >
-            Import screenshot
-          </button>
-          <button
-            type="button"
-            className="btn"
             onClick={() => {
               const firstGame = data?.recent_games[0];
               if (firstGame) {
@@ -565,7 +558,7 @@ export function DashboardScreen({ onNavigate }: DashboardScreenProps = {}) {
             <ScreenStateView
               kind="empty"
               title="No games or statistics yet"
-              message="CHESSLAB never displays sample games or placeholder statistics. Import PGN files, paste moves, or capture a screenshot to populate real metrics from your games."
+              message="CHESSLAB never displays sample games or placeholder statistics. Import PGN files or paste moves to populate real metrics from your games."
               recovery="Configure your platform usernames in Settings so CHESSLAB knows which colour you played."
               action={
                 <div className="btn-group">
