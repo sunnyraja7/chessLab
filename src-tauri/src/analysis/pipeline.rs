@@ -1984,7 +1984,7 @@ enum FetchOutcome {
 fn handle_search_cancelled<E: ProgressEmitter>(
     db: &Arc<Database>,
     control: &PipelineControl,
-    throttled: &mut ThrottledProgressEmitter<'_, E>,
+    throttled: &mut ThrottledProgressEmitter<E>,
     job_id: i64,
     run_id: i64,
     game_id: i64,

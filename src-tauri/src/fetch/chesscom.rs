@@ -152,10 +152,10 @@ pub fn etag_matches(cached_etag: &str, response_etag: Option<&str>) -> bool {
     let Some(incoming) = response_etag else {
         return false;
     };
-    let normalize = |tag: &str| {
+    fn normalize(tag: &str) -> &str {
         let trimmed = tag.trim();
         trimmed.strip_prefix("W/").unwrap_or(trimmed).trim()
-    };
+    }
     let a = normalize(cached_etag);
     let b = normalize(incoming);
     !a.is_empty() && a == b
