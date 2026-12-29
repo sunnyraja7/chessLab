@@ -6,20 +6,43 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::classify::ClassificationConfig;
 use crate::db::error::map_rusqlite_error;
+use crate::engine::config::AnalysisProfile;
 use crate::error::{AppError, AppResult};
 use crate::logging::parse_utc_rfc3339_secs;
+use crate::stats::time_trouble::TimeTroubleConfig;
 
 pub const KEY_THEME: &str = "theme";
 pub const KEY_LAST_BACKUP_AT: &str = "last_backup_at";
 pub const KEY_GAMES_SINCE_BACKUP: &str = "games_since_backup";
 pub const KEY_PAUSE_ON_BATTERY: &str = "pause_on_battery";
+pub const KEY_ENGINE_PROFILE: &str = "engine_profile";
+pub const KEY_ENGINE_THREADS: &str = "engine_threads";
+pub const KEY_ENGINE_HASH_MB: &str = "engine_hash_mb";
+pub const KEY_ENGINE_CUSTOM_PATH: &str = "engine_custom_path";
+pub const KEY_SYZYGY_PATH: &str = "syzygy_path";
+pub const KEY_CLASSIFICATION_CONFIG: &str = "classification_config";
+pub const KEY_TIME_TROUBLE_CONFIG: &str = "time_trouble_config";
+
+pub const MIN_ENGINE_THREADS: u32 = 1;
+pub const MAX_ENGINE_THREADS: u32 = 256;
+pub const MIN_ENGINE_HASH_MB: u32 = 1;
+pub const MAX_ENGINE_HASH_MB: u32 = 65_536;
+pub const MAX_SETTING_PATH_BYTES: usize = 4_096;
 
 pub const ALLOWED_KEYS: &[&str] = &[
     KEY_THEME,
     KEY_LAST_BACKUP_AT,
     KEY_GAMES_SINCE_BACKUP,
     KEY_PAUSE_ON_BATTERY,
+    KEY_ENGINE_PROFILE,
+    KEY_ENGINE_THREADS,
+    KEY_ENGINE_HASH_MB,
+    KEY_ENGINE_CUSTOM_PATH,
+    KEY_SYZYGY_PATH,
+    KEY_CLASSIFICATION_CONFIG,
+    KEY_TIME_TROUBLE_CONFIG,
 ];
 
 /// Supported UI theme modes (`docs/SPEC.md` Part 9).
@@ -66,6 +89,64 @@ pub fn ensure_allowed_key(key: &str) -> AppResult<()> {
             Some(format!("key={key}")),
         ))
     }
+}
+
+fn validate_optional_path(raw_json: &str, label: &str) -> AppResult<String> {
+    let parsed: Option<String> = serde_json::from_str(raw_json).map_err(|err| {
+        AppError::settings_invalid_value(
+            format!("{label} must be null or a string path."),
+            Some(err.to_string()),
+        )
+    })?;
+    if let Some(ref path) = parsed {
+        if path.trim().is_empty() {
+            return Err(AppError::settings_invalid_value(
+                format!("{label} must not be empty; use null to clear it."),
+                None::<String>,
+            ));
+        }
+        if path.len() > MAX_SETTING_PATH_BYTES {
+            return Err(AppError::settings_invalid_value(
+                format!("{label} exceeds maximum length of {MAX_SETTING_PATH_BYTES} bytes."),
+                Some(format!("len={}", path.len())),
+            ));
+        }
+        if path.contains('\0') || path.contains('\n') || path.contains('\r') {
+            return Err(AppError::settings_invalid_value(
+                format!("{label} cannot contain NUL or newline characters."),
+                None::<String>,
+            ));
+        }
+    }
+    serde_json::to_string(&parsed).map_err(|err| {
+        AppError::settings_invalid_value(
+            format!("Failed to serialize {label}."),
+            Some(err.to_string()),
+        )
+    })
+}
+
+fn validate_time_trouble_config(cfg: &TimeTroubleConfig) -> Result<(), String> {
+    if !cfg.threshold_fraction.is_finite() || !(0.0..=1.0).contains(&cfg.threshold_fraction) {
+        return Err("threshold_fraction must be finite and within [0.0, 1.0]".to_string());
+    }
+    if cfg.threshold_min_ms < 0 {
+        return Err("threshold_min_ms must be >= 0".to_string());
+    }
+    if cfg.very_fast_blunder_ms < 0 {
+        return Err("very_fast_blunder_ms must be >= 0".to_string());
+    }
+    if let Some(ratio) = cfg.long_think_ratio
+        && (!ratio.is_finite() || !(0.0..=1.0).contains(&ratio))
+    {
+        return Err("long_think_ratio must be finite and within [0.0, 1.0]".to_string());
+    }
+    if let Some(min_ms) = cfg.long_think_min_ms
+        && min_ms < 0
+    {
+        return Err("long_think_min_ms must be >= 0".to_string());
+    }
+    Ok(())
 }
 
 /// Validates and canonicalizes a JSON-encoded setting value against `key`'s strict schema.
@@ -136,6 +217,133 @@ pub fn validate_and_canonicalize(key: &str, raw_json: &str) -> AppResult<String>
                 )
             })
         }
+        KEY_ENGINE_PROFILE => {
+            let parsed: AnalysisProfile = serde_json::from_str(raw_json).map_err(|err| {
+                AppError::settings_invalid_value(
+                    "Engine profile must be a valid AnalysisProfile JSON object.",
+                    Some(err.to_string()),
+                )
+            })?;
+            parsed
+                .validate()
+                .map_err(|err| AppError::settings_invalid_value(err.message, err.detail))?;
+            serde_json::to_string(&parsed).map_err(|err| {
+                AppError::settings_invalid_value(
+                    "Failed to serialize engine profile setting.",
+                    Some(err.to_string()),
+                )
+            })
+        }
+        KEY_ENGINE_THREADS => {
+            let parsed: u32 = serde_json::from_str(raw_json).map_err(|err| {
+                AppError::settings_invalid_value(
+                    "Engine threads must be a positive integer.",
+                    Some(err.to_string()),
+                )
+            })?;
+            if !(MIN_ENGINE_THREADS..=MAX_ENGINE_THREADS).contains(&parsed) {
+                return Err(AppError::settings_invalid_value(
+                    format!(
+                        "Engine threads must be between {MIN_ENGINE_THREADS} and {MAX_ENGINE_THREADS}."
+                    ),
+                    Some(format!("value={parsed}")),
+                ));
+            }
+            serde_json::to_string(&parsed).map_err(|err| {
+                AppError::settings_invalid_value(
+                    "Failed to serialize engine threads setting.",
+                    Some(err.to_string()),
+                )
+            })
+        }
+        KEY_ENGINE_HASH_MB => {
+            let parsed: u32 = serde_json::from_str(raw_json).map_err(|err| {
+                AppError::settings_invalid_value(
+                    "Engine hash (MB) must be a positive integer.",
+                    Some(err.to_string()),
+                )
+            })?;
+            if !(MIN_ENGINE_HASH_MB..=MAX_ENGINE_HASH_MB).contains(&parsed) {
+                return Err(AppError::settings_invalid_value(
+                    format!(
+                        "Engine hash (MB) must be between {MIN_ENGINE_HASH_MB} and {MAX_ENGINE_HASH_MB}."
+                    ),
+                    Some(format!("value={parsed}")),
+                ));
+            }
+            serde_json::to_string(&parsed).map_err(|err| {
+                AppError::settings_invalid_value(
+                    "Failed to serialize engine hash setting.",
+                    Some(err.to_string()),
+                )
+            })
+        }
+        KEY_ENGINE_CUSTOM_PATH => validate_optional_path(raw_json, "Engine custom path"),
+        KEY_SYZYGY_PATH => validate_optional_path(raw_json, "Syzygy path"),
+        KEY_CLASSIFICATION_CONFIG => {
+            let value: serde_json::Value = serde_json::from_str(raw_json).map_err(|err| {
+                AppError::settings_invalid_value(
+                    "Classification config must be a valid JSON object.",
+                    Some(err.to_string()),
+                )
+            })?;
+            if !value.is_object() {
+                return Err(AppError::settings_invalid_value(
+                    "Classification config must be a JSON object.",
+                    None::<String>,
+                ));
+            }
+            let parsed: ClassificationConfig = serde_json::from_value(value).map_err(|err| {
+                AppError::settings_invalid_value(
+                    "Classification config must be a valid JSON object.",
+                    Some(err.to_string()),
+                )
+            })?;
+            parsed.validate().map_err(|msg| {
+                AppError::settings_invalid_value(
+                    format!("Invalid classification config: {msg}."),
+                    Some(msg),
+                )
+            })?;
+            serde_json::to_string(&parsed).map_err(|err| {
+                AppError::settings_invalid_value(
+                    "Failed to serialize classification config.",
+                    Some(err.to_string()),
+                )
+            })
+        }
+        KEY_TIME_TROUBLE_CONFIG => {
+            let value: serde_json::Value = serde_json::from_str(raw_json).map_err(|err| {
+                AppError::settings_invalid_value(
+                    "Time trouble config must be a valid JSON object.",
+                    Some(err.to_string()),
+                )
+            })?;
+            if !value.is_object() {
+                return Err(AppError::settings_invalid_value(
+                    "Time trouble config must be a JSON object.",
+                    None::<String>,
+                ));
+            }
+            let parsed: TimeTroubleConfig = serde_json::from_value(value).map_err(|err| {
+                AppError::settings_invalid_value(
+                    "Time trouble config must be a valid JSON object.",
+                    Some(err.to_string()),
+                )
+            })?;
+            validate_time_trouble_config(&parsed).map_err(|msg| {
+                AppError::settings_invalid_value(
+                    format!("Invalid time trouble config: {msg}."),
+                    Some(msg),
+                )
+            })?;
+            serde_json::to_string(&parsed).map_err(|err| {
+                AppError::settings_invalid_value(
+                    "Failed to serialize time trouble config.",
+                    Some(err.to_string()),
+                )
+            })
+        }
         _ => Err(AppError::settings_invalid_key(
             "Unknown setting key.",
             Some(format!("key={key}")),
@@ -143,12 +351,36 @@ pub fn validate_and_canonicalize(key: &str, raw_json: &str) -> AppResult<String>
     }
 }
 
-fn default_json_for(key: &str) -> AppResult<&'static str> {
+fn default_json_for(key: &str) -> AppResult<String> {
     match key {
-        KEY_THEME => Ok("\"dark\""),
-        KEY_LAST_BACKUP_AT => Ok("null"),
-        KEY_GAMES_SINCE_BACKUP => Ok("0"),
-        KEY_PAUSE_ON_BATTERY => Ok("false"),
+        KEY_THEME => Ok("\"dark\"".to_string()),
+        KEY_LAST_BACKUP_AT => Ok("null".to_string()),
+        KEY_GAMES_SINCE_BACKUP => Ok("0".to_string()),
+        KEY_PAUSE_ON_BATTERY => Ok("false".to_string()),
+        KEY_ENGINE_PROFILE => serde_json::to_string(&AnalysisProfile::default()).map_err(|err| {
+            AppError::settings_invalid_value(
+                "Failed to serialize default engine profile.",
+                Some(err.to_string()),
+            )
+        }),
+        KEY_ENGINE_THREADS => Ok("2".to_string()),
+        KEY_ENGINE_HASH_MB => Ok("256".to_string()),
+        KEY_ENGINE_CUSTOM_PATH | KEY_SYZYGY_PATH => Ok("null".to_string()),
+        KEY_CLASSIFICATION_CONFIG => serde_json::to_string(&ClassificationConfig::default())
+            .map_err(|err| {
+                AppError::settings_invalid_value(
+                    "Failed to serialize default classification config.",
+                    Some(err.to_string()),
+                )
+            }),
+        KEY_TIME_TROUBLE_CONFIG => {
+            serde_json::to_string(&TimeTroubleConfig::default()).map_err(|err| {
+                AppError::settings_invalid_value(
+                    "Failed to serialize default time trouble config.",
+                    Some(err.to_string()),
+                )
+            })
+        }
         _ => Err(AppError::settings_invalid_key(
             "Unknown setting key.",
             Some(format!("key={key}")),
@@ -173,7 +405,7 @@ pub fn get_setting(conn: &Connection, key: &str) -> AppResult<SettingEntryDto> {
     ensure_allowed_key(key)?;
     let value_json = match read_stored_raw(conn, key)? {
         Some(raw) => validate_and_canonicalize(key, &raw)?,
-        None => default_json_for(key)?.to_string(),
+        None => default_json_for(key)?,
     };
     Ok(SettingEntryDto {
         key: key.to_string(),

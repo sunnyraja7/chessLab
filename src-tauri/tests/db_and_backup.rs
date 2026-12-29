@@ -1068,3 +1068,275 @@ proptest! {
         }
     }
 }
+
+#[test]
+fn engine_syzygy_classification_and_time_trouble_settings_persist_and_validate() {
+    let tmp = TempDataDir::new("settings-wave6");
+    let custom_profile =
+        r#"{"profile":"custom","limit":{"type":"nodes","value":500000},"multipv":4}"#;
+    let valid_cls = serde_json::json!({
+        "classifier_version": 1,
+        "book_max_loss": 0.05,
+        "brilliant_max_loss": 0.02,
+        "brilliant_min_sacrifice_points": 2,
+        "brilliant_min_expected_score": 0.5,
+        "brilliant_max_non_sac_expected_score": 0.95,
+        "great_min_gap": 0.15,
+        "band_losing_upper": 0.35,
+        "band_winning_lower": 0.65,
+        "missed_win_min_best": 0.8,
+        "missed_win_max_played": 0.65,
+        "missed_win_min_loss": 0.15,
+        "missed_opportunity_prev_loss": 0.1,
+        "best_max_loss": 0.002,
+        "excellent_max_loss": 0.02,
+        "good_max_loss": 0.05,
+        "inaccuracy_max_loss": 0.1,
+        "mistake_max_loss": 0.2
+    })
+    .to_string();
+    let valid_tt = serde_json::json!({
+        "threshold_fraction": 0.1,
+        "threshold_min_ms": 20000,
+        "very_fast_blunder_ms": 2000,
+        "long_think_ratio": 0.15,
+        "long_think_min_ms": null
+    })
+    .to_string();
+
+    {
+        let db = Database::open(tmp.path()).expect("open db");
+
+        // Verify defaults for every new key.
+        assert_eq!(
+            db.get_setting("engine_profile")
+                .expect("default profile")
+                .value_json,
+            r#"{"profile":"deep"}"#
+        );
+        assert_eq!(
+            db.get_setting("engine_threads")
+                .expect("default threads")
+                .value_json,
+            "2"
+        );
+        assert_eq!(
+            db.get_setting("engine_hash_mb")
+                .expect("default hash")
+                .value_json,
+            "256"
+        );
+        assert_eq!(
+            db.get_setting("engine_custom_path")
+                .expect("default custom path")
+                .value_json,
+            "null"
+        );
+        assert_eq!(
+            db.get_setting("syzygy_path")
+                .expect("default syzygy path")
+                .value_json,
+            "null"
+        );
+        assert!(
+            db.get_setting("classification_config")
+                .expect("default cls")
+                .value_json
+                .contains("\"classifier_version\":1")
+        );
+        assert!(
+            db.get_setting("time_trouble_config")
+                .expect("default tt")
+                .value_json
+                .contains("\"threshold_fraction\":0.1")
+        );
+
+        // Persist valid values matching SettingsScreen payloads.
+        for preset in [
+            r#"{"profile":"quick"}"#,
+            r#"{"profile":"deep"}"#,
+            r#"{"profile":"maximum"}"#,
+        ] {
+            db.set_setting("engine_profile", preset)
+                .expect("valid preset");
+        }
+        db.set_setting("engine_profile", custom_profile)
+            .expect("custom profile");
+        db.set_setting("engine_threads", "4").expect("threads");
+        db.set_setting("engine_hash_mb", "512").expect("hash");
+        db.set_setting("engine_custom_path", r#""/opt/stockfish/sf""#)
+            .expect("custom path");
+        db.set_setting("syzygy_path", r#""/data/syzygy""#)
+            .expect("syzygy path");
+        db.set_setting("classification_config", &valid_cls)
+            .expect("cls config");
+        db.set_setting("time_trouble_config", &valid_tt)
+            .expect("tt config");
+
+        // Reject invalid values for every new key.
+        let invalid_cases = [
+            ("engine_profile", r#"{"profile":"ultra"}"#),
+            (
+                "engine_profile",
+                r#"{"profile":"custom","limit":{"type":"nodes","value":0},"multipv":2}"#,
+            ),
+            (
+                "engine_profile",
+                r#"{"profile":"custom","limit":{"type":"depth","value":10},"multipv":9}"#,
+            ),
+            (
+                "engine_profile",
+                r#"{"profile":"custom","limit":{"type":"depth","value":10},"multipv":0}"#,
+            ),
+            ("engine_threads", "0"),
+            ("engine_threads", "257"),
+            ("engine_threads", "-1"),
+            ("engine_threads", r#""4""#),
+            ("engine_hash_mb", "0"),
+            ("engine_hash_mb", "65537"),
+            ("engine_hash_mb", "-16"),
+            ("engine_hash_mb", r#""256""#),
+            ("engine_custom_path", r#""""#),
+            ("engine_custom_path", r#""   ""#),
+            ("engine_custom_path", r#""/bad\u0000path""#),
+            ("engine_custom_path", r#""/bad\npath""#),
+            ("engine_custom_path", r#""/bad\rpath""#),
+            ("engine_custom_path", "123"),
+            ("syzygy_path", r#""""#),
+            ("syzygy_path", r#""/bad\u0000dir""#),
+            ("syzygy_path", r#""/bad\ndir""#),
+            ("syzygy_path", "true"),
+            ("classification_config", "null"),
+            ("classification_config", "[]"),
+            ("classification_config", r#"{"classifier_version":0}"#),
+            (
+                "classification_config",
+                r#"{"best_max_loss":0.3,"excellent_max_loss":0.02}"#,
+            ),
+            (
+                "classification_config",
+                r#"{"band_losing_upper":0.7,"band_winning_lower":0.6}"#,
+            ),
+            ("classification_config", r#"{"book_max_loss":1.5}"#),
+            ("time_trouble_config", "null"),
+            (
+                "time_trouble_config",
+                r#"{"threshold_fraction":1.2,"threshold_min_ms":20000,"very_fast_blunder_ms":2000,"long_think_ratio":0.15,"long_think_min_ms":null}"#,
+            ),
+            (
+                "time_trouble_config",
+                r#"{"threshold_fraction":0.1,"threshold_min_ms":-1,"very_fast_blunder_ms":2000,"long_think_ratio":0.15,"long_think_min_ms":null}"#,
+            ),
+            (
+                "time_trouble_config",
+                r#"{"threshold_fraction":0.1,"threshold_min_ms":20000,"very_fast_blunder_ms":-5,"long_think_ratio":0.15,"long_think_min_ms":null}"#,
+            ),
+            (
+                "time_trouble_config",
+                r#"{"threshold_fraction":0.1,"threshold_min_ms":20000,"very_fast_blunder_ms":2000,"long_think_ratio":1.5,"long_think_min_ms":null}"#,
+            ),
+            (
+                "time_trouble_config",
+                r#"{"threshold_fraction":0.1,"threshold_min_ms":20000,"very_fast_blunder_ms":2000,"long_think_ratio":null,"long_think_min_ms":-10}"#,
+            ),
+        ];
+        for (key, bad_json) in invalid_cases {
+            let err = db
+                .set_setting(key, bad_json)
+                .expect_err(&format!("{key}={bad_json}"));
+            assert_eq!(
+                err.code,
+                ErrorCode::SettingsInvalidValue,
+                "expected SettingsInvalidValue for {key}={bad_json}, got {:?}",
+                err.code
+            );
+        }
+
+        let too_long = serde_json::to_string(&format!("/{}", "a".repeat(4_096))).expect("json");
+        assert_eq!(
+            db.set_setting("syzygy_path", &too_long)
+                .expect_err("too long")
+                .code,
+            ErrorCode::SettingsInvalidValue
+        );
+    }
+
+    // Reopen and confirm all 7 keys persisted, then clear optional paths with null.
+    let reopened = Database::open(tmp.path()).expect("reopen");
+    assert_eq!(
+        reopened
+            .get_setting("engine_profile")
+            .expect("profile")
+            .value_json,
+        custom_profile
+    );
+    assert_eq!(
+        reopened
+            .get_setting("engine_threads")
+            .expect("threads")
+            .value_json,
+        "4"
+    );
+    assert_eq!(
+        reopened
+            .get_setting("engine_hash_mb")
+            .expect("hash")
+            .value_json,
+        "512"
+    );
+    assert_eq!(
+        reopened
+            .get_setting("engine_custom_path")
+            .expect("path")
+            .value_json,
+        r#""/opt/stockfish/sf""#
+    );
+    assert_eq!(
+        reopened
+            .get_setting("syzygy_path")
+            .expect("syzygy")
+            .value_json,
+        r#""/data/syzygy""#
+    );
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(
+            &reopened
+                .get_setting("classification_config")
+                .expect("cls")
+                .value_json
+        )
+        .expect("parse cls"),
+        serde_json::from_str::<serde_json::Value>(&valid_cls).expect("parse valid cls")
+    );
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(
+            &reopened
+                .get_setting("time_trouble_config")
+                .expect("tt")
+                .value_json
+        )
+        .expect("parse tt"),
+        serde_json::from_str::<serde_json::Value>(&valid_tt).expect("parse valid tt")
+    );
+
+    reopened
+        .set_setting("engine_custom_path", "null")
+        .expect("clear custom path");
+    reopened
+        .set_setting("syzygy_path", "null")
+        .expect("clear syzygy path");
+    assert_eq!(
+        reopened
+            .get_setting("engine_custom_path")
+            .expect("cleared path")
+            .value_json,
+        "null"
+    );
+    assert_eq!(
+        reopened
+            .get_setting("syzygy_path")
+            .expect("cleared syzygy")
+            .value_json,
+        "null"
+    );
+}
