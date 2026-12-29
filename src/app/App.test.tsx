@@ -25,6 +25,7 @@ vi.mock("@tauri-apps/api/event", () => ({
 }));
 
 let dbStateOverride: Record<string, unknown> | null = null;
+const pausedJobs: number[] = [];
 
 function defaultDbStatus() {
   return {
@@ -84,6 +85,52 @@ vi.mock("@tauri-apps/api/core", () => ({
         };
       case "backup_list":
         return [];
+      case "analysis_queue_summary":
+        return {
+          queued: 0,
+          running: 1,
+          paused: 0,
+          done: 0,
+          failed: 0,
+          cancelled: 0,
+          total: 1,
+        };
+      case "analysis_queue_list":
+        return [
+          {
+            id: 77,
+            game_id: 9,
+            profile_json: '{"profile":"deep"}',
+            priority: 1,
+            status: "running",
+            next_ply: 5,
+            attempts: 1,
+            last_error: null,
+            created_at: "2026-12-28T00:00:00Z",
+            updated_at: "2026-12-28T00:00:00Z",
+          },
+        ];
+      case "analysis_pause":
+        pausedJobs.push(Number(args?.jobId));
+        return {
+          id: Number(args?.jobId),
+          game_id: 9,
+          profile_json: '{"profile":"deep"}',
+          priority: 1,
+          status: "paused",
+          next_ply: 5,
+          attempts: 1,
+          last_error: null,
+          created_at: "2026-12-28T00:00:00Z",
+          updated_at: "2026-12-28T00:00:01Z",
+        };
+      case "engine_status":
+        return {
+          state: "idle",
+          binary_path: "/opt/stockfish",
+          binary_exists: true,
+          info: null,
+        };
       default:
         return null;
     }
@@ -103,40 +150,40 @@ const EXPECTED_SCREENS = [
   "Bookmarks & Journal",
   "Queue",
   "Settings",
+  "Screenshot Import",
 ];
 
 afterEach(() => {
   cleanup();
   dbStateOverride = null;
+  pausedJobs.length = 0;
   listenHandlers.clear();
   delete (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__;
   delete document.documentElement.dataset.theme;
 });
 
 describe("App shell", () => {
-  it("renders all 12 verbatim SPEC Part 9 navigation screens and lazy-loads empty states", async () => {
+  it("renders all 12 verbatim SPEC Part 9 navigation screens plus Screenshot Import and lazy-loads views", async () => {
     render(<App />);
 
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
     const buttons = within(nav).getAllByRole("button");
-    expect(buttons).toHaveLength(12);
+    expect(buttons).toHaveLength(13);
 
     for (const label of EXPECTED_SCREENS) {
-      expect(
-        within(nav).getByRole("button", { name: new RegExp(label) }),
-      ).toBeTruthy();
+      expect(within(nav).getByRole("button", { name: label })).toBeTruthy();
     }
 
     expect(
       within(nav)
-        .getByRole("button", { name: /Dashboard/ })
+        .getByRole("button", { name: "Dashboard" })
         .getAttribute("aria-current"),
     ).toBe("page");
 
     expect(
       await screen.findByRole("heading", { name: "Dashboard" }),
     ).toBeTruthy();
-    expect(screen.getByText("No games or statistics yet")).toBeTruthy();
+    expect(screen.getByText("Ctrl+V: Paste")).toBeTruthy();
 
     for (const label of [
       "Import",
@@ -149,14 +196,13 @@ describe("App shell", () => {
       "Repertoire",
       "Progress",
       "Weaknesses",
+      "Screenshot Import",
     ]) {
-      fireEvent.click(
-        within(nav).getByRole("button", { name: new RegExp(label) }),
-      );
+      fireEvent.click(within(nav).getByRole("button", { name: label }));
       expect(await screen.findByRole("heading", { name: label })).toBeTruthy();
       expect(
         within(nav)
-          .getByRole("button", { name: new RegExp(label) })
+          .getByRole("button", { name: label })
           .getAttribute("aria-current"),
       ).toBe("page");
     }
@@ -180,19 +226,100 @@ describe("App shell", () => {
     expect(screen.getByText("Theme: light")).toBeTruthy();
   });
 
-  it("shows honest idle queue status bar with disabled-with-reason controls", async () => {
+  it("shows idle status bar with offline badge outside Tauri and disables controls honestly", async () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Dashboard" });
 
     expect(screen.getByText("Queue idle")).toBeTruthy();
+    expect(screen.getByText("Offline — local only")).toBeTruthy();
+    expect(screen.getByText("Engine: standby")).toBeTruthy();
     const controls = screen.getByRole("group", { name: "Queue controls" });
     for (const name of [/Pause queue/, /Resume queue/, /Cancel queue/]) {
       const btn = within(controls).getByRole("button", {
         name,
       }) as HTMLButtonElement;
       expect(btn.disabled).toBe(true);
-      expect(btn.title).toContain("Phase 2.1");
     }
+  });
+
+  it("streams live analysis progress, backup reminder dot, and Pause control in StatusBar", async () => {
+    (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__ = {};
+    dbStateOverride = null;
+    render(<App />);
+    await screen.findByRole("heading", { name: "Dashboard" });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const progressListener = listenHandlers.get("chesslab://analysis-progress");
+    expect(progressListener).toBeDefined();
+    act(() => {
+      progressListener?.({
+        payload: {
+          job_id: 77,
+          run_id: 1,
+          game_id: 9,
+          stage: "running",
+          done_plies: 10,
+          total_plies: 40,
+          current_ply: 11,
+          depth: 18,
+          nodes: 500000,
+          nps: 1000000,
+          cache_hit: false,
+          message: null,
+        },
+      });
+    });
+
+    expect(await screen.findByText("Analysing #9")).toBeTruthy();
+    expect(screen.getByText(/10\/40 plies \(25%\)/)).toBeTruthy();
+    expect(screen.getByText("Engine: idle")).toBeTruthy();
+
+    const pauseBtn = screen.getByRole("button", { name: "Pause queue" });
+    fireEvent.click(pauseBtn);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(pausedJobs).toContain(77);
+  });
+
+  it("navigates across screens on chesslab:navigate events including vision, review, and position-explorer", async () => {
+    render(<App />);
+    await screen.findByRole("heading", { name: "Dashboard" });
+
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent("chesslab:navigate", { detail: { screen: "vision" } }),
+      );
+    });
+    expect(
+      await screen.findByRole("heading", { name: "Screenshot Import" }),
+    ).toBeTruthy();
+
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent("chesslab:navigate", {
+          detail: { screen: "review", gameId: 42, ply: 7 },
+        }),
+      );
+    });
+    expect(await screen.findByRole("heading", { name: "Review" })).toBeTruthy();
+
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent("chesslab:navigate", {
+          detail: {
+            screen: "position-explorer",
+            fen: "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+          },
+        }),
+      );
+    });
+    expect(
+      await screen.findByRole("heading", { name: "Position Explorer" }),
+    ).toBeTruthy();
   });
 
   it("does not preventDefault Escape when no notice is shown, and handles Escape while single-instance notice is visible", async () => {
@@ -200,7 +327,6 @@ describe("App shell", () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Dashboard" });
 
-    // Wait for listenSingleInstance effect registration.
     await act(async () => {
       await Promise.resolve();
     });
