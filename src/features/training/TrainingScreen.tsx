@@ -1326,15 +1326,7 @@ export function TrainingScreen() {
 
       {/* Interactive Solver */}
       {!loading && !error && activePuzzle && (
-        <section
-          aria-label="Puzzle solver"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "minmax(280px, 460px) minmax(0, 1fr)",
-            gap: "20px",
-            alignItems: "start",
-          }}
-        >
+        <section aria-label="Puzzle solver" className="board-workspace">
           <div className="card" style={{ padding: "16px" }}>
             <div
               style={{

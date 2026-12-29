@@ -305,6 +305,7 @@ export function ChessBoard({
       check: isCheck || isCheckmate ? activeTurn : false,
       lastMove: lastMove ? [...lastMove] : undefined,
       coordinates,
+      ranksPosition: "left",
       viewOnly: readOnly,
       autoCastle: true,
       disableContextMenu: drawable,

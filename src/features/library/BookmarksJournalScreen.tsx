@@ -82,13 +82,6 @@ const INPUT_STYLE: CSSProperties = {
   minWidth: 0,
 };
 
-const SPLIT_GRID_STYLE: CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "minmax(260px, 1fr) minmax(300px, 1.15fr)",
-  gap: 16,
-  alignItems: "start",
-};
-
 const STAT_GRID_STYLE: CSSProperties = {
   display: "grid",
   gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
@@ -656,7 +649,7 @@ function BookmarksTab() {
       )}
 
       {!loading && !error && bookmarks.length > 0 && (
-        <div style={SPLIT_GRID_STYLE}>
+        <div className="split-board-grid">
           <section
             className="card"
             aria-label="Saved bookmarks list"

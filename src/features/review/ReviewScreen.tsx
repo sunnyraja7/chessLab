@@ -2346,26 +2346,12 @@ export function ReviewScreen({
           </section>
 
           {/* Main 2-column workspace: Board left, Tabbed panel right */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "minmax(340px, 500px) minmax(320px, 1fr)",
-              gap: "20px",
-              alignItems: "start",
-            }}
-          >
+          <div className="board-workspace board-workspace--wide">
             {/* Left column: EvalBar + ChessBoard + transport */}
             <div
               style={{ display: "flex", flexDirection: "column", gap: "12px" }}
             >
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "34px minmax(0, 1fr)",
-                  gap: "10px",
-                  alignItems: "stretch",
-                }}
-              >
+              <div className="board-eval-row">
                 <EvalBar
                   cpWhite={evalInput.cpWhite}
                   mateWhite={evalInput.mateWhite}
@@ -3844,7 +3830,8 @@ export function ReviewScreen({
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))",
+              gridTemplateColumns:
+                "repeat(auto-fit, minmax(min(360px, 100%), 1fr))",
               gap: "16px",
             }}
           >

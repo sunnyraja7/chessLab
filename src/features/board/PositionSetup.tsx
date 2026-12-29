@@ -612,7 +612,7 @@ export function PositionSetup({
             displayedFiles.map((file, fIdx) => {
               const sq = `${file}${rank}`;
               const piece = state.board[sq];
-              const isDark = (FILES.indexOf(file) + Number(rank)) % 2 === 0;
+              const isDark = (FILES.indexOf(file) + Number(rank)) % 2 === 1;
               const isSelected = selectedSquare === sq;
               const label = piece
                 ? `${sq}, ${piece.color} ${PIECE_NAMES[piece.symbol]}`

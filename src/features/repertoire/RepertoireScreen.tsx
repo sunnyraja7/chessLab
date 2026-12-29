@@ -1218,15 +1218,7 @@ export function RepertoireScreen() {
 
       {/* Main workspace for selected repertoire */}
       {!loadingList && !error && selectedRep && (
-        <section
-          aria-label="Repertoire workspace"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "minmax(280px, 440px) minmax(0, 1fr)",
-            gap: "20px",
-            alignItems: "start",
-          }}
-        >
+        <section aria-label="Repertoire workspace" className="board-workspace">
           {/* Left: Interactive Board */}
           <div className="card" style={{ padding: "16px" }}>
             <div

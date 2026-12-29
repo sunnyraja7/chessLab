@@ -909,24 +909,10 @@ export function PositionExplorerScreen({
       )}
 
       {/* Main two-column Explorer workspace */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "minmax(340px, 520px) minmax(300px, 1fr)",
-          gap: "20px",
-          alignItems: "start",
-        }}
-      >
+      <div className="board-workspace board-workspace--wide">
         {/* Left: EvalBar + ChessBoard + transport */}
         <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "34px minmax(0, 1fr)",
-              gap: "10px",
-              alignItems: "stretch",
-            }}
-          >
+          <div className="board-eval-row">
             <EvalBar
               cpWhite={evalInput.cpWhite}
               mateWhite={evalInput.mateWhite}

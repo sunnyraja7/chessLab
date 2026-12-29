@@ -183,6 +183,41 @@ describe("ChessBoard", () => {
     ]);
   });
 
+  it("passes ranksPosition 'left' and renders contrasting coord-dark/coord-light classes in white and black orientations", () => {
+    const { container, rerender } = render(
+      <ChessBoard fen={STARTING_FEN} orientation="white" />,
+    );
+
+    expect(cgTracker.lastConfig?.ranksPosition).toBe("left");
+
+    const getCoordClasses = (selector: string) =>
+      new Map(
+        Array.from(container.querySelectorAll(selector)).map((el) => [
+          el.textContent ?? "",
+          el,
+        ]),
+      );
+
+    const whiteRanks = getCoordClasses("coords.ranks coord");
+    const whiteFiles = getCoordClasses("coords.files coord");
+    expect(container.querySelector("coords.ranks.left")).toBeTruthy();
+    expect(whiteRanks.get("1")?.classList.contains("coord-dark")).toBe(true);
+    expect(whiteRanks.get("8")?.classList.contains("coord-light")).toBe(true);
+    expect(whiteFiles.get("a")?.classList.contains("coord-dark")).toBe(true);
+    expect(whiteFiles.get("h")?.classList.contains("coord-light")).toBe(true);
+
+    rerender(<ChessBoard fen={STARTING_FEN} orientation="black" />);
+
+    expect(cgTracker.lastConfig?.ranksPosition).toBe("left");
+    const blackRanks = getCoordClasses("coords.ranks coord");
+    const blackFiles = getCoordClasses("coords.files coord");
+    expect(container.querySelector("coords.ranks.black.left")).toBeTruthy();
+    expect(blackRanks.get("1")?.classList.contains("coord-light")).toBe(true);
+    expect(blackFiles.get("a")?.classList.contains("coord-light")).toBe(true);
+    expect(blackRanks.get("8")?.classList.contains("coord-dark")).toBe(true);
+    expect(blackFiles.get("h")?.classList.contains("coord-dark")).toBe(true);
+  });
+
   it("opens PromotionChooser on promotion moves and emits selected piece", () => {
     const onMove = vi.fn();
     const promoFen = "k7/4P3/8/8/8/8/8/4K3 w - - 0 1";
@@ -353,5 +388,35 @@ describe("PositionSetup", () => {
     expect(screen.getByTestId("setup-server-error").textContent).toContain(
       "black king is attacked by e4",
     );
+  });
+
+  it("renders a1 and h8 as dark squares and a8 and h1 as light squares in both orientations", () => {
+    const { container } = render(<PositionSetup />);
+
+    const assertSquareColors = () => {
+      for (const darkSq of ["a1", "h8"]) {
+        const el = container.querySelector(`[data-square="${darkSq}"]`);
+        expect(el?.classList.contains("chesslab-setup__square--dark")).toBe(
+          true,
+        );
+      }
+      for (const lightSq of ["a8", "h1"]) {
+        const el = container.querySelector(`[data-square="${lightSq}"]`);
+        expect(el?.classList.contains("chesslab-setup__square--dark")).toBe(
+          false,
+        );
+      }
+    };
+
+    assertSquareColors();
+    const whiteSquares = container.querySelectorAll("[data-square]");
+    expect(whiteSquares[0]?.getAttribute("data-square")).toBe("a8");
+    expect(whiteSquares[63]?.getAttribute("data-square")).toBe("h1");
+
+    fireEvent.click(screen.getByRole("button", { name: "Flip board" }));
+    assertSquareColors();
+    const blackSquares = container.querySelectorAll("[data-square]");
+    expect(blackSquares[0]?.getAttribute("data-square")).toBe("h1");
+    expect(blackSquares[63]?.getAttribute("data-square")).toBe("a8");
   });
 });
