@@ -727,15 +727,18 @@ pub fn clear_queue_jobs(
                 params![&now_ts, gid],
             )
             .map_err(|err| map_rusqlite_error(err, "reset game current_run_id"))?;
-            tx.execute("DELETE FROM analysis_runs WHERE game_id = ?1;", params![gid])
-                .map_err(|err| map_rusqlite_error(err, "delete analysis_runs for done game"))?;
+            tx.execute(
+                "DELETE FROM analysis_runs WHERE game_id = ?1;",
+                params![gid],
+            )
+            .map_err(|err| map_rusqlite_error(err, "delete analysis_runs for done game"))?;
         }
     }
 
     let delete_sql = format!("DELETE FROM analysis_jobs WHERE {where_clause};");
-    let removed = tx
-        .execute(&delete_sql, [])
-        .map_err(|err| map_rusqlite_error(err, "delete cleared analysis jobs"))? as u64;
+    let removed =
+        tx.execute(&delete_sql, [])
+            .map_err(|err| map_rusqlite_error(err, "delete cleared analysis jobs"))? as u64;
 
     for game_id in affected_games {
         sync_game_analysis_status(&tx, game_id, &now_ts)?;
